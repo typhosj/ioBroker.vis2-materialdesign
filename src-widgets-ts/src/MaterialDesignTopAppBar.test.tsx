@@ -192,6 +192,25 @@ describe('top app bar title and header (issue #27)', () => {
         expect(fields).toContain('colorDrawerHeaderText');
         expect(fields).toContain('showOnlyMenuButton');
     });
+
+    // The header was as tall as its text (about 50 px): its edge ended above the 64 px bar beside a
+    // permanent drawer, and the list below was sized for a 64 px header it did not have.
+    it('makes the drawer header as tall as the bar and lets the list take the rest', () => {
+        for (const drawerLayout of ['modal', 'permanent']) {
+            const tree = render({ drawerLayout, headerLabel: 'Home' }, true);
+            expect(style(tree, 'mdc-drawer__header'), drawerLayout).toMatchObject({ boxSizing: 'border-box', minHeight: 64 });
+            // A label over several lines grows the header instead of being cut off.
+            expect(style(tree, 'mdc-drawer__header').height, drawerLayout).toBeUndefined();
+            expect(style(tree, 'mdc-drawer'), drawerLayout).toMatchObject({ display: 'flex', flexDirection: 'column' });
+            expect(style(tree, 'mdc-drawer__content'), drawerLayout).toMatchObject({ flex: '1 1 auto', minHeight: 0 });
+            expect(style(tree, 'mdc-drawer__content').height, drawerLayout).toBeUndefined();
+        }
+        for (const showHeader of [false, 'false']) {
+            const tree = render({ drawerLayout: 'permanent', showHeader }, true);
+            expect(collectByClass(tree, 'mdc-drawer__header'), String(showHeader)).toHaveLength(0);
+            expect(style(tree, 'mdc-drawer__content'), String(showHeader)).toMatchObject({ flex: '1 1 auto', minHeight: 0 });
+        }
+    });
 });
 
 describe('top app bar submenus (issues #30 and #31)', () => {
