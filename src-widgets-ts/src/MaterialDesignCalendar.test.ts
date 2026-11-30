@@ -1,6 +1,6 @@
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
-import MaterialDesignCalendar, { calendarDayCount, calendarEvent, calendarEventHasTime, calendarEventLanes, calendarEventOccursOnDate, calendarEventSlot, calendarGridStart, eventMinutes, formatCalendarShortTime, formatCalendarTime, formatMoment, isoDate, timeGridScrollTop, localTimestamp, weekNumber } from './MaterialDesignCalendar';
+import MaterialDesignCalendar, { calendarDayCount, calendarEvent, calendarEventHasTime, calendarEventLanes, calendarEventOccursOnDate, calendarEventSlot, calendarGridStart, eventMinutes, formatCalendarShortTime, formatCalendarTime, formatMoment, isoDate, monthEventFit, timeGridScrollTop, localTimestamp, weekNumber } from './MaterialDesignCalendar';
 
 describe('MaterialDesignCalendar overlapping events', () => {
     it('gives overlapping events their own lane and leaves separate events full width', () => {
@@ -284,5 +284,22 @@ describe('timeGridScrollTop', () => {
         for (const height of [0, -10, Number.NaN]) expect(timeGridScrollTop(600, 420, 900, height), String(height)).toBeNull();
         for (const minutes of [0, -60, Number.NaN]) expect(timeGridScrollTop(600, 420, minutes, 720), String(minutes)).toBeNull();
         expect(timeGridScrollTop(Number.NaN, 420, 900, 720)).toBeNull();
+    });
+});
+
+// Vuetify showed "N more" when a month cell had more events than fit; the port cut them off silently.
+describe('monthEventFit', () => {
+    it('counts the event rows below the day number', () => {
+        expect(monthEventFit(80, 24, 20)).toBe(2);
+        expect(monthEventFit(79, 24, 20)).toBe(2);
+        expect(monthEventFit(51, 24, 20)).toBe(0);
+        expect(monthEventFit(20, 24, 20)).toBe(0);
+    });
+
+    it('sets no limit while nothing could be measured', () => {
+        for (const [cell, label, row] of [[0, 24, 20], [80, 24, 0], [Number.NaN, 24, 20], [80, Number.NaN, 20], [80, 24, -5]]) {
+            expect(monthEventFit(cell, label, row), `${cell} ${label} ${row}`).toBe(Number.POSITIVE_INFINITY);
+        }
+        expect(monthEventFit(80, 0, 20)).toBe(3);
     });
 });

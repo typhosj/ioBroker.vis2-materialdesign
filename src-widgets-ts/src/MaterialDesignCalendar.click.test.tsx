@@ -205,3 +205,60 @@ describe('the time grid on start', () => {
         expect(scrolled).toEqual([]);
     });
 });
+
+describe('a month cell with more events than fit', () => {
+    let cell: number;
+    const iso = (): string => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
+    const day = (count: number): string => JSON.stringify(Array.from({ length: count }, (_, i) => ({ start: `${iso()}T${String(8 + i).padStart(2, '0')}:00`, end: `${iso()}T${String(9 + i).padStart(2, '0')}:00`, name: `Event ${i}` })));
+    const show = (count: number, rxData: Record<string, unknown> = {}): { calendar: MaterialDesignCalendar; draw(): void } => {
+        const calendar = new MaterialDesignCalendar(fixture<ConstructorParameters<typeof MaterialDesignCalendar>[0]>({ id: 'w00001', context: { setValue } }));
+        calendar.state = fixture<typeof calendar.state>({ rxData: { oid: 'cal.day', ...rxData }, values: { 'cal.day.val': day(count) } });
+        vi.spyOn(calendar, 'forceUpdate').mockImplementation(() => undefined);
+        const draw = (): void => act(() => root.render(calendar.renderWidgetBody(fixture<Parameters<MaterialDesignCalendar['renderWidgetBody']>[0]>({}))));
+        draw();
+        draw();
+        return { calendar, draw };
+    };
+    const today = (): HTMLElement => {
+        const found = container.querySelector<HTMLElement>('button[aria-current="date"]')?.parentElement;
+        if (!found) throw new Error('missing today');
+        return found;
+    };
+    beforeEach(() => {
+        cell = 80;
+        Object.defineProperty(HTMLElement.prototype, 'clientHeight', { configurable: true, get(this: HTMLElement) { return this.classList.contains('materialdesign-calendar-day') ? cell : 0; } });
+        Object.defineProperty(HTMLElement.prototype, 'offsetHeight', { configurable: true, get(this: HTMLElement) { return this.classList.contains('v-event') ? 18 : this.tagName === 'BUTTON' ? 24 : 0; } });
+    });
+    afterEach(() => {
+        delete (HTMLElement.prototype as { clientHeight?: number }).clientHeight;
+        delete (HTMLElement.prototype as { offsetHeight?: number }).offsetHeight;
+        vi.restoreAllMocks();
+    });
+
+    it('shows what fits and a row for the rest', () => {
+        show(4);
+        expect(today().querySelectorAll('.v-event')).toHaveLength(1);
+        expect(today().querySelector('.v-event-more')?.textContent).toBe('3 calendarMoreEvents');
+    });
+
+    it('shows every event when they fit', () => {
+        show(2);
+        expect(today().querySelectorAll('.v-event')).toHaveLength(2);
+        expect(today().querySelector('.v-event-more')).toBeNull();
+    });
+
+    it('keeps only the row when not even one event fits beside it', () => {
+        cell = 45;
+        show(2);
+        expect(today().querySelectorAll('.v-event')).toHaveLength(0);
+        expect(today().querySelector('.v-event-more')?.textContent).toBe('2 calendarMoreEvents');
+    });
+
+    it('opens the day in the view its day number leads to', () => {
+        const { calendar, draw } = show(4, { calendarDayButtonMonthViewGoTo: 'day' });
+        act(() => { today().querySelector<HTMLElement>('.v-event-more')?.click(); });
+        expect((calendar as unknown as { view: string }).view).toBe('day');
+        draw();
+        expect(container.querySelector('.v-calendar-daily')).not.toBeNull();
+    });
+});
