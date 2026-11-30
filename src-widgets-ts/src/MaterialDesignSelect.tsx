@@ -660,7 +660,7 @@ export default class MaterialDesignSelect extends VisWidget {
         const activeLabelFontSize = Math.max(10, num(data.inputLabelFontSize, 16) * 0.75);
         const textDefault =
             data.inputTextColor === undefined || data.inputTextColor === '' || data.inputTextColor === '#000000';
-        const textColor = isM3 && textDefault ? 'var(--md-sys-color-on-surface)' : color(data.inputTextColor, legacyInk(isDark));
+        const textColor = textDefault ? (isM3 ? 'var(--md-sys-color-on-surface)' : legacyInk(isDark)) : color(data.inputTextColor, legacyInk(isDark));
         const menuTextColor = textColor;
         const isTop = data.listPosition === 'top';
         const lay = data.inputLayout || 'regular';
