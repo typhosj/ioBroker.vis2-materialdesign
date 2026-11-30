@@ -198,7 +198,8 @@ export default class MaterialDesignCalendar extends VisWidget {
         this.syncClock(view !== 'month' && b(d.calendarNowIndicatorShow, true));
         const source = events(stateValue(this.state, s(d.oid)));
         const weekdays = [...new Set(s(d.calendarWeekdays).split(',').filter(day => day.trim() !== '').map(Number).filter(day => Number.isInteger(day) && day >= 0 && day < 7))];
-        const order = weekdays.length ? weekdays : [1, 2, 3, 4, 5, 6, 0];
+        const listed = weekdays.length ? weekdays : [1, 2, 3, 4, 5, 6, 0];
+        const order = listed.map(day => (day - listed[0] + 7) % 7).sort((x, y) => x - y).map(offset => (listed[0] + offset) % 7);
         // The grid still walks whole weeks from the first listed day; the other days are left out.
         const shownDay = (day: Date): boolean => view === 'day' || order.includes(day.getDay());
         const start = calendarGridStart(this.date, view, order[0]);

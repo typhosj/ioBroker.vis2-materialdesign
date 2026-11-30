@@ -185,6 +185,15 @@ describe('calendar shown weekdays', () => {
         expect(week).toContain('repeat(5, minmax(0, 1fr))');
     });
 
+    // Cells run in calendar order from the first listed day, so the headers must too.
+    it('labels the columns in calendar order from the first listed day', () => {
+        const at = (html: string, names: string[]): number[] => names.map(name => html.indexOf(`>${name}</div>`));
+        const ascending = (list: number[]): boolean => list.every((value, index) => value >= 0 && (index === 0 || value > list[index - 1]));
+        expect(ascending(at(render({ calendarWeekdays: '1,6,3', calendarWeeksNumbersShow: false }), ['Monday', 'Wednesday', 'Saturday']))).toBe(true);
+        expect(ascending(at(render({ calendarWeekdays: '2,1,0' }), ['Tuesday', 'Sunday', 'Monday']))).toBe(true);
+        expect(ascending(at(render({ calendarView: 'week', calendarWeekdays: '2,1,0' }), ['Tuesday', 'Sunday', 'Monday']))).toBe(true);
+    });
+
     it('keeps the day view on its day', () => {
         expect(timeDays(render({ calendarView: 'day', calendarWeekdays: '1,2,3,4,5' }))).toBe(1);
     });
