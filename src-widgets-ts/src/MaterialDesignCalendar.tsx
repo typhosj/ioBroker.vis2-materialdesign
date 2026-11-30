@@ -151,13 +151,27 @@ export default class MaterialDesignCalendar extends VisWidget {
     private touchX = 0;
     private clock = 0;
     private gridSpan = { first: 0, minutes: 0 };
+    private scrollWatch: ResizeObserver | null = null;
     // Stable, so React calls it when the time grid appears and not on every render: the minute clock
-    // must not pull back a calendar the user scrolled.
+    // must not pull back a calendar the user scrolled. offsetHeight, not getBoundingClientRect: the
+    // editor zoom scales the box, scrollTop is not scaled.
     private readonly scrollToNow = (element: HTMLDivElement | null): void => {
+        this.scrollWatch?.disconnect();
+        this.scrollWatch = null;
         if (!element) return;
-        const now = new Date();
-        const top = timeGridScrollTop(now.getHours() * 60 + now.getMinutes(), this.gridSpan.first, this.gridSpan.minutes, element.querySelector<HTMLElement>('.v-calendar-daily__scroll-area')?.getBoundingClientRect().height ?? 0);
-        if (top !== null) element.scrollTop = top;
+        const body = element.querySelector<HTMLElement>('.v-calendar-daily__scroll-area');
+        const apply = (): boolean => {
+            const height = body?.offsetHeight ?? 0;
+            if (!(height > 0)) return false;
+            const now = new Date();
+            const top = timeGridScrollTop(now.getHours() * 60 + now.getMinutes(), this.gridSpan.first, this.gridSpan.minutes, height);
+            if (top !== null) element.scrollTop = top;
+            return true;
+        };
+        // Mounted hidden (a closed dialog, a view kept in the background) the grid has no height yet.
+        if (apply() || !body || typeof ResizeObserver === 'undefined') return;
+        this.scrollWatch = new ResizeObserver(() => { if (apply()) { this.scrollWatch?.disconnect(); this.scrollWatch = null; } });
+        this.scrollWatch.observe(body);
     };
     static getWidgetInfo(): RxWidgetInfo { return { ...createInfo('tplVis2-materialdesign-Calendar', 'Calendar', attrs, ['calendarHeaderLayout', 'calendarWeekNumbersLayout', 'calendarButtonsLayout', 'controlLayout', 'calendarTimeAxisLayout', 'calendarCustomFormats']), visPrev: squarePreview('F00ED'), visDefaultStyle: { width: 500, height: 300 } }; }
     getWidgetInfo(): RxWidgetInfo { return MaterialDesignCalendar.getWidgetInfo(); }
