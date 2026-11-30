@@ -197,3 +197,21 @@ describe('calendar shown weekdays', () => {
         }
     });
 });
+
+// The corner above the time axis stays in place while the hours scroll under it; left transparent,
+// the hour labels showed through behind the week number.
+describe('calendar corner above the time axis', () => {
+    const corner = (rxData: Record<string, unknown>, theme?: string): string => { const html = render({ calendarView: 'week', ...rxData }, {}, theme); const at = html.indexOf('class="materialdesign-calendar-intervals-head"'); return html.slice(at, html.indexOf('>', at)); };
+
+    it('paints the header background behind the corner', () => {
+        expect(corner({})).toContain('background:#fff');
+        expect(corner({}, 'dark')).toContain('background:#303030');
+        expect(corner({ designStyle: 'material3' })).toContain('background:var(--md-sys-color-surface-container-low)');
+        expect(corner({ calendarHeaderBackground: '#abcdef' })).toContain('background:#abcdef');
+        for (const value of ['', null, undefined]) expect(corner({ calendarTimeAxisHeaderBackgroundColor: value }), String(value)).not.toContain('transparent');
+    });
+
+    it('still takes its own heading background color', () => {
+        expect(corner({ calendarTimeAxisHeaderBackgroundColor: '#123456' })).toContain('background:#123456');
+    });
+});
