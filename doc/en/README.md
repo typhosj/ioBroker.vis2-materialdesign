@@ -1,6 +1,6 @@
 # Material Design Widgets – User guide
 
-[Project overview](../../README.md) · [Deutsch](../de/README.md)
+[Project overview](../../README.md) · [Deutsch](../de/README.md) · [Live demo](https://typhosj.github.io/ioBroker.vis2-materialdesign/)
 
 ## Requirements
 
