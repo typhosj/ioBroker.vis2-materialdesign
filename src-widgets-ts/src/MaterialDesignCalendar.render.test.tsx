@@ -124,3 +124,25 @@ describe('calendar events in the month grid', () => {
         expect(html.slice(html.indexOf('class="v-event"'))).not.toContain('text-overflow:ellipsis');
     });
 });
+
+// The week and day view always wrote the weekday out, so "show short names for weekdays" did nothing
+// there and the names were cut off in a narrow widget; the legacy widget shortened them in every view.
+describe('calendar weekday names', () => {
+    for (const calendarView of ['week', 'day']) {
+        it(`shortens the weekday in the ${calendarView} view when asked to`, () => {
+            const short = new Intl.DateTimeFormat(navigator.language, { weekday: 'short' }).format(new Date());
+            const long = new Intl.DateTimeFormat(navigator.language, { weekday: 'long' }).format(new Date());
+            for (const value of [true, 'true']) {
+                const html = render({ calendarView, calendarShortWeekdays: value });
+                expect(html, String(value)).toContain(`>${short}</div>`);
+                expect(html, String(value)).not.toContain(`>${long}</div>`);
+            }
+            for (const value of [false, 'false', '', null, undefined]) {
+                expect(render({ calendarView, calendarShortWeekdays: value }), String(value)).toContain(`>${long}</div>`);
+            }
+            // An own header format still wins over the switch.
+            const format = calendarView === 'week' ? 'calendarWeekViewHeaderFormat' : 'calendarDayViewHeaderFormat';
+            expect(render({ calendarView, calendarShortWeekdays: true, [format]: 'D' })).not.toContain(`>${short}</div>`);
+        });
+    }
+});
