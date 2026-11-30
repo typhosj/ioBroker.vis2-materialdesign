@@ -11,7 +11,26 @@ Run them from the adapter root. Install `npm ci` and `npm ci --prefix src-widget
 - `npm run gallery:dev` starts the dev server.
 - `npm run gallery:build` builds `gallery/dist` and prints the start page size. The build fails when the
   start page transfers more than 2 MB (gzip) or when a `.test` file lands in the bundle.
-- `npm run gallery:test` runs the gallery unit tests (also part of `npm test`).
+- `npm run gallery:test:unit` runs the gallery unit tests (also part of `npm test`).
+- `npm run gallery:test` runs the unit tests, then the Playwright smoke test and the variant guard
+  against `gallery/dist`, so run `gallery:build` first. The first run needs
+  `npx playwright install chromium`.
+
+## Adding a widget
+
+The unit tests fail until a new widget is part of the gallery:
+
+1. Refresh the widget index `src/generated/widgetIndex.json`. In PowerShell:
+
+       $env:GALLERY_UPDATE_INDEX=1; npx vitest run --config gallery/vitest.config.ts gallery/src/runtime/widgets.test.ts
+
+   In bash: `GALLERY_UPDATE_INDEX=1 npx vitest run --config gallery/vitest.config.ts gallery/src/runtime/widgets.test.ts`.
+2. In `src/catalog/catalog.ts`, add the widget to `FAMILIES` (family and doc page) and, if it has an
+   `oid` field, the expected data point to `EXPECTS`.
+3. Give it a size in `SIZES` in `src/catalog/example.ts` (otherwise 300 × 60).
+4. Write at least two examples with an English and German label and purpose in
+   `src/catalog/examples/<family>.ts`. Each one must look different from the first example in the same style; the variant guard
+   in `npm run gallery:test` checks that.
 
 ## Publishing on GitHub Pages
 
