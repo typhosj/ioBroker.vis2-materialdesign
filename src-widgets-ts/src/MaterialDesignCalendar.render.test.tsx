@@ -166,3 +166,34 @@ describe('calendar event text on the event color', () => {
         expect(eventStyle('#ffeb3b', '#ff0000')).toContain('color:#ff0000');
     });
 });
+
+// Fewer than seven weekdays were thrown away for the full week, so `1,2,3,4,5` never hid the weekend
+// the documentation promises; the legacy widget showed exactly the listed days.
+describe('calendar shown weekdays', () => {
+    const count = (html: string, needle: string): number => html.split(needle).length - 1;
+    const dayCells = (html: string): number => count(html, 'class="materialdesign-calendar-day"');
+    const timeDays = (html: string): number => count(html, 'class="v-calendar-daily_head-day ');
+
+    it('shows only the listed days in the month and the week view', () => {
+        const month = render({ calendarWeekdays: '1,2,3,4,5' });
+        expect(month).toContain('grid-template-columns:24px repeat(5, minmax(0, 1fr))');
+        expect(dayCells(month) % 5).toBe(0);
+        expect(dayCells(render({})) / 7).toBe(dayCells(month) / 5);
+        expect(render({ calendarWeekdays: '1,2,3,4,5', calendarWeeksNumbersShow: false })).toContain('grid-template-columns:repeat(5, minmax(0, 1fr))');
+        const week = render({ calendarView: 'week', calendarWeekdays: '1,2,3,4,5' });
+        expect(timeDays(week)).toBe(5);
+        expect(week).toContain('repeat(5, minmax(0, 1fr))');
+    });
+
+    it('keeps the day view on its day', () => {
+        expect(timeDays(render({ calendarView: 'day', calendarWeekdays: '1,2,3,4,5' }))).toBe(1);
+    });
+
+    it('drops broken and repeated entries and falls back to the full week when nothing is left', () => {
+        expect(timeDays(render({ calendarView: 'week', calendarWeekdays: ' 1, 2 ,2,1' }))).toBe(2);
+        expect(timeDays(render({ calendarView: 'week', calendarWeekdays: '1,7,-1,1.5,x' }))).toBe(1);
+        for (const calendarWeekdays of ['', ' ', 'x', '7,8', null, undefined]) {
+            expect(timeDays(render({ calendarView: 'week', calendarWeekdays })), String(calendarWeekdays)).toBe(7);
+        }
+    });
+});
