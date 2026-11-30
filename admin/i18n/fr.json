@@ -158,6 +158,7 @@
     "calendarWeekViewDayFormat": "vue semaine: jour",
     "calendarWeekViewHeaderFormat": "vue semaine: en-tête",
     "calendarWeekShort": "SEM",
+    "calendarMoreEvents": "de plus",
     "cardLayout": "disposition",
     "cardStyle": "style",
     "cardUse": "activer le fond de carte",

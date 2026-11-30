@@ -164,13 +164,17 @@ describe('top app bar title and header (issue #27)', () => {
 
     it('spaces and orders the title icon and the title text', () => {
         const title = (rxData: Record<string, unknown>): React.CSSProperties => style(render({ iconDrawer0: 'home', ...rxData }), 'mdc-top-app-bar__title');
-        expect(title({}).gap).toBeUndefined();
+        // The original widget kept 10 px between icon and title; an empty field means that again.
+        expect(title({}).gap).toBe(10);
         expect(title({}).flexDirection).toBe('row');
         expect(title({ titleDistanceBetweenTextAndImage: 12 }).gap).toBe(12);
         expect(title({ titleDistanceBetweenTextAndImage: '8' }).gap).toBe(8);
-        // Emptied, broken or negative input leaves the parts touching as before.
-        for (const value of ['', null, undefined, 'abc', -5, 0]) {
-            expect(title({ titleDistanceBetweenTextAndImage: value }).gap, String(value)).toBeUndefined();
+        for (const value of ['', ' ', null, undefined, 'abc']) {
+            expect(title({ titleDistanceBetweenTextAndImage: value }).gap, String(value)).toBe(10);
+        }
+        // 0 entered on purpose keeps the parts touching; a negative gap is none.
+        for (const value of [0, '0', -5]) {
+            expect(title({ titleDistanceBetweenTextAndImage: value }).gap, String(value)).toBe(0);
         }
         expect(title({ titleIconPosition: 'right' }).flexDirection).toBe('row-reverse');
         for (const value of ['left', '', null, undefined, 'top']) {

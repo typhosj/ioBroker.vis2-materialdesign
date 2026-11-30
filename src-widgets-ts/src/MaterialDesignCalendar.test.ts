@@ -1,6 +1,6 @@
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
-import MaterialDesignCalendar, { calendarDayCount, calendarEvent, calendarEventHasTime, calendarEventLanes, calendarEventOccursOnDate, calendarEventSlot, calendarGridStart, eventMinutes, formatCalendarShortTime, formatCalendarTime, formatMoment, isoDate, timeGridScrollTop, localTimestamp, weekNumber } from './MaterialDesignCalendar';
+import MaterialDesignCalendar, { calendarDayCount, calendarEvent, calendarEventHasTime, calendarEventLanes, calendarEventOccursOnDate, calendarEventSlot, calendarGridStart, eventMinutes, formatCalendarShortTime, formatCalendarTime, formatMoment, isoDate, monthEventFit, timeGridScrollTop, localTimestamp, weekNumber } from './MaterialDesignCalendar';
 
 describe('MaterialDesignCalendar overlapping events', () => {
     it('gives overlapping events their own lane and leaves separate events full width', () => {
@@ -284,5 +284,28 @@ describe('timeGridScrollTop', () => {
         for (const height of [0, -10, Number.NaN]) expect(timeGridScrollTop(600, 420, 900, height), String(height)).toBeNull();
         for (const minutes of [0, -60, Number.NaN]) expect(timeGridScrollTop(600, 420, minutes, 720), String(minutes)).toBeNull();
         expect(timeGridScrollTop(Number.NaN, 420, 900, 720)).toBeNull();
+    });
+});
+
+// Vuetify showed "N more" when a month cell had more events than fit; the port cut them off silently.
+describe('monthEventFit', () => {
+    it('counts the rows between the first row and the bottom padding', () => {
+        expect(monthEventFit(80, 28, 20)).toBe(2);
+        expect(monthEventFit(79, 28, 20)).toBe(2);
+        expect(monthEventFit(51, 28, 20)).toBe(0);
+        expect(monthEventFit(20, 28, 20)).toBe(0);
+        expect(monthEventFit(80, 0, 20)).toBe(3);
+    });
+
+    it('sets no limit while nothing could be measured', () => {
+        for (const [cell, top, row] of [[0, 28, 20], [80, 28, 0], [Number.NaN, 28, 20], [80, Number.NaN, 20], [80, -1, 20], [80, 28, -5]]) {
+            expect(monthEventFit(cell, top, row), `${cell} ${top} ${row}`).toBe(Number.POSITIVE_INFINITY);
+        }
+    });
+
+    it('has the word for the "more" row in every language', () => {
+        const dictionaries = import.meta.glob<Record<string, string>>('../../admin/i18n/*.json', { eager: true, import: 'default' });
+        expect(Object.keys(dictionaries).length).toBeGreaterThan(5);
+        for (const [file, words] of Object.entries(dictionaries)) expect(words.calendarMoreEvents?.trim(), file).toBeTruthy();
     });
 });
