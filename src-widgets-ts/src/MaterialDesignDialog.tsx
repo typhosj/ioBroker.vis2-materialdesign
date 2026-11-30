@@ -7,7 +7,7 @@ import { squarePreview ,
   designStyleClasses, legacySurface,
   setStateValue,
   sizeCss,
-  stateValue, accessibleText, safeWidgetUrl, sanitizeHtml, iconField, liftWidgetLayer, wrapTabFocus, boolValue as b, numberValue as n, textValue as s } from './widgetUtils';
+  stateValue, accessibleText, inkOn, safeWidgetUrl, sanitizeHtml, iconField, liftWidgetLayer, wrapTabFocus, boolValue as b, numberValue as n, textValue as s } from './widgetUtils';
 import type { RxWidgetInfo } from "@iobroker/types-vis-2";
 import { renderIcon } from "./MaterialDesignButtons";
 
@@ -489,7 +489,7 @@ export class MaterialDesignDialog extends VisWidget {
               border: triggerOutlined ? `1px solid ${s(d.mdwButtonSecondaryColor, isM3 ? "var(--md-sys-color-outline)" : "#44739e")}` : 0,
               borderRadius: isM3 ? undefined : triggerIsIcon ? "50%" : 4,
               boxShadow: !isM3 && triggerStyle === "raised" ? "0 3px 1px -2px rgba(0,0,0,.2),0 2px 2px 0 rgba(0,0,0,.14),0 1px 5px 0 rgba(0,0,0,.12)" : undefined,
-              color: s(d.mdwButtonSecondaryColor, isM3 ? undefined : triggerFlat ? "#44739e" : "#fff"),
+              color: s(d.mdwButtonSecondaryColor, isM3 ? undefined : triggerFlat ? "#44739e" : inkOn(s(d.mdwButtonPrimaryColor, "#44739e")) ?? "#fff"),
               fontFamily: s(d.textFontFamily),
               fontSize: d.textFontSize ? sizeCss(d.textFontSize, 14) : undefined,
               // VIS2 clips the widget at its box, so the raised shadow needs room inside it.
