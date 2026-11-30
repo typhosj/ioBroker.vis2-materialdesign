@@ -193,12 +193,16 @@ describe('top app bar title and header (issue #27)', () => {
         expect(fields).toContain('showOnlyMenuButton');
     });
 
-    // The header was as tall as its text (about 50 px): its edge ended above the 64 px bar beside a
-    // permanent drawer, and the list below was sized for a 64 px header it did not have.
+    // The header was as tall as its text (about 50 px): its edge ended above the bar beside a permanent
+    // drawer, and the list below was sized for a 64 px header it did not have.
     it('makes the drawer header as tall as the bar and lets the list take the rest', () => {
         for (const drawerLayout of ['modal', 'permanent']) {
             const tree = render({ drawerLayout, headerLabel: 'Home' }, true);
             expect(style(tree, 'mdc-drawer__header'), drawerLayout).toMatchObject({ boxSizing: 'border-box', minHeight: 64 });
+            // Dense and short bars are lower; the header follows the bar it stands beside.
+            for (const [topAppBarLayout, height] of [['dense', 48], ['short', 56], ['standard', 64], ['', 64], ['bogus', 64]] as const) {
+                expect(style(render({ drawerLayout, topAppBarLayout }, true), 'mdc-drawer__header').minHeight, `${String(drawerLayout)  } ${  topAppBarLayout}`).toBe(height);
+            }
             // A label over several lines grows the header instead of being cut off.
             expect(style(tree, 'mdc-drawer__header').height, drawerLayout).toBeUndefined();
             expect(style(tree, 'mdc-drawer'), drawerLayout).toMatchObject({ display: 'flex', flexDirection: 'column' });
