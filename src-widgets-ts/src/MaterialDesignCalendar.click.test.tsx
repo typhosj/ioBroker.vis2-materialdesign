@@ -245,7 +245,8 @@ describe('a month cell with more events than fit', () => {
     it('shows what fits and a row for the rest', () => {
         show(4);
         expect(today().querySelectorAll('.v-event')).toHaveLength(1);
-        expect(today().querySelector('.v-event-more')?.textContent).toBe('3 calendarMoreEvents');
+        expect(today().querySelector('.v-event-more')?.textContent).toBe('+3');
+        expect(today().querySelector('.v-event-more')?.getAttribute('aria-label')).toBe('3 calendarMoreEvents');
     });
 
     it('shows every event when they fit', () => {
@@ -258,7 +259,8 @@ describe('a month cell with more events than fit', () => {
         cell = 45;
         show(2);
         expect(today().querySelectorAll('.v-event')).toHaveLength(0);
-        expect(today().querySelector('.v-event-more')?.textContent).toBe('2 calendarMoreEvents');
+        expect(today().querySelector('.v-event-more')?.textContent).toBe('+2');
+        expect(today().querySelector('.v-event-more')?.getAttribute('aria-label')).toBe('2 calendarMoreEvents');
     });
 
     // Measured on the shorter "more" row, one event would fit again, and on the next render not.
@@ -268,7 +270,8 @@ describe('a month cell with more events than fit', () => {
         // What componentDidUpdate does after each render.
         for (let round = 0; round < 3; round++) { (calendar as unknown as { measureMonth(): void }).measureMonth(); draw(); }
         expect(today().querySelectorAll('.v-event')).toHaveLength(0);
-        expect(today().querySelector('.v-event-more')?.textContent).toBe('3 calendarMoreEvents');
+        expect(today().querySelector('.v-event-more')?.textContent).toBe('+3');
+        expect(today().querySelector('.v-event-more')?.getAttribute('aria-label')).toBe('3 calendarMoreEvents');
         expect(calendar.forceUpdate).toHaveBeenCalledTimes(1);
     });
 
