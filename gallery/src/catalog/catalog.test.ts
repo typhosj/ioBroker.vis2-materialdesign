@@ -180,23 +180,17 @@ describe('catalog', () => {
 
     it('gives every example an English and German label and purpose', async () => {
         const { EXAMPLES } = await import('./examples');
-        const { FAMILIES } = await import('./catalog');
-        // Families whose examples still carry the imported placeholder texts; each review round removes its own.
-        const PENDING_FAMILIES = new Set(['views']);
-        const missing = new Map<string, string[]>();
+        const missing: string[] = [];
         for (const [module, examples] of Object.entries(EXAMPLES)) {
-            const family = FAMILIES[module].family;
             for (const e of examples) {
                 for (const field of ['label', 'purpose'] as const) {
                     for (const lang of ['en', 'de'] as const) {
-                        if (!e[field][lang].trim()) missing.set(family, [...(missing.get(family) ?? []), `${module}/${e.id}: ${field}.${lang}`]);
+                        if (!e[field][lang].trim()) missing.push(`${module}/${e.id}: ${field}.${lang}`);
                     }
                 }
             }
         }
-        const problems = [...missing].filter(([family]) => !PENDING_FAMILIES.has(family)).flatMap(([, list]) => list);
-        const stalePending = [...PENDING_FAMILIES].filter(family => !missing.has(family));
-        expect({ problems, stalePending }).toEqual({ problems: [], stalePending: [] });
+        expect(missing).toEqual([]);
     });
 
     it('keeps expects entries unique by attribute and type', async () => {

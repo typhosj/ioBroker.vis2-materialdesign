@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 
-import { PENDING_FAMILIES, VARIANT_EXCEPTIONS } from './variantExceptions';
+import { VARIANT_EXCEPTIONS } from './variantExceptions';
 
 const ORIGIN = 'http://localhost:4173/';
 const FAMILIES = ['buttons', 'iconButtons', 'input', 'sliders', 'progress', 'values', 'lists', 'charts', 'calendar', 'views', 'navigation'];
@@ -26,7 +26,6 @@ test('every variant looks different from the first example in the same style', a
     }
     expect(widgets.length).toBe(50);
     const problems: string[] = [];
-    const pending: string[] = [];
     for (const { name, family } of widgets) {
         const route = `#/widget/${encodeURIComponent(name)}`;
         for (const style of ['legacy', 'material3'] as const) {
@@ -45,10 +44,9 @@ test('every variant looks different from the first example in the same style', a
             for (const id of ids.slice(1)) {
                 if (VARIANT_EXCEPTIONS[`${name}/${id}`]) continue;
                 if (!(await shot(id)).equals(first)) continue;
-                (PENDING_FAMILIES.has(family) ? pending : problems).push(`${family}: ${name}/${id} (${style}) looks like ${ids[0]}`);
+                problems.push(`${family}: ${name}/${id} (${style}) looks like ${ids[0]}`);
             }
         }
     }
-    if (pending.length) console.log(`known findings in families not yet reviewed (${pending.length}):\n${pending.join('\n')}`);
     expect(problems).toEqual([]);
 });
