@@ -28,9 +28,10 @@ selbsterklärend.
 - **Ausrichtung** – `left`, `center` (Vorgabe), `right` oder `justify` für den
   Inhalt der Spalten.
 
-Masonry füllt seine Spalten von oben nach unten: bei zwei Spalten stehen
-Ansicht 0 und Ansicht 1 in der ersten Spalte. Unter einer kurzen View rückt die
-nächste nach, unterschiedlich hohe Views lassen also keine Lücken.
+Masonry füllt seine Spalten von oben nach unten und gleicht sie in der Höhe
+aus: bei zwei Spalten gleich hoher Views stehen Ansicht 0 und Ansicht 1 in der
+ersten Spalte. Unter einer kurzen View rückt die nächste nach, unterschiedlich
+hohe Views lassen also keine Lücken.
 
 **Allgemein** (Grid) hat statt der Spaltenzahl **Anzahl verwendete Spalten** von
 1 bis 12 als Vorgabe für alle Views sowie **Vertikale Ausrichtung** und

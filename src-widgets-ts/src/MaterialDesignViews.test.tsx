@@ -151,3 +151,23 @@ describe('masonry columns', () => {
         expect(markup(widget(MaterialDesignMasonryViews, { ...three, visibilityOid1: 'x.0.on', visibilityConditionValue1: '1' }, 1200, { 'x.0.on.val': 0 }))).toContain('display:none');
     });
 });
+
+describe('review follow-ups', () => {
+    const three = { countViews: 3, View0: 'a', View1: 'b', View2: 'c' };
+
+    // Wrapped rows took an equal share of the widget height each, with empty bands between them.
+    it('keeps wrapped grid rows together at the vertical alignment', () => {
+        expect(markup(widget(MaterialDesignGridViews, { ...three, viewColSpan: 6 }, 1200))).toContain('align-content:center');
+        expect(markup(widget(MaterialDesignGridViews, { ...three, viewColSpan: 6, viewVertAlignment: 'flex-start' }, 1200))).toContain('align-content:flex-start');
+    });
+
+    // A width without a unit was dropped by the browser, and the inline-block view shrank to nothing.
+    it('reads a masonry view width without a unit as pixels', () => {
+        const width = (value: unknown): string | undefined => /break-inside:avoid;padding-bottom:0;width:([^;"]+)/.exec(markup(widget(MaterialDesignMasonryViews, { countViews: 1, View0: 'a', viewsWidth0: value }, 1200)))?.[1];
+        expect(width('200')).toBe('200px');
+        expect(width(150.5)).toBe('150.5px');
+        expect(width('')).toBe('100%');
+        expect(width('50%')).toBe('50%');
+        expect(width('calc(100% - 20px)')).toBe('calc(100% - 20px)');
+    });
+});

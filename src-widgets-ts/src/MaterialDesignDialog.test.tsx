@@ -50,8 +50,8 @@ describe('dialog trigger button style', () => {
     });
 
     it('keeps white on a see-through or unreadable button color and the theme color on flat styles', () => {
-        expect(render({ buttonStyle: 'raised', mdwButtonPrimaryColor: 'rgba(253, 216, 53, 0.4)' })).toContain('color:#fff');
-        expect(render({ buttonStyle: 'raised', mdwButtonPrimaryColor: 'banana' })).toContain('color:#fff');
+        expect(render({ buttonStyle: 'raised', mdwButtonPrimaryColor: 'rgba(253, 216, 53, 0.4)' })).toMatch(/color:#fff[;"]/);
+        expect(render({ buttonStyle: 'raised', mdwButtonPrimaryColor: 'banana' })).toMatch(/color:#fff[;"]/);
         expect(render({ buttonStyle: 'text', mdwButtonPrimaryColor: '#fdd835' })).toContain('color:#44739e');
     });
 });

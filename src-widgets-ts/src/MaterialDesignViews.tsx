@@ -468,7 +468,7 @@ export class MaterialDesignViews extends VisWidget {
           height: "100%",
           ...(this.kind === "masonry"
             ? { columnCount: layout.cols, columnGap: gaps }
-            : { display: "flex", flexWrap: "wrap", gap: gaps, alignItems: s(d.viewVertAlignment, "center") }),
+            : { display: "flex", flexWrap: "wrap", gap: gaps, alignItems: s(d.viewVertAlignment, "center"), alignContent: s(d.viewVertAlignment, "center") }),
           // Masonry has one alignment field for its columns; Grid has the two axis fields. Its
           // values are text-align ones ("justify" is not even a justify-items value) and belong to
           // the column content: as justify-items they shrank every column to its content width.
@@ -521,7 +521,7 @@ export class MaterialDesignViews extends VisWidget {
                   : { display: isVisible ? "block" : "none" }),
                 width:
                   this.kind === "masonry"
-                    ? s(d[`viewsWidth${index}`], "100%")
+                    ? s(d[`viewsWidth${index}`], "100%").replace(/^\d+(\.\d+)?$/, "$&px")
                     : gaps
                       ? `calc((100% + ${gaps}px) * ${span / 12} - ${gaps}px)`
                       : `${(span / 12) * 100}%`,

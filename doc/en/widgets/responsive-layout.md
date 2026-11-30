@@ -27,9 +27,10 @@ follows the ioBroker system language, so the screenshots are German.
 - **alignment** – `left`, `center` (default), `right` or `justify` for the
   content of the columns.
 
-Masonry fills its columns from top to bottom: with two columns, View 0 and
-View 1 stand in the first column. A short view lets the next one move up, so
-views of different heights leave no gaps.
+Masonry fills its columns from top to bottom and balances them by height: with
+two columns of views of the same height, View 0 and View 1 stand in the first
+column. A short view lets the next one move up, so views of different heights
+leave no gaps.
 
 **Common** (Grid) replaces the column count with a **column span** from 1 to 12
 as the default for every view, plus **vertical alignment** and **horizontal
