@@ -208,6 +208,8 @@ describe('the time grid on start', () => {
 
 describe('a month cell with more events than fit', () => {
     let cell: number;
+    let eventHeight: number;
+    let moreHeight: number;
     const iso = (): string => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
     const day = (count: number): string => JSON.stringify(Array.from({ length: count }, (_, i) => ({ start: `${iso()}T${String(8 + i).padStart(2, '0')}:00`, end: `${iso()}T${String(9 + i).padStart(2, '0')}:00`, name: `Event ${i}` })));
     const show = (count: number, rxData: Record<string, unknown> = {}): { calendar: MaterialDesignCalendar; draw(): void } => {
@@ -227,11 +229,16 @@ describe('a month cell with more events than fit', () => {
     beforeEach(() => {
         cell = 80;
         Object.defineProperty(HTMLElement.prototype, 'clientHeight', { configurable: true, get(this: HTMLElement) { return this.classList.contains('materialdesign-calendar-day') ? cell : 0; } });
-        Object.defineProperty(HTMLElement.prototype, 'offsetHeight', { configurable: true, get(this: HTMLElement) { return this.classList.contains('v-event') ? 18 : this.tagName === 'BUTTON' ? 24 : 0; } });
+        eventHeight = 18;
+        moreHeight = 18;
+        Object.defineProperty(HTMLElement.prototype, 'offsetHeight', { configurable: true, get(this: HTMLElement) { return this.classList.contains('v-event') ? eventHeight : this.classList.contains('v-event-more') ? moreHeight : 0; } });
+        // 4 px padding, a 24 px line for the day number, then the row's 2 px margin.
+        Object.defineProperty(HTMLElement.prototype, 'offsetTop', { configurable: true, get(this: HTMLElement) { return this.classList.contains('v-event') || this.classList.contains('v-event-more') ? 30 : 0; } });
     });
     afterEach(() => {
         delete (HTMLElement.prototype as { clientHeight?: number }).clientHeight;
         delete (HTMLElement.prototype as { offsetHeight?: number }).offsetHeight;
+        delete (HTMLElement.prototype as { offsetTop?: number }).offsetTop;
         vi.restoreAllMocks();
     });
 
@@ -252,6 +259,23 @@ describe('a month cell with more events than fit', () => {
         show(2);
         expect(today().querySelectorAll('.v-event')).toHaveLength(0);
         expect(today().querySelector('.v-event-more')?.textContent).toBe('2 calendarMoreEvents');
+    });
+
+    // Measured on the shorter "more" row, one event would fit again, and on the next render not.
+    it('settles when an event row is taller than the "more" row', () => {
+        eventHeight = 30;
+        const { calendar, draw } = show(3);
+        // What componentDidUpdate does after each render.
+        for (let round = 0; round < 3; round++) { (calendar as unknown as { measureMonth(): void }).measureMonth(); draw(); }
+        expect(today().querySelectorAll('.v-event')).toHaveLength(0);
+        expect(today().querySelector('.v-event-more')?.textContent).toBe('3 calendarMoreEvents');
+        expect(calendar.forceUpdate).toHaveBeenCalledTimes(1);
+    });
+
+    it('sets no limit when no day has an event', () => {
+        const { calendar } = show(0);
+        expect(container.querySelector('.v-event-more')).toBeNull();
+        expect(calendar.forceUpdate).not.toHaveBeenCalled();
     });
 
     it('opens the day in the view its day number leads to', () => {
