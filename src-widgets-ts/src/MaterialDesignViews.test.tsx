@@ -84,3 +84,28 @@ describe('masonry alignment', () => {
         expect(grid).not.toContain('text-align');
     });
 });
+
+describe('grid span per breakpoint', () => {
+    const one = { countViews: 1, View0: 'a' };
+    const width = (html: string): string | undefined => /<div style="display:block;width:([^;"]+)/.exec(html)?.[1];
+
+    it('falls back to the legacy spans: phone 12 and 6, tablet 4 and 3, desktop 3', () => {
+        expect(width(markup(widget(MaterialDesignGridViews, one, 300)))).toBe('100%');
+        expect(width(markup(widget(MaterialDesignGridViews, one, 600)))).toBe('50%');
+        expect(width(markup(widget(MaterialDesignGridViews, one, 760)))).toBe('33.33333333333333%');
+        expect(width(markup(widget(MaterialDesignGridViews, one, 900)))).toBe('25%');
+        expect(width(markup(widget(MaterialDesignGridViews, one, 1200)))).toBe('25%');
+    });
+
+    it('takes the common span of the breakpoint, then the span of the view', () => {
+        expect(width(markup(widget(MaterialDesignGridViews, { ...one, handyGridPortraitColSpan: 6 }, 300)))).toBe('50%');
+        expect(width(markup(widget(MaterialDesignGridViews, { ...one, handyGridPortraitColSpan: 6, handyGridPortraitColSpan0: 4 }, 300)))).toBe('33.33333333333333%');
+    });
+
+    it('ignores an unreadable span and clamps the rest to 1 … 12', () => {
+        expect(width(markup(widget(MaterialDesignGridViews, { ...one, handyGridPortraitColSpan: 'wide' }, 300)))).toBe('100%');
+        expect(width(markup(widget(MaterialDesignGridViews, { ...one, handyGridPortraitColSpan: '' }, 300)))).toBe('100%');
+        expect(width(markup(widget(MaterialDesignGridViews, { ...one, viewColSpan: 0 }, 1200)))).toBe('8.333333333333332%');
+        expect(width(markup(widget(MaterialDesignGridViews, { ...one, viewColSpan: 20 }, 1200)))).toBe('100%');
+    });
+});

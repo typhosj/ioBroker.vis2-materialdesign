@@ -408,7 +408,7 @@ export class MaterialDesignViews extends VisWidget {
     };
     tick();
   }
-  private layout(d: Data): { cols: number; gaps: number; key: string } {
+  private layout(d: Data): { cols: number; gaps: number; key: string; span: number } {
     const width = this.width || this.root.current?.clientWidth || 1025;
     const columns = (value: unknown, fallback: number): number => Math.max(1, boundedCount(value, fallback, 12));
     if (width <= n(d.handyPortraitWidth, 393))
@@ -416,29 +416,34 @@ export class MaterialDesignViews extends VisWidget {
         cols: columns(d.handyPortraitCols, 1),
         gaps: n(d.handyPortraitGaps, n(d.desktopGaps)),
         key: "handyGridPortraitColSpan",
+        span: 12,
       };
     if (width <= n(d.handyLandscapeWidth, 754))
       return {
         cols: columns(d.handyLandscapeCols, 2),
         gaps: n(d.handyLandscapeGaps, n(d.desktopGaps)),
         key: "handyGridLandscapeColSpan",
+        span: 6,
       };
     if (width <= n(d.tabletPortraitWidth, 768))
       return {
         cols: columns(d.tabletPortraitCols, 2),
         gaps: n(d.tabletPortraitGaps, n(d.desktopGaps)),
         key: "tabletGridPortraitColSpan",
+        span: 4,
       };
     if (width <= n(d.tabletLandscapeWidth, 1024))
       return {
         cols: columns(d.tabletLandscapeCols, 3),
         gaps: n(d.tabletLandscapeGaps, n(d.desktopGaps)),
         key: "tabletGridLandscapeColSpan",
+        span: 3,
       };
     return {
       cols: columns(d.countCols, 3),
       gaps: n(d.desktopGaps),
       key: "viewColSpan",
+      span: 3,
     };
   }
   renderWidgetBody(props: RenderProps): React.JSX.Element {
@@ -505,7 +510,7 @@ export class MaterialDesignViews extends VisWidget {
               Math.floor(
                 n(
                   d[`${layout.key}${index}`],
-                  n(d[layout.key], this.kind === "grid" ? 3 : 1),
+                  n(d[layout.key], layout.span),
                 ),
               ),
             ),
