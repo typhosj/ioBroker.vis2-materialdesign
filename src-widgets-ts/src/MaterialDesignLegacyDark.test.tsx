@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 
 import MaterialDesignCalendar from './MaterialDesignCalendar';
 import MaterialDesignCheckbox from './MaterialDesignCheckbox';
+import MaterialDesignInput from './MaterialDesignInput';
 import MaterialDesignList from './MaterialDesignList';
 import MaterialDesignProgress from './MaterialDesignProgress';
 import MaterialDesignSelect from './MaterialDesignSelect';
@@ -79,6 +80,16 @@ describe('classic widgets on a dark page', () => {
         const html = renderToStaticMarkup(widget.renderWidgetBody(fixture({})));
         expect(html).toContain('color:rgba(255, 255, 255, 0.7)');
         expect(html).toContain('#1e1e1e');
+    });
+
+    // Every inserted text field stores the black field default, which wrote black text on the dark page.
+    it.each([['Select', MaterialDesignSelect], ['Input', MaterialDesignInput]] as const)('reads the stored black of a %s as no color of its own', (_name, Widget) => {
+        const field = { oid: 'x.0.text', inputLabelText: 'Raum', inputLayout: 'outlined' };
+        expect(render(Widget, { ...field, inputTextColor: '#000000' }, true)).not.toContain('color:#000000');
+        expect(render(Widget, { ...field, inputTextColor: '#000000' }, true)).toContain('color:#fff');
+        expect(render(Widget, { ...field, inputTextColor: '' }, true)).toContain('color:#fff');
+        expect(render(Widget, { ...field, inputTextColor: '#000000' }, false)).toContain('color:#000');
+        expect(render(Widget, { ...field, inputTextColor: '#b71c1c' }, true)).toContain('color:#b71c1c');
     });
 
     it('gives the outlined select a border the dark page shows', () => {

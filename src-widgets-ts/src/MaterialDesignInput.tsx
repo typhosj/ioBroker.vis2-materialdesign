@@ -590,12 +590,9 @@ export default class MaterialDesignInput extends VisWidget {
             : isM3 && !m3ColorExplicit(data.inputLabelColor)
               ? 'var(--md-sys-color-on-surface-variant)'
               : themeColor(data.inputLabelColor, legacyInkMuted(isDark));
-        const textColor =
-            isM3 && textDefault
-                ? 'var(--md-sys-color-on-surface)'
-                : typeof data.inputTextColor === 'string' && data.inputTextColor.startsWith('#mdwTheme:')
-                  ? legacyInk(isDark)
-                  : themeColor(data.inputTextColor, legacyInk(isDark));
+        const textColor = textDefault
+            ? isM3 ? 'var(--md-sys-color-on-surface)' : legacyInk(isDark)
+            : themeColor(data.inputTextColor, legacyInk(isDark));
         const appendixColor =
             isM3 && !m3ColorExplicit(data.inputAppendixColor)
                 ? 'var(--md-sys-color-on-surface-variant)'
