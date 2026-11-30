@@ -136,6 +136,13 @@ const attrs: RxWidgetInfo['visAttrs'] = [
     { name: 'calendarCustomFormats', label: 'group_calendarCustomFormats', fields: [{ name: 'calendarMonthViewHeaderFormat', label: 'calendarMonthViewHeaderFormat', type: 'text' }, { name: 'calendarMonthViewDayFormat', label: 'calendarMonthViewDayFormat', type: 'text' }, { name: 'calendarWeekViewHeaderFormat', label: 'calendarWeekViewHeaderFormat', type: 'text' }, { name: 'calendarWeekViewDayFormat', label: 'calendarWeekViewDayFormat', type: 'text' }, { name: 'calendarDayViewHeaderFormat', label: 'calendarDayViewHeaderFormat', type: 'text' }, { name: 'calendarDayViewDayFormat', label: 'calendarDayViewDayFormat', type: 'text' }] },
 ];
 
+// Puts the current time at the top of the grid, as the legacy widget's scrollToTime did on start;
+// outside the shown hours it leaves the scroll alone.
+export function timeGridScrollTop(nowMinute: number, firstMinute: number, gridMinutes: number, bodyHeight: number): number | null {
+    if (!(gridMinutes > 0) || !(bodyHeight > 0) || !(nowMinute >= firstMinute && nowMinute < firstMinute + gridMinutes)) return null;
+    return (nowMinute - firstMinute) / gridMinutes * bodyHeight;
+}
+
 export function weekNumber(day: Date): number { const date = new Date(Date.UTC(day.getFullYear(), day.getMonth(), day.getDate())); date.setUTCDate(date.getUTCDate() + 4 - (date.getUTCDay() || 7)); const year = new Date(Date.UTC(date.getUTCFullYear(), 0, 1)); return Math.ceil((((date.getTime() - year.getTime()) / 86400000) + 1) / 7); }
 
 export default class MaterialDesignCalendar extends VisWidget {
@@ -143,6 +150,15 @@ export default class MaterialDesignCalendar extends VisWidget {
     private view = '';
     private touchX = 0;
     private clock = 0;
+    private gridSpan = { first: 0, minutes: 0 };
+    // Stable, so React calls it when the time grid appears and not on every render: the minute clock
+    // must not pull back a calendar the user scrolled.
+    private readonly scrollToNow = (element: HTMLDivElement | null): void => {
+        if (!element) return;
+        const now = new Date();
+        const top = timeGridScrollTop(now.getHours() * 60 + now.getMinutes(), this.gridSpan.first, this.gridSpan.minutes, element.querySelector<HTMLElement>('.v-calendar-daily__scroll-area')?.getBoundingClientRect().height ?? 0);
+        if (top !== null) element.scrollTop = top;
+    };
     static getWidgetInfo(): RxWidgetInfo { return { ...createInfo('tplVis2-materialdesign-Calendar', 'Calendar', attrs, ['calendarHeaderLayout', 'calendarWeekNumbersLayout', 'calendarButtonsLayout', 'controlLayout', 'calendarTimeAxisLayout', 'calendarCustomFormats']), visPrev: squarePreview('F00ED'), visDefaultStyle: { width: 500, height: 300 } }; }
     getWidgetInfo(): RxWidgetInfo { return MaterialDesignCalendar.getWidgetInfo(); }
     // The minute clock exists for the now line. A month view has none, and the indicator can be
@@ -237,13 +253,14 @@ export default class MaterialDesignCalendar extends VisWidget {
         const nowSlot = nowColumn >= 0 && nowMinute >= firstMinute && nowMinute < endMinute && b(d.calendarNowIndicatorShow, true) ? { row: Math.floor((nowMinute - firstMinute) / intervalMinutes), share: ((nowMinute - firstMinute) % intervalMinutes) / intervalMinutes } : null;
         const stackEvents = s(d.calendarEventOverlapMode, 'column') === 'stack';
         const timeAxisWidth = Math.max(32, n(d.calendarTimeAxisWidth, 60));
+        this.gridSpan = { first: firstMinute, minutes: slotCount * intervalMinutes };
         const timeGridColumns = `${timeAxisWidth + 1}px repeat(${dayCount}, minmax(0, 1fr))`;
         // Header and body are two grids with the same column template inside ONE scroll container, so a
         // space-taking scrollbar narrows both alike and nothing is reserved while nothing scrolls
         // (`scrollbar-gutter: stable` left an empty strip right of the days). The header sticks to the
         // top above an opened event (z-index 60 in the stylesheet); the body grows past the container
         // when its slots need more room, which is what scrolls.
-        const timeGrid = <div className="v-calendar v-calendar-daily theme--light v-calendar-events" style={{ display: 'flex', flex: 1, flexDirection: 'column', minHeight: 0, overflow: 'auto' }}><div className="v-calendar-daily__head" style={{ display: 'grid', flex: '0 0 auto', gridTemplateColumns: timeGridColumns, position: 'sticky', top: 0, zIndex: 61 }}>
+        const timeGrid = <div className="v-calendar v-calendar-daily theme--light v-calendar-events" ref={this.scrollToNow} style={{ display: 'flex', flex: 1, flexDirection: 'column', minHeight: 0, overflow: 'auto' }}><div className="v-calendar-daily__head" style={{ display: 'grid', flex: '0 0 auto', gridTemplateColumns: timeGridColumns, position: 'sticky', top: 0, zIndex: 61 }}>
             <div className="materialdesign-calendar-intervals-head" style={{ alignItems: 'center', background: s(d.calendarTimeAxisHeaderBackgroundColor, 'transparent'), border: 0, display: 'flex', justifyContent: 'center', overflow: 'hidden' }}>{b(d.calendarWeeksNumbersShow, true) ? <span style={{ color: weekNumbersColor, fontFamily: s(d.calendarWeeksNumbersFont, 'inherit'), fontSize: px(d.calendarWeeksNumbersFontSize, 12) }}>{`${VisWidget.t('calendarWeekShort')} ${weekNumber(start)}`}</span> : null}</div>
             {gridDays.map(({ day, iso }) => { const isToday = day.getTime() === today.getTime(); const past = day.getTime() < today.getTime(); const next = view === 'week' ? s(d.calendarDayButtonWeekViewGoTo, 'day') : s(d.calendarDayButtonDayViewGoTo, 'week'); const hf = view === 'week' ? s(d.calendarWeekViewHeaderFormat) : s(d.calendarDayViewHeaderFormat); const df = view === 'week' ? s(d.calendarWeekViewDayFormat) : s(d.calendarDayViewDayFormat); const header = hf ? formatMoment(day, hf, locale) : new Intl.DateTimeFormat(locale, { weekday: b(d.calendarShortWeekdays) ? 'short' : 'long' }).format(day); const label = df ? formatMoment(day, df, locale) : day.getDate(); return <div className={`v-calendar-daily_head-day ${isToday ? 'v-present' : 'v-past'}`} key={`header-${iso}`} style={{ background: headerBackground, borderBottom: `1px solid ${borderColor}`, borderRight: `1px solid ${borderColor}`, borderTop: `1px solid ${borderColor}`, minWidth: 0, paddingBottom: 1, width: 'auto' }}><div className="v-calendar-daily_head-weekday" style={{ color: isToday ? dayLabelTodayColor : s(past ? d.calendarDayLabelPreviousFontColor : '', dayLabelColor), fontFamily: isToday ? s(d.calendarDayLabelTodayFontFamily, 'inherit') : s(d.calendarDayLabelFontFamily, 'inherit'), fontSize: px(isToday ? d.calendarDayLabelTodayFontSize : d.calendarDayLabelFontSize, 13), overflow: 'hidden', padding: 4, textAlign: 'center', textTransform: 'uppercase' }}>{header}</div><div className="v-calendar-daily_head-day-label" style={{ overflow: 'hidden', paddingBottom: 3, textAlign: 'center' }}><button aria-current={isToday ? 'date' : undefined} className="v-btn--round" type="button" onClick={() => { this.feedback(d); this.date = new Date(day); setView(next); }} {...hover(d.calendarDayButtonRippleEffectColor, isToday ? dayButtonTodayColor : s(d.calendarDayButtonColor, 'transparent'))} style={{ alignItems: 'center', background: isToday ? dayButtonTodayColor : s(d.calendarDayButtonColor, 'transparent'), border: 0, borderRadius: '50%', color: dayNumberColor(isToday, past), cursor: 'pointer', display: 'inline-flex', fontFamily: isToday ? s(d.calendarDayButtonTodayFontFamily, 'inherit') : s(d.calendarDayButtonFontFamily, 'inherit'), fontSize: px(isToday ? d.calendarDayButtonTodayFontSize : d.calendarDayButtonFontSize, 14), aspectRatio: '1 / 1', justifyContent: 'center', maxWidth: '100%', minWidth: 0, padding: 0, width: isM3 ? 'min(40px, 100%)' : 'min(56px, 100%)' }}><span>{label}</span></button></div></div>; })}
         </div><div className="v-calendar-daily__scroll-area" style={{ display: 'grid', flex: '1 0 auto', gridTemplateColumns: timeGridColumns, gridTemplateRows: `repeat(${slotCount}, minmax(${slotHeight}px, 1fr))` }}>

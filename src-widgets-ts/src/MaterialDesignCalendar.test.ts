@@ -1,6 +1,6 @@
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
-import MaterialDesignCalendar, { calendarDayCount, calendarEvent, calendarEventHasTime, calendarEventLanes, calendarEventOccursOnDate, calendarEventSlot, calendarGridStart, eventMinutes, formatCalendarShortTime, formatCalendarTime, formatMoment, isoDate, localTimestamp, weekNumber } from './MaterialDesignCalendar';
+import MaterialDesignCalendar, { calendarDayCount, calendarEvent, calendarEventHasTime, calendarEventLanes, calendarEventOccursOnDate, calendarEventSlot, calendarGridStart, eventMinutes, formatCalendarShortTime, formatCalendarTime, formatMoment, isoDate, timeGridScrollTop, localTimestamp, weekNumber } from './MaterialDesignCalendar';
 
 describe('MaterialDesignCalendar overlapping events', () => {
     it('gives overlapping events their own lane and leaves separate events full width', () => {
@@ -266,5 +266,23 @@ describe('cleared number fields fall back to their default', () => {
         expect(axis({}).height).toBe(48);
         expect(axis({ calendarTimeAxisHeight: '' }).height).toBe(48);
         expect(axis({ calendarTimeAxisHeight: 24 }).height).toBe(24);
+    });
+});
+
+// The legacy widget scrolled the week and day view to the current time on start; without it a
+// calendar starting at midnight showed only the empty night hours.
+describe('timeGridScrollTop', () => {
+    it('puts the current time at its share of the grid height', () => {
+        expect(timeGridScrollTop(600, 420, 900, 720)).toBe(144);
+        expect(timeGridScrollTop(420, 420, 900, 720)).toBe(0);
+        expect(timeGridScrollTop(1319, 420, 900, 900)).toBe(899);
+    });
+
+    it('leaves the scroll alone outside the shown hours and on a grid without height', () => {
+        expect(timeGridScrollTop(419, 420, 900, 720)).toBeNull();
+        expect(timeGridScrollTop(1320, 420, 900, 720)).toBeNull();
+        for (const height of [0, -10, Number.NaN]) expect(timeGridScrollTop(600, 420, 900, height), String(height)).toBeNull();
+        for (const minutes of [0, -60, Number.NaN]) expect(timeGridScrollTop(600, 420, minutes, 720), String(minutes)).toBeNull();
+        expect(timeGridScrollTop(Number.NaN, 420, 900, 720)).toBeNull();
     });
 });

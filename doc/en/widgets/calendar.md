@@ -59,7 +59,8 @@ Event display and date formats have their own groups:
 
 **time axis layout** (week and day view only)
 
-- **start hour / end hour** – the shown slice of the day.
+- **start hour / end hour** – the shown slice of the day. When it is taller than
+  the widget, the view opens scrolled to the current time.
 - **interval in minutes** – spacing of the grid lines, e.g. 30 or 60.
 - **show short intervals as text** – switched off, only full hours are labelled.
 - **time format** – `locale`, `24h` or `12h`.

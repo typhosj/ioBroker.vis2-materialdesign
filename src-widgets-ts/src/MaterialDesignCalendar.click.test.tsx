@@ -16,10 +16,12 @@ let container: HTMLDivElement;
 let root: Root;
 let setValue: Mock<(id: string, value: unknown) => void>;
 
-function mount(rxData: Record<string, unknown>): void {
+function mount(rxData: Record<string, unknown>): () => void {
     const calendar = new MaterialDesignCalendar(fixture<ConstructorParameters<typeof MaterialDesignCalendar>[0]>({ id: 'w00001', context: { setValue } }));
     calendar.state = fixture<typeof calendar.state>({ rxData: { oid: 'cal.table', ...rxData }, values: { 'cal.table.val': table } });
-    act(() => root.render(calendar.renderWidgetBody(fixture<Parameters<MaterialDesignCalendar['renderWidgetBody']>[0]>({}))));
+    const draw = (): void => act(() => root.render(calendar.renderWidgetBody(fixture<Parameters<MaterialDesignCalendar['renderWidgetBody']>[0]>({}))));
+    draw();
+    return draw;
 }
 
 const event = (): HTMLElement => {
@@ -103,5 +105,43 @@ describe('a second tap on the same event', () => {
         expect([first.ts, second.ts]).toEqual([1000, 2000]);
         expect(second.event).toEqual(first.event);
         now.mockRestore();
+    });
+});
+
+describe('the time grid on start', () => {
+    let scrolled: number[];
+    beforeEach(() => {
+        scrolled = [];
+        vi.useFakeTimers({ toFake: ['Date'] });
+        const now = new Date(); now.setHours(10, 0, 0, 0); vi.setSystemTime(now);
+        Object.defineProperty(HTMLElement.prototype, 'scrollTop', { configurable: true, get: () => 0, set: (value: number) => { scrolled.push(value); } });
+        vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockImplementation(function (this: HTMLElement) {
+            return { height: this.classList.contains('v-calendar-daily__scroll-area') ? 720 : 0 } as DOMRect;
+        });
+    });
+    afterEach(() => {
+        vi.useRealTimers();
+        vi.restoreAllMocks();
+        delete (HTMLElement.prototype as { scrollTop?: number }).scrollTop;
+    });
+
+    for (const calendarView of ['week', 'day']) {
+        it(`scrolls the ${calendarView} view to the current time once`, () => {
+            const redraw = mount({ calendarView, calendarTimeAxisStartTime: 7, calendarTimeAxisEndTime: 22 });
+            expect(scrolled).toEqual([144]);
+            // Re-rendering (the minute clock) must not pull back a calendar the user scrolled.
+            redraw();
+            expect(scrolled).toEqual([144]);
+        });
+    }
+
+    it('leaves the scroll alone when the current time is outside the shown hours', () => {
+        mount({ calendarView: 'week', calendarTimeAxisStartTime: 12, calendarTimeAxisEndTime: 20 });
+        expect(scrolled).toEqual([]);
+    });
+
+    it('has nothing to scroll in the month view', () => {
+        mount({ calendarView: 'month' });
+        expect(scrolled).toEqual([]);
     });
 });
