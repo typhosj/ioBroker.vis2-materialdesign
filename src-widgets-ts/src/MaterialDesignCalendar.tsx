@@ -1,6 +1,6 @@
 import React from 'react';
 import type { RxWidgetInfo } from '@iobroker/types-vis-2';
-import { squarePreview, RenderProps, VisWidget, createInfo, designStyle, designStyleClasses, legacyAccent, legacyInk, m3OnColor, sizeCss, stateValue, setStateValue, formatMoment, boolValue as b, numberValue as n, textValue } from './widgetUtils';
+import { squarePreview, RenderProps, VisWidget, createInfo, designStyle, designStyleClasses, inkOn, legacyAccent, legacyInk, m3OnColor, sizeCss, stateValue, setStateValue, formatMoment, boolValue as b, numberValue as n, textValue } from './widgetUtils';
 
 export { formatMoment };
 
@@ -194,9 +194,10 @@ export default class MaterialDesignCalendar extends VisWidget {
         const eventBackground = isM3 ? 'var(--md-sys-color-primary-container)' : '#44739e';
         const eventColor = isM3 ? 'var(--md-sys-color-on-primary-container)' : '#fff';
         // An event's background comes from the calendar source, so an unset text color is derived from it;
-        // non-parseable colors keep the token pair.
+        // non-parseable colors keep the token pair. Classic leaves see-through colors alone: the ink would
+        // be picked for a color the view behind it changes.
         const eventText = (event: { color?: unknown; colorText?: unknown }): string =>
-            s(event.colorText) || (isM3 && s(event.color) ? m3OnColor(s(event.color)) || eventColor : eventColor);
+            s(event.colorText) || (s(event.color) ? (isM3 ? m3OnColor(s(event.color)) : inkOn(s(event.color))) || eventColor : eventColor);
         const eventRadius = isM3 ? 'var(--md-sys-shape-corner-extra-small)' : undefined;
         const controlIconColor = m3(d.controlIconColor, 'var(--md-sys-color-primary)', legacyAccent(isDark));
         const controlTextColor = m3(d.controlTextColor, 'var(--md-sys-color-on-surface)', legacyInk(isDark));

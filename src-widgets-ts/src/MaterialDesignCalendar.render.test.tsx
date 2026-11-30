@@ -146,3 +146,23 @@ describe('calendar weekday names', () => {
         });
     }
 });
+
+// Classic painted every event text white, so an event in a light calendar color (yellow, light
+// green) was unreadable; the text now follows the event's own color as in M3.
+describe('calendar event text on the event color', () => {
+    const isoToday = (): string => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
+    const today = (color: unknown, colorText?: unknown): string => JSON.stringify([{ start: `${isoToday()}T10:00`, end: `${isoToday()}T11:00`, name: 'Ev', color, colorText }]);
+    const eventStyle = (color: unknown, colorText?: unknown): string => { const html = render({ oid: 'c.e' }, { 'c.e.val': today(color, colorText) }); return html.slice(html.indexOf('class="v-event"'), html.indexOf('class="v-event-summary"')); };
+
+    it('picks a dark text on a light event color and white on a dark one', () => {
+        expect(eventStyle('#ffeb3b')).toContain('color:#1d1b20');
+        expect(eventStyle('#0d47a1')).toContain('color:#ffffff');
+    });
+
+    it('keeps white where the color cannot be read and an own text color wins', () => {
+        for (const color of ['', null, undefined, 'var(--x)', 'not-a-color', 'rgba(255, 235, 59, 0.4)']) {
+            expect(eventStyle(color), String(color)).toMatch(/[;"]color:#fff[;"]/);
+        }
+        expect(eventStyle('#ffeb3b', '#ff0000')).toContain('color:#ff0000');
+    });
+});
