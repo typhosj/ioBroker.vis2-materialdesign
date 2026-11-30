@@ -186,6 +186,65 @@ test('a fixed-size widget is centred in the stage', async ({ page }) => {
     expect(Math.abs(box!.y + box!.height / 2 - (body!.y + body!.height / 2))).toBeLessThan(2);
 });
 
+const sizeField = (page: Page, name: 'Width' | 'Height') => page.getByRole('spinbutton', { name, exact: true });
+const stageBox = async (page: Page) => (await frame(page).locator('.g-frame-stage').last().boundingBox())!;
+
+test('the size fields resize the stage, the code follows and the reset restores the example', async ({ page }) => {
+    await visit(page, '#/widget/Switch');
+    const width = await sizeField(page, 'Width').inputValue();
+    const height = await sizeField(page, 'Height').inputValue();
+    await sizeField(page, 'Width').fill('300');
+    await sizeField(page, 'Height').fill('120');
+    await expect.poll(async () => { const b = await stageBox(page); return [Math.round(b.width), Math.round(b.height)]; }).toEqual([300, 120]);
+    await page.getByRole('tab', { name: 'Code' }).click();
+    await expect(page.locator('.g-code')).toContainText('"width": 300');
+    await page.getByRole('button', { name: 'Reset to variant', exact: true }).click();
+    await expect(sizeField(page, 'Width')).toHaveValue(width);
+    await expect(sizeField(page, 'Height')).toHaveValue(height);
+    await expect.poll(async () => Math.round((await stageBox(page)).width)).toBe(Number(width));
+});
+
+test('an invalid size is dropped when the field is left', async ({ page }) => {
+    await visit(page, '#/widget/Switch');
+    const field = sizeField(page, 'Width');
+    const width = await field.inputValue();
+    for (const raw of ['5', '2001', '']) {
+        await field.fill(raw);
+        await field.blur();
+        await expect(field).toHaveValue(width);
+    }
+    expect(Math.round((await stageBox(page)).width)).toBe(Number(width));
+});
+
+test('dragging the grip resizes the stage and updates the fields', async ({ page }) => {
+    await visit(page, '#/widget/Switch');
+    const width = Number(await sizeField(page, 'Width').inputValue());
+    const height = Number(await sizeField(page, 'Height').inputValue());
+    const grip = (await frame(page).locator('.g-resize-grip').boundingBox())!;
+    await page.mouse.move(grip.x + grip.width / 2, grip.y + grip.height / 2);
+    await page.mouse.down();
+    await page.mouse.move(grip.x + grip.width / 2 + 40, grip.y + grip.height / 2 + 30, { steps: 5 });
+    await page.mouse.up();
+    await expect.poll(async () => Number(await sizeField(page, 'Width').inputValue())).toBeGreaterThan(width + 40);
+    await expect.poll(async () => Number(await sizeField(page, 'Height').inputValue())).toBeGreaterThan(height + 30);
+    expect(Math.round((await stageBox(page)).width)).toBe(Number(await sizeField(page, 'Width').inputValue()));
+});
+
+test('a full-width widget keeps the width field empty until it is resized, and a variant switch restores it', async ({ page }) => {
+    await visit(page, '#/widget/Top%20App%20Bar');
+    const field = sizeField(page, 'Width');
+    await expect(field).toHaveValue('');
+    await expect(field).toHaveAttribute('placeholder', 'full');
+    await frame(page).locator('.g-resize-grip').click();
+    // The size travels by postMessage; give a wrong one the time to arrive.
+    await page.waitForTimeout(300);
+    await expect(field).toHaveValue('');
+    await field.fill('400');
+    await expect.poll(async () => Math.round((await stageBox(page)).width)).toBe(400);
+    await page.locator('[role="radiogroup"] [role="radio"][data-id]').nth(1).click();
+    await expect(field).toHaveValue('');
+});
+
 test.describe('medium window', () => {
     test.use({ viewport: { width: 1000, height: 800 } });
     test('the settings sheet is modal, closes on Escape and returns focus', async ({ page }) => {

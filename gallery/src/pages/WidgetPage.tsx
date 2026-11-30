@@ -1,5 +1,5 @@
 import type { RxWidgetInfo } from '@iobroker/types-vis-2';
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 
 import { type CatalogEntry, type Variant, catalogEntry } from '../catalog/catalog';
 import { FieldControls } from '../controls/FieldControls';
@@ -15,7 +15,7 @@ import { Sheet } from '../ui/Sheet';
 import { Tabs } from '../ui/Tabs';
 import { useWindowClass } from '../ui/useWindowClass';
 import { VIEWS } from '../views/views';
-import { parseDatapointInput, parseStoredData, pickVariant } from './widgetPageLogic';
+import { SIZE_MAX, SIZE_MIN, type StageSize, parseDatapointInput, parseSizeInput, parseStoredData, parseStoredSize, pickVariant, sizeFromMessage } from './widgetPageLogic';
 import { ViewportFrame, WidgetInstance } from './Stage';
 
 const moduleByName = (name: string): string | undefined => widgetIndex.find(e => e.name === name || e.module === name)?.module;
@@ -31,6 +31,45 @@ function useEntry(name: string): { info?: RxWidgetInfo; entry?: CatalogEntry } {
 }
 
 const DATA_KEY = 'gallery.data.';
+const SIZE_KEY = 'gallery.size.';
+
+// The stage is centred, so its edge moves half as far as its size changes: twice the pointer distance keeps the grip under the pointer.
+function ResizeGrip(): React.JSX.Element {
+    const drag = useRef<{ x: number; y: number; width: number; height: number }>(undefined);
+    const post = (e: React.PointerEvent<HTMLSpanElement>): void => {
+        const start = drag.current;
+        // A plain click must not turn a full-width stage into a fixed width.
+        if (!start || (e.clientX === start.x && e.clientY === start.y)) return;
+        window.parent.postMessage({ type: 'gallery-size', width: start.width + 2 * (e.clientX - start.x), height: start.height + 2 * (e.clientY - start.y) }, location.origin);
+    };
+    return (
+        <span aria-hidden className="g-resize-grip mdi mdi-arrow-top-left-bottom-right" title={translate('gallery_resize')}
+            onPointerDown={e => {
+                const stage = e.currentTarget.parentElement!;
+                drag.current = { x: e.clientX, y: e.clientY, width: stage.offsetWidth, height: stage.offsetHeight };
+                e.currentTarget.setPointerCapture(e.pointerId);
+                e.preventDefault();
+            }}
+            onPointerMove={post}
+            onPointerUp={e => { post(e); drag.current = undefined; }}
+            onPointerCancel={() => { drag.current = undefined; }} />
+    );
+}
+
+function SizeField({ label, value, placeholder, onCommit }: { label: string; value?: number; placeholder?: string; onCommit(value: number): void }): React.JSX.Element {
+    const text = value === undefined ? '' : String(value);
+    const [draft, setDraft] = useState(text);
+    useEffect(() => setDraft(text), [text]);
+    return (
+        <label className="g-size-field">
+            <span>{label}</span>
+            <input max={SIZE_MAX} min={SIZE_MIN} onBlur={() => setDraft(text)} placeholder={placeholder} step={1} type="number" value={draft}
+                onChange={e => { setDraft(e.target.value); const n = parseSizeInput(e.target.value); if (n !== undefined) onCommit(n); }}
+                onKeyDown={e => { if (e.key === 'Enter') e.currentTarget.blur(); }} />
+        </label>
+    );
+}
+
 export const variantData = (info: RxWidgetInfo, entry: CatalogEntry, variantId?: string): Record<string, unknown> => {
     const variant = pickVariant(entry, variantId);
     return { ...defaultData(info), ...variant.data, designStyle: variant.designStyle ?? 'default' };
@@ -40,13 +79,19 @@ export function WidgetFrame({ name, query, runtime }: { name: string; query: Gal
     const { info, entry } = useEntry(name);
     const shared = hostRuntime() ?? runtime;
     const [data, setData] = useState<Record<string, unknown>>();
+    const [size, setSize] = useState<StageSize>();
     useEffect(() => {
         if (!info || !entry) return;
         const read = (): void => {
             let raw: string | null = null;
-            try { raw = window.parent.sessionStorage.getItem(`${DATA_KEY}${entry.module}`); } catch { /* cross-origin parent: use the variant */ }
+            let rawSize: string | null = null;
+            try {
+                raw = window.parent.sessionStorage.getItem(`${DATA_KEY}${entry.module}`);
+                rawSize = window.parent.sessionStorage.getItem(`${SIZE_KEY}${entry.module}`);
+            } catch { /* cross-origin parent: use the variant */ }
             const stored = parseStoredData(raw);
             setData(stored ?? variantData(info, entry, query.variant));
+            setSize(parseStoredSize(rawSize));
         };
         read();
         window.addEventListener('storage', read);
@@ -56,10 +101,10 @@ export function WidgetFrame({ name, query, runtime }: { name: string; query: Gal
     }, [info, entry, query.variant]);
     if (!info || !entry || !data) return null;
     const variant = pickVariant(entry, query.variant);
-    const stage = (module: string, widgetData: Record<string, unknown>, size: Variant['size'], id?: string): React.JSX.Element => (
-        <div className="g-frame-stage" style={{ width: size.width === 'fill' ? 'calc(100% - 32px)' : size.width, height: size.height }}><WidgetInstance data={widgetData} id={id} module={module} query={query} runtime={shared} size={size} /></div>
+    const stage = (module: string, widgetData: Record<string, unknown>, stageSize: Variant['size'], id?: string, grip?: boolean): React.JSX.Element => (
+        <div className="g-frame-stage" style={{ width: stageSize.width === 'fill' ? 'calc(100% - 32px)' : stageSize.width, height: stageSize.height }}><WidgetInstance data={widgetData} id={id} module={module} query={query} runtime={shared} size={stageSize} />{grip ? <ResizeGrip /> : null}</div>
     );
-    const main = stage(entry.module, data, variant.size);
+    const main = stage(entry.module, data, size ?? variant.size, undefined, true);
     const { companion } = variant;
     return <div className="g-frame-body">{companion ? <div className="g-frame-group">{stage(companion.module, { ...companion.data, designStyle: data.designStyle }, companion.size, 'companion')}{main}</div> : main}</div>;
 }
@@ -70,15 +115,29 @@ export function WidgetPage({ name, query, runtime }: { name: string; query: Gall
     const [, tick] = useState(0);
     const cls = useWindowClass();
     const [sheetOpen, setSheetOpen] = useState(false);
-    useEffect(() => { if (info && entry) setData(variantData(info, entry, query.variant)); }, [info, entry, query.variant]);
+    const [size, setSize] = useState<StageSize>();
+    useEffect(() => { if (info && entry) { setData(variantData(info, entry, query.variant)); setSize(undefined); } }, [info, entry, query.variant]);
+    useEffect(() => {
+        const onMessage = (e: MessageEvent): void => {
+            if (e.origin !== location.origin || e.source !== document.querySelector<HTMLIFrameElement>('.g-frame')?.contentWindow) return;
+            const dragged = sizeFromMessage(e.data);
+            if (dragged) setSize(prev => (prev?.width === dragged.width && prev.height === dragged.height ? prev : dragged));
+        };
+        window.addEventListener('message', onMessage);
+        return () => window.removeEventListener('message', onMessage);
+    }, []);
     useEffect(() => {
         if (entry) for (const [id, value] of Object.entries(pickVariant(entry, query.variant).states ?? {})) runtime.store.setState(id, value);
     }, [entry, query.variant, runtime]);
     useEffect(() => {
         if (!entry || !data) return;
-        try { sessionStorage.setItem(`${DATA_KEY}${entry.module}`, JSON.stringify(data)); } catch { /* the frame falls back to the variant */ }
+        try {
+            sessionStorage.setItem(`${DATA_KEY}${entry.module}`, JSON.stringify(data));
+            if (size) sessionStorage.setItem(`${SIZE_KEY}${entry.module}`, JSON.stringify(size));
+            else sessionStorage.removeItem(`${SIZE_KEY}${entry.module}`);
+        } catch { /* the frame falls back to the variant */ }
         document.querySelector<HTMLIFrameElement>('.g-frame')?.contentWindow?.postMessage('gallery-data', location.origin);
-    }, [entry, data]);
+    }, [entry, data, size]);
     const ids = useMemo(() => (info && data ? subscribedIds(info, data).filter(id => id.startsWith('0_userdata.0.demo.')) : []), [info, data]);
     useEffect(() => {
         const offs = ids.map(id => runtime.store.subscribe(id, () => tick(n => n + 1)));
@@ -87,11 +146,14 @@ export function WidgetPage({ name, query, runtime }: { name: string; query: Gall
     if (!info || !entry || !data) return null;
     const lang = currentLang();
     const variant = pickVariant(entry, query.variant);
-    const json = JSON.stringify({ tpl: entry.tpl, data, style: variant.size }, null, 2);
+    const stageSize = size ?? variant.size;
+    const json = JSON.stringify({ tpl: entry.tpl, data, style: stageSize }, null, 2);
     const toolbar = (
         <>
             {cls === 'compact' ? null : <SegmentedButton<Viewport> label={translate('gallery_viewport')} onChange={vp => { location.hash = routeHash(['widget', name], { ...query, vp }); }} options={(['fit', 'phone', 'tablet', 'desktop'] as const).map(vp => ({ value: vp, label: translate(`gallery_viewport_${vp}`) }))} value={query.vp ?? 'fit'} />}
-            <button aria-label={translate('gallery_reset_variant')} className="g-icon-button mdi mdi-restore" onClick={() => setData(variantData(info, entry, query.variant))} type="button" />
+            <SizeField label={translate('gallery_width')} onCommit={width => setSize({ ...stageSize, width })} placeholder={translate('gallery_size_fill')} value={stageSize.width === 'fill' ? undefined : stageSize.width} />
+            <SizeField label={translate('gallery_height')} onCommit={height => setSize({ ...stageSize, height })} value={stageSize.height} />
+            <button aria-label={translate('gallery_reset_variant')} className="g-icon-button mdi mdi-restore" onClick={() => { setData(variantData(info, entry, query.variant)); setSize(undefined); }} type="button" />
             <button aria-label={translate('gallery_copy_json')} className="g-icon-button mdi mdi-code-json" onClick={() => void navigator.clipboard?.writeText(json)} type="button" />
             {cls !== 'large' ? <button aria-label={translate('gallery_open_settings')} className="g-icon-button mdi mdi-tune" onClick={() => setSheetOpen(true)} type="button" /> : null}
         </>

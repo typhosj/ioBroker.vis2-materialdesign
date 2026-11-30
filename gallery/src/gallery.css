@@ -49,3 +49,8 @@ a { color: var(--md-sys-color-primary); }
 .g-stage-card { background: var(--md-sys-color-surface-container); }
 .g-stage-card .g-frame-outer { min-height: 240px; }
 .g-no-results { margin: 24px 0; font: var(--md-sys-typescale-body-large); color: var(--md-sys-color-on-surface-variant); }
+.g-size-field { display: inline-flex; align-items: center; gap: 4px; font: var(--md-sys-typescale-label-large); color: var(--md-sys-color-on-surface-variant); }
+.g-size-field input { width: 6ch; box-sizing: content-box; height: 24px; padding: 4px 8px; background: var(--md-sys-color-surface); color: var(--md-sys-color-on-surface); border: 1px solid var(--md-sys-color-outline-variant); border-radius: var(--md-sys-shape-corner-small); font: var(--md-sys-typescale-body-large); }
+.g-resize-grip { position: absolute; right: -14px; bottom: -14px; z-index: 1; display: flex; align-items: center; justify-content: center; width: 28px; height: 28px; font-size: 18px; color: var(--md-sys-color-on-surface-variant); opacity: 0.7; cursor: nwse-resize; touch-action: none; user-select: none; }
+.g-frame-stage:has(> .g-resize-grip):hover { outline: 1px dashed var(--md-sys-color-outline); }
+.g-frame-stage:has(> .g-resize-grip):hover > .g-resize-grip { opacity: 1; }
