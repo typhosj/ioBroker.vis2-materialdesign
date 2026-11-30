@@ -44,7 +44,6 @@
         "oid": "0_userdata.0.demo.climate.living.temperature",
         "targetType": "auto",
         "image": "",
-        "imageColor": "#44739e",
         "iconHeight": 24,
         "iconPosition": "left",
         "valueLabelUnit": "°C",
@@ -67,7 +66,6 @@
         "oid": "0_userdata.0.demo.climate.living.humidity",
         "targetType": "auto",
         "image": "",
-        "imageColor": "#44739e",
         "iconHeight": 24,
         "iconPosition": "left",
         "valueLabelUnit": "%",
@@ -110,7 +108,8 @@
         "buttontext": "Eco",
         "countOids": 1,
         "oid0": "0_userdata.0.demo.climate.mode",
-        "value0": "2"
+        "value0": "2",
+        "image": "leaf"
       },
       "style": {
         "left": 150,
@@ -125,7 +124,8 @@
         "buttontext": "Comfort",
         "countOids": 1,
         "oid0": "0_userdata.0.demo.climate.mode",
-        "value0": "1"
+        "value0": "1",
+        "image": "sofa"
       },
       "style": {
         "left": 150,
@@ -147,6 +147,25 @@
         "top": 430,
         "width": 360,
         "height": 48
+      }
+    },
+    "w8": {
+      "tpl": "tplVis2-materialdesign-Alerts",
+      "data": {
+        "oid": "0_userdata.0.demo.notifications.alerts",
+        "showMaxAlerts": 2,
+        "alertLayouts": "normal",
+        "alertDense": true,
+        "alertElevation": 2,
+        "alertMarginBottom": 12,
+        "alertBorderLayout": "left",
+        "closeIcon": ""
+      },
+      "style": {
+        "left": 15,
+        "top": 500,
+        "width": 360,
+        "height": 180
       }
     }
   }

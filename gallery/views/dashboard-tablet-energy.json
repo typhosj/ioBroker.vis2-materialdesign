@@ -92,7 +92,8 @@
         "chartDataMethod": "jsonStringObject",
         "chartType": "doughnut",
         "showValues": "showValuesOn",
-        "showLegend": true
+        "showLegend": true,
+        "colorScheme": "scrounger.pie"
       },
       "style": {
         "left": 1400,
