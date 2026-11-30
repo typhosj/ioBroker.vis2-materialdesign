@@ -110,15 +110,18 @@ describe('a second tap on the same event', () => {
 
 describe('the time grid on start', () => {
     let scrolled: number[];
+    let position: number;
     let height: number;
     let observers: Array<{ fire(): void; disconnected: boolean }>;
+    const range = { calendarTimeAxisStartTime: 7, calendarTimeAxisEndTime: 22 };
     beforeEach(() => {
         scrolled = [];
+        position = 0;
         height = 720;
         observers = [];
         vi.useFakeTimers({ toFake: ['Date'] });
         const now = new Date(); now.setHours(10, 0, 0, 0); vi.setSystemTime(now);
-        Object.defineProperty(HTMLElement.prototype, 'scrollTop', { configurable: true, get: () => 0, set: (value: number) => { scrolled.push(value); } });
+        Object.defineProperty(HTMLElement.prototype, 'scrollTop', { configurable: true, get: () => position, set: (value: number) => { position = value; scrolled.push(value); } });
         Object.defineProperty(HTMLElement.prototype, 'offsetHeight', { configurable: true, get(this: HTMLElement) { return this.classList.contains('v-calendar-daily__scroll-area') ? height : 0; } });
         vi.stubGlobal('ResizeObserver', class {
             private readonly entry: { fire(): void; disconnected: boolean };
@@ -136,41 +139,56 @@ describe('the time grid on start', () => {
 
     for (const calendarView of ['week', 'day']) {
         it(`scrolls the ${calendarView} view to the current time once`, () => {
-            const redraw = mount({ calendarView, calendarTimeAxisStartTime: 7, calendarTimeAxisEndTime: 22 });
+            const redraw = mount({ calendarView, ...range });
             expect(scrolled).toEqual([144]);
             // Re-rendering (the minute clock) must not pull back a calendar the user scrolled.
             redraw();
             expect(scrolled).toEqual([144]);
-            expect(observers).toHaveLength(0);
         });
     }
 
     it('scrolls again when the calendar is mounted anew', () => {
-        mount({ calendarView: 'week', calendarTimeAxisStartTime: 7, calendarTimeAxisEndTime: 22 });
+        mount({ calendarView: 'week', ...range });
         act(() => root.unmount());
         root = createRoot(container);
-        mount({ calendarView: 'week', calendarTimeAxisStartTime: 7, calendarTimeAxisEndTime: 22 });
+        mount({ calendarView: 'week', ...range });
         expect(scrolled).toEqual([144, 144]);
+    });
+
+    // While the page settles the rows can be measured too tall; the position follows the final size.
+    it('follows the grid while it changes size and nobody scrolled', () => {
+        mount({ calendarView: 'week', ...range });
+        height = 900;
+        observers[0].fire();
+        expect(scrolled).toEqual([144, 180]);
+        expect(observers[0].disconnected).toBe(false);
+    });
+
+    it('stops following once the user scrolled', () => {
+        mount({ calendarView: 'week', ...range });
+        position = 40;
+        height = 900;
+        observers[0].fire();
+        expect(scrolled).toEqual([144]);
+        expect(observers[0].disconnected).toBe(true);
     });
 
     // A calendar in a closed dialog has no height on mount; it scrolls once it is shown.
     it('waits for a hidden calendar to get its height', () => {
         height = 0;
-        mount({ calendarView: 'week', calendarTimeAxisStartTime: 7, calendarTimeAxisEndTime: 22 });
+        mount({ calendarView: 'week', ...range });
         expect(scrolled).toEqual([]);
-        expect(observers).toHaveLength(1);
         observers[0].fire();
         expect(scrolled).toEqual([]);
         expect(observers[0].disconnected).toBe(false);
         height = 900;
         observers[0].fire();
         expect(scrolled).toEqual([180]);
-        expect(observers[0].disconnected).toBe(true);
     });
 
-    it('stops waiting when the calendar goes away before it was shown', () => {
+    it('stops watching when the calendar goes away', () => {
         height = 0;
-        mount({ calendarView: 'week', calendarTimeAxisStartTime: 7, calendarTimeAxisEndTime: 22 });
+        mount({ calendarView: 'week', ...range });
         act(() => root.unmount());
         root = createRoot(container);
         expect(observers[0].disconnected).toBe(true);

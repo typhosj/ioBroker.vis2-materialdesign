@@ -107,6 +107,12 @@ describe('calendar time grid width', () => {
     }
 
     // The body must still grow past the container when the slots need more room than it has.
+    // A header growing after the first scroll must not make the browser move the position.
+    it('opts the scrolling grid out of scroll anchoring', () => {
+        for (const calendarView of ['week', 'day']) expect(render({ calendarView }), calendarView).toMatch(/class="v-calendar v-calendar-daily[^>]*overflow-anchor:none/);
+        expect(render({ calendarView: 'month' })).not.toContain('overflow-anchor');
+    });
+
     it('lets the body grow beyond the visible height so it can scroll', () => {
         const html = render({ calendarView: 'week' });
         expect(html.slice(html.indexOf('class="v-calendar-daily__scroll-area"'))).toContain('flex:1 0 auto');
