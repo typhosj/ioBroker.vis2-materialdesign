@@ -466,14 +466,9 @@ export class MaterialDesignViews extends VisWidget {
         style={{
           width: "100%",
           height: "100%",
-          display: this.kind === "masonry" ? "grid" : "flex",
-          gridTemplateColumns:
-            this.kind === "masonry"
-              ? `repeat(${Math.max(1, layout.cols)}, minmax(0, 1fr))`
-              : undefined,
-          flexWrap: this.kind === "grid" ? "wrap" : undefined,
-          gap: gaps,
-          alignItems: s(d.viewVertAlignment, "center"),
+          ...(this.kind === "masonry"
+            ? { columnCount: layout.cols, columnGap: gaps }
+            : { display: "flex", flexWrap: "wrap", gap: gaps, alignItems: s(d.viewVertAlignment, "center") }),
           // Masonry has one alignment field for its columns; Grid has the two axis fields. Its
           // values are text-align ones ("justify" is not even a justify-items value) and belong to
           // the column content: as justify-items they shrank every column to its content width.
@@ -481,7 +476,7 @@ export class MaterialDesignViews extends VisWidget {
             this.kind === "masonry"
               ? (s(d.viewAlignment, "center") as React.CSSProperties["textAlign"])
               : undefined,
-          justifyContent: s(d.viewHorAlignment, "center"),
+          justifyContent: this.kind === "grid" ? s(d.viewHorAlignment, "center") : undefined,
         }}
       >
         {items.map(({ index }) => {
@@ -521,10 +516,12 @@ export class MaterialDesignViews extends VisWidget {
             <div
               key={index}
               style={{
-                display: isVisible ? "block" : "none",
+                ...(this.kind === "masonry"
+                  ? { display: isVisible ? "inline-block" : "none", verticalAlign: "top", breakInside: "avoid", paddingBottom: gaps }
+                  : { display: isVisible ? "block" : "none" }),
                 width:
                   this.kind === "masonry"
-                    ? s(d[`viewsWidth${index}`], "auto")
+                    ? s(d[`viewsWidth${index}`], "100%")
                     : gaps
                       ? `calc((100% + ${gaps}px) * ${span / 12} - ${gaps}px)`
                       : `${(span / 12) * 100}%`,

@@ -130,3 +130,24 @@ describe('grid rows', () => {
         expect(markup(widget(MaterialDesignGridViews, { ...three, desktopGaps: -8 }, 1200))).toContain('gap:0');
     });
 });
+
+describe('masonry columns', () => {
+    const three = { countViews: 3, View0: 'a', View1: 'b', View2: 'c' };
+
+    // Columns as in the original widget: a short tile lets the next one move up, where grid rows left a gap.
+    it('flows the views through CSS columns, not grid rows', () => {
+        const html = markup(widget(MaterialDesignMasonryViews, { ...three, countCols: 2, desktopGaps: 12 }, 1200));
+        expect(html).toContain('column-count:2');
+        expect(html).toContain('column-gap:12px');
+        expect(html).not.toContain('grid-template-columns');
+        expect(html).toContain('display:inline-block;vertical-align:top;break-inside:avoid;padding-bottom:12px;width:100%');
+    });
+
+    it('keeps the column count between 1 and 12 and a hidden view out of the flow', () => {
+        expect(markup(widget(MaterialDesignMasonryViews, { ...three, countCols: 0 }, 1200))).toContain('column-count:1');
+        expect(markup(widget(MaterialDesignMasonryViews, { ...three, countCols: 40 }, 1200))).toContain('column-count:12');
+        expect(markup(widget(MaterialDesignMasonryViews, { ...three, countCols: 'many' }, 1200))).toContain('column-count:3');
+        expect(markup(widget(MaterialDesignMasonryViews, { ...three, desktopGaps: -4 }, 1200))).toContain('column-gap:0');
+        expect(markup(widget(MaterialDesignMasonryViews, { ...three, visibilityOid1: 'x.0.on', visibilityConditionValue1: '1' }, 1200, { 'x.0.on.val': 0 }))).toContain('display:none');
+    });
+});

@@ -28,17 +28,23 @@ selbsterklärend.
 - **Ausrichtung** – `left`, `center` (Vorgabe), `right` oder `justify` für den
   Inhalt der Spalten.
 
+Masonry füllt seine Spalten von oben nach unten: bei zwei Spalten stehen
+Ansicht 0 und Ansicht 1 in der ersten Spalte. Unter einer kurzen View rückt die
+nächste nach, unterschiedlich hohe Views lassen also keine Lücken.
+
 **Allgemein** (Grid) hat statt der Spaltenzahl **Anzahl verwendete Spalten** von
 1 bis 12 als Vorgabe für alle Views sowie **Vertikale Ausrichtung** und
 **horizontale Ausrichtung**. Grid rechnet immer in einem 12er-Raster: eine View
-mit Spannweite 3 belegt ein Viertel der Breite.
+mit Spannweite 3 belegt ein Viertel der Breite. Views, deren Spannweiten
+zusammen mehr als 12 ergeben, beginnen eine neue Zeile.
 
 Die Gruppen **Handy Einstellungen** und **Tablet Einstellungen** erscheinen erst
 mit dem Schalter **Erweiterte Optionen anzeigen**. Sie setzen je Breakpoint
 (Hoch- und Querformat) die Umschaltbreite, bei Masonry die Spaltenzahl und den
 Abstand, bei Grid die Spannweite. Vorgaben: Handy hochkant bis 393 px (1 Spalte),
 quer bis 754 px (2), Tablet hochkant bis 768 px (2), quer bis 1024 px (3),
-darüber der Desktop-Wert.
+darüber der Desktop-Wert. Grid-Spannweiten ohne Wert: 12 auf dem Handy
+hochkant, 6 quer, 4 auf dem Tablet hochkant, 3 quer und auf dem Desktop.
 
 **Ansicht [n]**
 

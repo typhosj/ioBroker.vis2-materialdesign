@@ -166,6 +166,7 @@ to wait with an upgrade.
 - (typhosj) Fixed the adapter settings page staying blank when the language of the browser differs from the ioBroker system language: the translation of the widget label "prefix" was read as an instruction to put a prefix in front of every word, and the page crashed
 - (typhosj) Fixed the **Grid Views** on phones and tablets: without a column span for the screen size, every view took a quarter of the width, so a phone showed four narrow tiles side by side. As in the original widget, a view now spans the full width on a phone in portrait, half in landscape, a third on a tablet in portrait and a quarter in landscape and on larger screens. Saved spans still apply (found while reviewing the live demo)
 - (typhosj) Fixed the **Grid Views** keeping every view in one row: views whose spans add up to more than 12 columns shrank side by side instead of starting a new row, as they did in the original widget. With a **distance between views**, two halves and the gap now fill a row exactly. A negative distance counts as none (found while reviewing the live demo)
+- (typhosj) Fixed the **Masonry Views** arranging their views in rows: a short view left a gap below it, because the views were placed in a grid. As in the original widget, the views now flow through the columns from top to bottom and close up. Views in saved projects therefore change places: with two columns, View 0 and View 1 now stand in the first column (found while reviewing the live demo)
 
 ### 1.4.0 (2026-11-19)
 
