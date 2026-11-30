@@ -80,8 +80,8 @@ Termindarstellung und Datumsformate haben eigene Gruppen:
 - **Monatsansicht: gehe zu / Wochenansicht: gehe zu / Tagesansicht: gehe zu** –
   ein Klick auf die Tageszahl wechselt in die eingestellte Ansicht und nimmt den
   angeklickten Tag mit. Hat ein Tag der Monatsansicht mehr Termine, als hineinpassen,
-  zeigt seine letzte Zeile, wie viele verborgen sind, etwa „2 weitere“, und öffnet
-  den Tag genauso.
+  zeigt seine letzte Zeile, wie viele verborgen sind, etwa „+2“ (Tooltip „2 weitere“),
+  und öffnet den Tag genauso.
 
 **Steuerungslayout**
 

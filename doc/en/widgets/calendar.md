@@ -80,7 +80,7 @@ Event display and date formats have their own groups:
 - **month view: go to / week view: go to / day view: go to** – clicking the day
   number switches to the configured view and takes the clicked day with it. When
   a day in the month view has more events than fit, its last row shows how many
-  are hidden, for example "2 more", and opens the day the same way.
+  are hidden, for example "+2" ("2 more" as tooltip), and opens the day the same way.
 
 **control layout**
 
