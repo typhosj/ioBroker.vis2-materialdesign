@@ -253,7 +253,7 @@ export default class MaterialDesignRoundSlider extends VisWidget {
         const progressArc = arc * progress;
         const handle = polar(start + progressArc, radius);
         const isM3 = designStyle(data as Record<string, unknown>) === 'material3';
-        const pathColor = isM3 && !m3ColorExplicit(data.colorAfterThumb) ? 'var(--md-sys-color-surface-container-high)' : cleanColor(data.colorAfterThumb, 'rgba(161, 161, 161, 0.26)');
+        const pathColor = isM3 && !m3ColorExplicit(data.colorAfterThumb) ? 'var(--md-sys-color-secondary-container)' : cleanColor(data.colorAfterThumb, 'rgba(161, 161, 161, 0.26)');
         const barColor = isM3 && !m3ColorExplicit(data.colorBeforeThumb) ? 'var(--md-sys-color-primary)' : cleanColor(data.colorBeforeThumb, '#44739e');
         const handleColor = isM3 && !m3ColorExplicit(data.colorThumb) ? 'var(--md-sys-color-primary)' : cleanColor(data.colorThumb, barColor);
 

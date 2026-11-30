@@ -408,7 +408,7 @@ export class MaterialDesignViews extends VisWidget {
     };
     tick();
   }
-  private layout(d: Data): { cols: number; gaps: number; key: string } {
+  private layout(d: Data): { cols: number; gaps: number; key: string; span: number } {
     const width = this.width || this.root.current?.clientWidth || 1025;
     const columns = (value: unknown, fallback: number): number => Math.max(1, boundedCount(value, fallback, 12));
     if (width <= n(d.handyPortraitWidth, 393))
@@ -416,29 +416,34 @@ export class MaterialDesignViews extends VisWidget {
         cols: columns(d.handyPortraitCols, 1),
         gaps: n(d.handyPortraitGaps, n(d.desktopGaps)),
         key: "handyGridPortraitColSpan",
+        span: 12,
       };
     if (width <= n(d.handyLandscapeWidth, 754))
       return {
         cols: columns(d.handyLandscapeCols, 2),
         gaps: n(d.handyLandscapeGaps, n(d.desktopGaps)),
         key: "handyGridLandscapeColSpan",
+        span: 6,
       };
     if (width <= n(d.tabletPortraitWidth, 768))
       return {
         cols: columns(d.tabletPortraitCols, 2),
         gaps: n(d.tabletPortraitGaps, n(d.desktopGaps)),
         key: "tabletGridPortraitColSpan",
+        span: 4,
       };
     if (width <= n(d.tabletLandscapeWidth, 1024))
       return {
         cols: columns(d.tabletLandscapeCols, 3),
         gaps: n(d.tabletLandscapeGaps, n(d.desktopGaps)),
         key: "tabletGridLandscapeColSpan",
+        span: 3,
       };
     return {
       cols: columns(d.countCols, 3),
       gaps: n(d.desktopGaps),
       key: "viewColSpan",
+      span: 3,
     };
   }
   renderWidgetBody(props: RenderProps): React.JSX.Element {
@@ -449,6 +454,7 @@ export class MaterialDesignViews extends VisWidget {
     // its own designStyle.
     const isM3 = designStyle(d) === "material3";
     const layout = this.layout(d);
+    const gaps = Math.max(0, layout.gaps);
     const items = Array.from({ length: itemCount(d.countViews, 3) }, (_, index) => ({
       index,
       sort: n(d[`viewSortOrder${index}`], index),
@@ -460,13 +466,9 @@ export class MaterialDesignViews extends VisWidget {
         style={{
           width: "100%",
           height: "100%",
-          display: this.kind === "masonry" ? "grid" : "flex",
-          gridTemplateColumns:
-            this.kind === "masonry"
-              ? `repeat(${Math.max(1, layout.cols)}, minmax(0, 1fr))`
-              : undefined,
-          gap: layout.gaps,
-          alignItems: s(d.viewVertAlignment, "center"),
+          ...(this.kind === "masonry"
+            ? { columnCount: layout.cols, columnGap: gaps }
+            : { display: "flex", flexWrap: "wrap", gap: gaps, alignItems: s(d.viewVertAlignment, "center"), alignContent: s(d.viewVertAlignment, "center") }),
           // Masonry has one alignment field for its columns; Grid has the two axis fields. Its
           // values are text-align ones ("justify" is not even a justify-items value) and belong to
           // the column content: as justify-items they shrank every column to its content width.
@@ -474,7 +476,7 @@ export class MaterialDesignViews extends VisWidget {
             this.kind === "masonry"
               ? (s(d.viewAlignment, "center") as React.CSSProperties["textAlign"])
               : undefined,
-          justifyContent: s(d.viewHorAlignment, "center"),
+          justifyContent: this.kind === "grid" ? s(d.viewHorAlignment, "center") : undefined,
         }}
       >
         {items.map(({ index }) => {
@@ -505,7 +507,7 @@ export class MaterialDesignViews extends VisWidget {
               Math.floor(
                 n(
                   d[`${layout.key}${index}`],
-                  n(d[layout.key], this.kind === "grid" ? 3 : 1),
+                  n(d[layout.key], layout.span),
                 ),
               ),
             ),
@@ -514,11 +516,15 @@ export class MaterialDesignViews extends VisWidget {
             <div
               key={index}
               style={{
-                display: isVisible ? "block" : "none",
+                ...(this.kind === "masonry"
+                  ? { display: isVisible ? "inline-block" : "none", verticalAlign: "top", breakInside: "avoid", paddingBottom: gaps }
+                  : { display: isVisible ? "block" : "none" }),
                 width:
                   this.kind === "masonry"
-                    ? s(d[`viewsWidth${index}`], "auto")
-                    : `${(span / 12) * 100}%`,
+                    ? s(d[`viewsWidth${index}`], "100%").replace(/^\d+(\.\d+)?$/, "$&px")
+                    : gaps
+                      ? `calc((100% + ${gaps}px) * ${span / 12} - ${gaps}px)`
+                      : `${(span / 12) * 100}%`,
                 height: height || (view ? undefined : 100),
                 minHeight: view ? undefined : 100,
               }}

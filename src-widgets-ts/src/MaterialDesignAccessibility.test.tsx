@@ -238,6 +238,11 @@ describe('material 3 colour contrast', () => {
         surfaces.forEach(surface => expect(ratio(scheme.outline, scheme[surface])).toBeGreaterThanOrEqual(3));
     });
 
+    // Slider and progress tracks sit on any of these surfaces, a dialog among them.
+    it.each([['light', light], ['dark', dark]] as const)('keeps the inactive track color apart from every surface (%s)', (_name, scheme) => {
+        surfaces.forEach(surface => expect(ratio(scheme['secondary-container'], scheme[surface])).toBeGreaterThan(1.04));
+    });
+
     // A plain `--md-sys-color-primary: #6750a4` would be declared ON the widget root and beat the
     // `--mdw-seed-*` layer that applyM3SeedVariables() writes to <html>.
     it('keeps every colour role behind its --mdw-seed-* fallback, light and dark', () => {

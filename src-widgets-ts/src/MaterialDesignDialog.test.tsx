@@ -41,6 +41,19 @@ describe('dialog trigger button style', () => {
     it('lets a saved color win over the token in M3', () => {
         expect(render({ designStyle: 'material3', buttonStyle: 'raised', mdwButtonPrimaryColor: '#00696d' })).toContain('background:#00696d');
     });
+
+    // A fixed white label disappeared on a light button color in Classic.
+    it('picks a readable Classic label for the button color', () => {
+        expect(render({ buttonStyle: 'raised', mdwButtonPrimaryColor: '#fdd835' })).toContain('color:#1d1b20');
+        expect(render({ buttonStyle: 'raised' })).toContain('color:#ffffff');
+        expect(render({ buttonStyle: 'raised', mdwButtonPrimaryColor: '#fdd835', mdwButtonSecondaryColor: '#b71c1c' })).toContain('color:#b71c1c');
+    });
+
+    it('keeps white on a see-through or unreadable button color and the theme color on flat styles', () => {
+        expect(render({ buttonStyle: 'raised', mdwButtonPrimaryColor: 'rgba(253, 216, 53, 0.4)' })).toMatch(/color:#fff[;"]/);
+        expect(render({ buttonStyle: 'raised', mdwButtonPrimaryColor: 'banana' })).toMatch(/color:#fff[;"]/);
+        expect(render({ buttonStyle: 'text', mdwButtonPrimaryColor: '#fdd835' })).toContain('color:#44739e');
+    });
 });
 
 describe('open dialog', () => {
