@@ -228,7 +228,7 @@ export default class MaterialDesignProgress extends VisWidget {
         const isM3 = designStyle(data as unknown as Record<string, unknown>) === 'material3';
         const stored = stateValue(this.state, data.oid);
         const progress = progressState(this.dragValue ?? stored, data, isM3);
-        const background = cleanColor(data.colorProgressBackground, isM3 ? 'var(--md-sys-color-surface-container-high)' : 'rgba(161, 161, 161, 0.26)');
+        const background = cleanColor(data.colorProgressBackground, isM3 ? 'var(--md-sys-color-secondary-container)' : 'rgba(161, 161, 161, 0.26)');
         // `progressIndeterminate` only widened the bar to 100%, indistinguishable from a finished one.
         const indeterminate = !!data.progressIndeterminate;
         const displayedPercent = indeterminate ? 100 : progress.percent;

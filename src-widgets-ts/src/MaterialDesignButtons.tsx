@@ -738,7 +738,7 @@ export function createButtonClass(def: ButtonDefinition): typeof VisWidget {
             // Unset means token; an explicit saved color still wins, same rule as the button container.
             const isM3 = designStyle(data) === 'material3';
             const sliderColor = isM3 && !m3ColorExplicit(data.foregroundColor) ? 'var(--md-sys-color-primary)' : color(data.foregroundColor, '#44739e');
-            const sliderTrackColor = isM3 && !m3ColorExplicit(data.backgroundColor) ? 'var(--md-sys-color-surface-container-high)' : color(data.backgroundColor, '#eeeeee');
+            const sliderTrackColor = isM3 && !m3ColorExplicit(data.backgroundColor) ? 'var(--md-sys-color-secondary-container)' : color(data.backgroundColor, '#eeeeee');
             const sliderRatio = sliderMax === sliderMin ? 0 : Math.max(0, Math.min(1, (sliderValue - sliderMin) / (sliderMax - sliderMin)));
             // Trap: the fallback 54 is not the insert default 48 on purpose; widgets saved without a
             // diameter (vis-1 imports, cleared field) have always drawn 54 and must keep their look.

@@ -168,6 +168,7 @@ to wait with an upgrade.
 - (typhosj) Fixed the **Grid Views** keeping every view in one row: views whose spans add up to more than 12 columns shrank side by side instead of starting a new row, as they did in the original widget. With a **distance between views**, two halves and the gap now fill a row exactly. A negative distance counts as none (found while reviewing the live demo)
 - (typhosj) Fixed the **Masonry Views** arranging their views in rows: a short view left a gap below it, because the views were placed in a grid. As in the original widget, the views now flow through the columns from top to bottom and close up. Views in saved projects therefore change places: with two columns, View 0 and View 1 now stand in the first column (found while reviewing the live demo)
 - (typhosj) Fixed the button of the **Dialog View** and the **Dialog iFrame** in Classic keeping a white label on every **button color**, so it disappeared on a light one. Without an own text color, the label is now dark on a light button and white on a dark one (found while reviewing the live demo)
+- (typhosj) Fixed the empty part of a Material 3 **Slider**, **Round Slider**, **Progress**, **Progress Circular** and **Icon Button Slider** disappearing in a **Dialog View**: it had the same color as the dialog. It now uses the secondary container color, as Material 3 specifies for tracks, and stands out on every surface. Saved track colors still apply (found while reviewing the live demo)
 
 ### 1.4.0 (2026-11-19)
 
