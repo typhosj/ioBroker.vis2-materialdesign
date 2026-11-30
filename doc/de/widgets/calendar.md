@@ -58,7 +58,8 @@ Termindarstellung und Datumsformate haben eigene Gruppen:
 
 **Zeitachsenlayout** (nur Wochen- und Tagesansicht)
 
-- **Startstunde / Endstunde** – der gezeigte Ausschnitt des Tages.
+- **Startstunde / Endstunde** – der gezeigte Ausschnitt des Tages. Ist er höher
+  als das Widget, öffnet die Ansicht zur aktuellen Uhrzeit gescrollt.
 - **Intervall in Minuten** – Abstand der Rasterlinien, z. B. 30 oder 60.
 - **zeige kurze Intervalle als Text** – abgeschaltet werden nur die vollen
   Stunden beschriftet.

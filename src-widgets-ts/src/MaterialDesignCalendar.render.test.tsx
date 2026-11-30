@@ -124,3 +124,45 @@ describe('calendar events in the month grid', () => {
         expect(html.slice(html.indexOf('class="v-event"'))).not.toContain('text-overflow:ellipsis');
     });
 });
+
+// The week and day view always wrote the weekday out, so "show short names for weekdays" did nothing
+// there and the names were cut off in a narrow widget; the legacy widget shortened them in every view.
+describe('calendar weekday names', () => {
+    for (const calendarView of ['week', 'day']) {
+        it(`shortens the weekday in the ${calendarView} view when asked to`, () => {
+            const short = new Intl.DateTimeFormat(navigator.language, { weekday: 'short' }).format(new Date());
+            const long = new Intl.DateTimeFormat(navigator.language, { weekday: 'long' }).format(new Date());
+            for (const value of [true, 'true']) {
+                const html = render({ calendarView, calendarShortWeekdays: value });
+                expect(html, String(value)).toContain(`>${short}</div>`);
+                expect(html, String(value)).not.toContain(`>${long}</div>`);
+            }
+            for (const value of [false, 'false', '', null, undefined]) {
+                expect(render({ calendarView, calendarShortWeekdays: value }), String(value)).toContain(`>${long}</div>`);
+            }
+            // An own header format still wins over the switch.
+            const format = calendarView === 'week' ? 'calendarWeekViewHeaderFormat' : 'calendarDayViewHeaderFormat';
+            expect(render({ calendarView, calendarShortWeekdays: true, [format]: 'D' })).not.toContain(`>${short}</div>`);
+        });
+    }
+});
+
+// Classic painted every event text white, so an event in a light calendar color (yellow, light
+// green) was unreadable; the text now follows the event's own color as in M3.
+describe('calendar event text on the event color', () => {
+    const isoToday = (): string => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
+    const today = (color: unknown, colorText?: unknown): string => JSON.stringify([{ start: `${isoToday()}T10:00`, end: `${isoToday()}T11:00`, name: 'Ev', color, colorText }]);
+    const eventStyle = (color: unknown, colorText?: unknown): string => { const html = render({ oid: 'c.e' }, { 'c.e.val': today(color, colorText) }); return html.slice(html.indexOf('class="v-event"'), html.indexOf('class="v-event-summary"')); };
+
+    it('picks a dark text on a light event color and white on a dark one', () => {
+        expect(eventStyle('#ffeb3b')).toContain('color:#1d1b20');
+        expect(eventStyle('#0d47a1')).toContain('color:#ffffff');
+    });
+
+    it('keeps white where the color cannot be read and an own text color wins', () => {
+        for (const color of ['', null, undefined, 'var(--x)', 'not-a-color', 'rgba(255, 235, 59, 0.4)']) {
+            expect(eventStyle(color), String(color)).toMatch(/[;"]color:#fff[;"]/);
+        }
+        expect(eventStyle('#ffeb3b', '#ff0000')).toContain('color:#ff0000');
+    });
+});

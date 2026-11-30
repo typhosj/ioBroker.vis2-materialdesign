@@ -16,10 +16,12 @@ let container: HTMLDivElement;
 let root: Root;
 let setValue: Mock<(id: string, value: unknown) => void>;
 
-function mount(rxData: Record<string, unknown>): void {
+function mount(rxData: Record<string, unknown>): () => void {
     const calendar = new MaterialDesignCalendar(fixture<ConstructorParameters<typeof MaterialDesignCalendar>[0]>({ id: 'w00001', context: { setValue } }));
     calendar.state = fixture<typeof calendar.state>({ rxData: { oid: 'cal.table', ...rxData }, values: { 'cal.table.val': table } });
-    act(() => root.render(calendar.renderWidgetBody(fixture<Parameters<MaterialDesignCalendar['renderWidgetBody']>[0]>({}))));
+    const draw = (): void => act(() => root.render(calendar.renderWidgetBody(fixture<Parameters<MaterialDesignCalendar['renderWidgetBody']>[0]>({}))));
+    draw();
+    return draw;
 }
 
 const event = (): HTMLElement => {
@@ -103,5 +105,85 @@ describe('a second tap on the same event', () => {
         expect([first.ts, second.ts]).toEqual([1000, 2000]);
         expect(second.event).toEqual(first.event);
         now.mockRestore();
+    });
+});
+
+describe('the time grid on start', () => {
+    let scrolled: number[];
+    let height: number;
+    let observers: Array<{ fire(): void; disconnected: boolean }>;
+    beforeEach(() => {
+        scrolled = [];
+        height = 720;
+        observers = [];
+        vi.useFakeTimers({ toFake: ['Date'] });
+        const now = new Date(); now.setHours(10, 0, 0, 0); vi.setSystemTime(now);
+        Object.defineProperty(HTMLElement.prototype, 'scrollTop', { configurable: true, get: () => 0, set: (value: number) => { scrolled.push(value); } });
+        Object.defineProperty(HTMLElement.prototype, 'offsetHeight', { configurable: true, get(this: HTMLElement) { return this.classList.contains('v-calendar-daily__scroll-area') ? height : 0; } });
+        vi.stubGlobal('ResizeObserver', class {
+            private readonly entry: { fire(): void; disconnected: boolean };
+            constructor(callback: () => void) { this.entry = { fire: callback, disconnected: false }; observers.push(this.entry); }
+            observe(): void { /* fired by hand */ }
+            disconnect(): void { this.entry.disconnected = true; }
+        });
+    });
+    afterEach(() => {
+        vi.useRealTimers();
+        vi.unstubAllGlobals();
+        delete (HTMLElement.prototype as { scrollTop?: number }).scrollTop;
+        delete (HTMLElement.prototype as { offsetHeight?: number }).offsetHeight;
+    });
+
+    for (const calendarView of ['week', 'day']) {
+        it(`scrolls the ${calendarView} view to the current time once`, () => {
+            const redraw = mount({ calendarView, calendarTimeAxisStartTime: 7, calendarTimeAxisEndTime: 22 });
+            expect(scrolled).toEqual([144]);
+            // Re-rendering (the minute clock) must not pull back a calendar the user scrolled.
+            redraw();
+            expect(scrolled).toEqual([144]);
+            expect(observers).toHaveLength(0);
+        });
+    }
+
+    it('scrolls again when the calendar is mounted anew', () => {
+        mount({ calendarView: 'week', calendarTimeAxisStartTime: 7, calendarTimeAxisEndTime: 22 });
+        act(() => root.unmount());
+        root = createRoot(container);
+        mount({ calendarView: 'week', calendarTimeAxisStartTime: 7, calendarTimeAxisEndTime: 22 });
+        expect(scrolled).toEqual([144, 144]);
+    });
+
+    // A calendar in a closed dialog has no height on mount; it scrolls once it is shown.
+    it('waits for a hidden calendar to get its height', () => {
+        height = 0;
+        mount({ calendarView: 'week', calendarTimeAxisStartTime: 7, calendarTimeAxisEndTime: 22 });
+        expect(scrolled).toEqual([]);
+        expect(observers).toHaveLength(1);
+        observers[0].fire();
+        expect(scrolled).toEqual([]);
+        expect(observers[0].disconnected).toBe(false);
+        height = 900;
+        observers[0].fire();
+        expect(scrolled).toEqual([180]);
+        expect(observers[0].disconnected).toBe(true);
+    });
+
+    it('stops waiting when the calendar goes away before it was shown', () => {
+        height = 0;
+        mount({ calendarView: 'week', calendarTimeAxisStartTime: 7, calendarTimeAxisEndTime: 22 });
+        act(() => root.unmount());
+        root = createRoot(container);
+        expect(observers[0].disconnected).toBe(true);
+    });
+
+    it('leaves the scroll alone when the current time is outside the shown hours', () => {
+        mount({ calendarView: 'week', calendarTimeAxisStartTime: 12, calendarTimeAxisEndTime: 20 });
+        expect(scrolled).toEqual([]);
+        expect(observers).toHaveLength(0);
+    });
+
+    it('has nothing to scroll in the month view', () => {
+        mount({ calendarView: 'month' });
+        expect(scrolled).toEqual([]);
     });
 });
