@@ -9,7 +9,7 @@ const text = (id: string, en: string, de: string, pen: string, pde: string): Pic
 
 // Depth-first numbers written to the state: 0 Overview, 1 Living room, 2 Light, 3 Heating, 4 Kitchen, 5 Bathroom.
 const menu = {
-    oid: `${D}general.view`, selectedItemName_oid: `${D}general.viewName`, navItemCount: 4, headerLabel: 'Home', titleDistanceBetweenTextAndImage: 10,
+    oid: `${D}general.view`, selectedItemName_oid: `${D}general.viewName`, navItemCount: 4, headerLabel: 'Home',
     labels0: 'Overview', iconDrawer0: 'home',
     labels1: 'Living room', iconDrawer1: 'sofa', submenus1: '[{"text":"Light","icon":"lightbulb"},{"text":"Heating","icon":"radiator"}]',
     labels2: 'Kitchen', iconDrawer2: 'fridge',
