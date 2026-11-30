@@ -47,4 +47,16 @@ describe('LivePreview', () => {
         expect(parseFloat(sizer.style.width)).toBeLessThanOrEqual(100.01);
         expect(view.root.querySelector<HTMLElement>('.g-live-preview')!.style.maxWidth).toBe('280px');
     });
+    // Without a style of its own, the preview took the M3 insert default and ignored the Classic switch.
+    it('follows the style switch of the gallery', async () => {
+        let trigger: (entries: Array<{ isIntersecting: boolean }>) => void = () => undefined;
+        vi.stubGlobal('IntersectionObserver', class { constructor(cb: typeof trigger) { trigger = cb; } observe() {} disconnect() {} });
+        const runtime = createRuntime({ test: true });
+        runtime.store.setState('vis2-materialdesign.0.designStyle', 'legacy', true);
+        const view = mount(<LivePreview box={{ width: 280, height: 160 }} module="MaterialDesignSwitch" query={{ ...DEFAULT_QUERY, style: 'legacy' }} runtime={runtime} />);
+        cleanup = () => { view.unmount(); vi.unstubAllGlobals(); };
+        act(() => trigger([{ isIntersecting: true }]));
+        await vi.waitFor(() => expect(view.root.querySelector('[inert]')?.children.length).toBeGreaterThan(0), { timeout: 15_000 });
+        expect(view.root.querySelector('.mdw-style-material3')).toBeNull();
+    });
 });

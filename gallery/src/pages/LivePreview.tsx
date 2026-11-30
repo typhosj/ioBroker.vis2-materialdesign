@@ -47,7 +47,7 @@ export function LivePreview({ module, runtime, query, box }: { module: string; r
             {variant ? (
                 <div style={{ width: natural * scale, height: variant.size.height * scale, flex: 'none' }}>
                     <div inert style={{ transform: `scale(${scale})`, transformOrigin: '0 0', width: natural, height: variant.size.height }}>
-                        <WidgetInstance data={variant.data} module={module} query={query} runtime={runtime} size={{ width: natural, height: variant.size.height }} />
+                        <WidgetInstance data={{ ...variant.data, designStyle: variant.designStyle ?? 'default' }} module={module} query={query} runtime={runtime} size={{ width: natural, height: variant.size.height }} />
                     </div>
                 </div>
             ) : null}
