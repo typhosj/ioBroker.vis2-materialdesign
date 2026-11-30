@@ -454,6 +454,7 @@ export class MaterialDesignViews extends VisWidget {
     // its own designStyle.
     const isM3 = designStyle(d) === "material3";
     const layout = this.layout(d);
+    const gaps = Math.max(0, layout.gaps);
     const items = Array.from({ length: itemCount(d.countViews, 3) }, (_, index) => ({
       index,
       sort: n(d[`viewSortOrder${index}`], index),
@@ -470,7 +471,8 @@ export class MaterialDesignViews extends VisWidget {
             this.kind === "masonry"
               ? `repeat(${Math.max(1, layout.cols)}, minmax(0, 1fr))`
               : undefined,
-          gap: layout.gaps,
+          flexWrap: this.kind === "grid" ? "wrap" : undefined,
+          gap: gaps,
           alignItems: s(d.viewVertAlignment, "center"),
           // Masonry has one alignment field for its columns; Grid has the two axis fields. Its
           // values are text-align ones ("justify" is not even a justify-items value) and belong to
@@ -523,7 +525,9 @@ export class MaterialDesignViews extends VisWidget {
                 width:
                   this.kind === "masonry"
                     ? s(d[`viewsWidth${index}`], "auto")
-                    : `${(span / 12) * 100}%`,
+                    : gaps
+                      ? `calc((100% + ${gaps}px) * ${span / 12} - ${gaps}px)`
+                      : `${(span / 12) * 100}%`,
                 height: height || (view ? undefined : 100),
                 minHeight: view ? undefined : 100,
               }}

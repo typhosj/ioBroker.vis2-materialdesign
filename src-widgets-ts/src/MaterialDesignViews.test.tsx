@@ -109,3 +109,24 @@ describe('grid span per breakpoint', () => {
         expect(width(markup(widget(MaterialDesignGridViews, { ...one, viewColSpan: 20 }, 1200)))).toBe('100%');
     });
 });
+
+describe('grid rows', () => {
+    const three = { countViews: 3, View0: 'a', View1: 'b', View2: 'c', viewColSpan: 6 };
+    const widths = (html: string): string[] => [...html.matchAll(/<div style="display:block;width:([^;"]+)/g)].map(m => m[1]);
+
+    // Spans past 12 start a new row, as in the original widget; without wrapping, three halves shrank into one row.
+    it('wraps a row once its spans pass 12', () => {
+        expect(markup(widget(MaterialDesignGridViews, three, 1200))).toContain('flex-wrap:wrap');
+    });
+
+    it('takes the gaps out of the spans, so two halves and a gap fill one row exactly', () => {
+        expect(widths(markup(widget(MaterialDesignGridViews, { ...three, desktopGaps: 16 }, 1200)))).toEqual(Array(3).fill('calc((100% + 16px) * 0.5 - 16px)'));
+        expect(widths(markup(widget(MaterialDesignGridViews, three, 1200)))).toEqual(['50%', '50%', '50%']);
+    });
+
+    it('treats a negative or unreadable gap as none', () => {
+        expect(widths(markup(widget(MaterialDesignGridViews, { ...three, desktopGaps: -8 }, 1200)))[0]).toBe('50%');
+        expect(widths(markup(widget(MaterialDesignGridViews, { ...three, desktopGaps: 'wide' }, 1200)))[0]).toBe('50%');
+        expect(markup(widget(MaterialDesignGridViews, { ...three, desktopGaps: -8 }, 1200))).toContain('gap:0');
+    });
+});
