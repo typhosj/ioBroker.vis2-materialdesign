@@ -41,6 +41,11 @@ jobs:
       # - run: npm run gallery:media
       #   if: github.event_name != 'pull_request'
       - uses: actions/upload-artifact@v7
+        if: failure()
+        with:
+          name: gallery-test-results
+          path: gallery/test-results
+      - uses: actions/upload-artifact@v7
         if: github.event_name == 'pull_request'
         with:
           name: gallery-dist

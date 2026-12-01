@@ -112,7 +112,9 @@
     "gallery:dev": "vite --config gallery/vite.config.ts",
     "gallery:build": "vite build --config gallery/vite.config.ts",
     "gallery:test:unit": "vitest run --config gallery/vitest.config.ts",
-    "gallery:test": "npm run gallery:test:unit && playwright test -c gallery/playwright.config.ts --project=smoke --project=variants"
+    "gallery:test": "npm run gallery:test:unit && playwright test -c gallery/playwright.config.ts --project=smoke --project=variants && npm run gallery:test:visual",
+    "gallery:test:visual": "node gallery/scripts/playwright-docker.mjs",
+    "gallery:test:update": "node gallery/scripts/playwright-docker.mjs --update-snapshots"
   },
   "bugs": {
     "url": "https://github.com/typhosj/ioBroker.vis2-materialdesign/issues"

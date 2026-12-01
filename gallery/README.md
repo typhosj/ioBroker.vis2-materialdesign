@@ -12,9 +12,15 @@ Run them from the adapter root. Install `npm ci` and `npm ci --prefix src-widget
 - `npm run gallery:build` builds `gallery/dist` and prints the start page size. The build fails when the
   start page transfers more than 2 MB (gzip) or when a `.test` file lands in the bundle.
 - `npm run gallery:test:unit` runs the gallery unit tests (also part of `npm test`).
-- `npm run gallery:test` runs the unit tests, then the Playwright smoke test and the variant guard
-  against `gallery/dist`, so run `gallery:build` first. The first run needs
+- `npm run gallery:test` runs the unit tests, then the Playwright smoke test, the variant guard and the
+  screenshot comparison against `gallery/dist`, so run `gallery:build` first. The first run needs
   `npx playwright install chromium`.
+- `npm run gallery:test:visual` compares every widget in light and dark, Classic and Material 3 with the
+  reference images in `tests/__screenshots__`. It runs in the Playwright Linux image, so local runs and
+  CI give the same pixels, and needs Docker: on the PATH, or Docker Engine inside WSL (reached through
+  `wsl.exe`). Without Docker it prints a note and skips.
+- `npm run gallery:test:update` writes new reference images after an intended visual change. Look at the
+  changed images before committing them.
 
 ## Adding a widget
 
