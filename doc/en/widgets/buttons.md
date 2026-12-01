@@ -69,8 +69,15 @@ have no group of their own and sit at the bottom of **Common**.
 image* and *active image color* apply while the button is active. Active means
 "the object holds the written value" for *State*, "switched on" for *Toggle* and
 "the target view is the one on screen" for *Navigation*, which is what highlights
-the current page in a navigation bar. *Link*, *Addition* and *Multi State* have no
-on state.
+the current page in a navigation bar. *Multi State* is active while every one of its
+objects holds the value it writes, so a row of Multi State buttons shows the current mode.
+*Link* and *Addition* have no on state.
+
+In the *Material 3* style, *Toggle*, *Multi State* and *Navigation* show the on state by
+fill: active buttons are filled, inactive ones pale (filled and tonal variants) or keep
+their outline or text look (outlined, text). *State* keeps its fill in both states,
+because it is usually an action button. An *active background* or *background* you set
+still wins.
 
 **Color precedence** – two groups can paint the same surface, the color from
 **colors** wins:

@@ -620,3 +620,117 @@ describe('label on a filled button', () => {
         expect(button({ buttonStyle: 'text' }).color).toBe('#44739e');
     });
 });
+
+// Material 3 told on and off apart only by a 10 % state layer over the same fill, so "on" read as a
+// paler "off". Buttons that select something now take the M3 selected/unselected colors.
+describe('Material 3 selected presentation', () => {
+    const render = (kind: 'navigation' | 'state' | 'multiState' | 'addition' | 'toggle' | 'link' | 'slider', layout: 'default' | 'icon', rxData: Record<string, unknown>, current?: ioBroker.StateValue): HTMLButtonElement => {
+        const Button = createButtonClass({ ...definition('toggle'), kind, layout });
+        const instance = fixture<{ state: unknown; renderWidgetBody: (props: unknown) => React.JSX.Element }>(
+            new Button(fixture<ConstructorParameters<typeof Button>[0]>({ context: { setValue: vi.fn(), activeView: 'details' } })),
+        );
+        instance.state = fixture<typeof instance.state>({ rxData, values: { 'test.0.x.val': current } });
+        const host = document.createElement('div');
+        host.innerHTML = renderToStaticMarkup(instance.renderWidgetBody(fixture<Parameters<typeof instance.renderWidgetBody>[0]>({})));
+        return host.querySelector('button')!;
+    };
+    const m3 = { designStyle: 'material3', oid: 'test.0.x' };
+
+    it.each([['toggle', 'default'], ['toggle', 'icon'], ['multiState', 'default'], ['multiState', 'icon'], ['navigation', 'default']] as const)('marks a Material 3 %s button (%s) as selectable', (kind, layout) => {
+        expect(render(kind, layout, m3).classList).toContain('mdw-md3-selectable');
+    });
+    it.each([['state', 'default'], ['state', 'icon'], ['addition', 'default'], ['link', 'default'], ['slider', 'icon']] as const)('leaves a %s button (%s) an action button', (kind, layout) => {
+        expect(render(kind, layout, m3).classList).not.toContain('mdw-md3-selectable');
+    });
+    it('keeps Classic untouched', () => {
+        expect(render('toggle', 'default', { oid: 'test.0.x' }).classList).not.toContain('mdw-md3-selectable');
+    });
+    it('reports on and off in aria-pressed, which the selected colors key on', () => {
+        expect(render('toggle', 'default', m3, true).getAttribute('aria-pressed')).toBe('true');
+        expect(render('toggle', 'default', m3, false).getAttribute('aria-pressed')).toBe('false');
+        expect(render('navigation', 'default', { designStyle: 'material3', nav_view: 'details' }).getAttribute('aria-pressed')).toBe('true');
+    });
+    it('lets an explicit off color win over the unselected token', () => {
+        expect(render('toggle', 'default', { ...m3, colorBgFalse: '#123456' }, false).getAttribute('style')).toContain('background:#123456');
+    });
+
+    describe('stylesheet', () => {
+        // jsdom resolves neither var() nor the background shorthand in getComputedStyle, so the cascade
+        // is evaluated here: matching rules by specificity, then source order. Pseudo-elements and
+        // @media blocks are left out; they do not set the fill.
+        const source = readFileSync('src-widgets-ts/src/material3-components.css', 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
+        let flat = '';
+        for (let i = 0, depth = 0, inMedia = false; i < source.length; i++) {
+            if (!inMedia && source.startsWith('@media', i)) inMedia = true;
+            if (source[i] === '{') depth++;
+            if (!inMedia) flat += source[i];
+            if (source[i] === '}' && --depth === 0) inMedia = false;
+        }
+        const rules = [...flat.matchAll(/([^{}]+)\{([^{}]*)\}/g)].map(([, selectors, body], order) => ({
+            selectors: selectors.split(',').map(s => s.trim()).filter(s => s && !s.includes('::')),
+            declarations: Object.fromEntries([...body.matchAll(/([a-z-]+)\s*:\s*([^;]+);/g)].map(([, prop, value]) => [prop, value.trim()])),
+            order,
+        }));
+        const specificity = (selector: string): number => (selector.match(/[.[:]/g) ?? []).length;
+        const paint = (classes: string, pressed: boolean): { background?: string; color?: string } => {
+            const host = document.createElement('div');
+            host.innerHTML = `<div class="materialdesign-widget mdw-style-material3"><button class="${classes} mdw-state-layer mdw-md3-selectable" aria-pressed="${pressed}"></button></div>`;
+            document.body.appendChild(host);
+            const button = host.querySelector('button')!;
+            const matched = rules.flatMap(rule => rule.selectors.filter(s => button.matches(s)).map(s => ({ weight: specificity(s), order: rule.order, declarations: rule.declarations })));
+            matched.sort((x, y) => x.weight - y.weight || x.order - y.order);
+            const result: Record<string, string> = Object.assign({}, ...matched.map(m => m.declarations));
+            host.remove();
+            return { background: result.background, color: result.color };
+        };
+        const token = (name: string): string => `var(--md-sys-color-${name})`;
+
+        it.each([
+            ['mdw-md3-button mdw-md3-button--filled', 'surface-container', 'on-surface-variant', 'primary', 'on-primary'],
+            ['mdw-md3-button mdw-md3-button--tonal', 'surface-container-high', 'on-surface-variant', 'secondary-container', 'on-secondary-container'],
+            ['mdw-md3-button mdw-md3-button--elevated', 'surface-container-low', 'primary', 'primary', 'on-primary'],
+            ['mdw-md3-button mdw-md3-button--outlined', 'transparent', 'primary', 'secondary-container', 'on-secondary-container'],
+            ['mdw-md3-button mdw-md3-button--text', 'transparent', 'primary', 'secondary-container', 'on-secondary-container'],
+            ['mdw-md3-icon-button mdw-md3-icon-button--standard', 'transparent', 'on-surface-variant', 'transparent', 'primary'],
+            ['mdw-md3-icon-button mdw-md3-icon-button--filled', 'surface-container-high', 'primary', 'primary', 'on-primary'],
+            ['mdw-md3-icon-button mdw-md3-icon-button--tonal', 'surface-container-high', 'on-surface-variant', 'secondary-container', 'on-secondary-container'],
+            ['mdw-md3-icon-button mdw-md3-icon-button--outlined', 'transparent', 'on-surface-variant', 'secondary-container', 'on-secondary-container'],
+        ])('%s: off and on differ by fill and ink', (classes, offBg, offInk, onBg, onInk) => {
+            const value = (name: string): string => (name === 'transparent' ? 'transparent' : token(name));
+            expect(paint(classes, false)).toEqual({ background: value(offBg), color: value(offInk) });
+            expect(paint(classes, true)).toEqual({ background: value(onBg), color: value(onInk) });
+        });
+    });
+});
+
+// State Multi read `data.oid`, which it does not have, so it was never active and every "true"
+// option (background, label, icon) was dead. It is active while each of its data points holds the
+// value it writes.
+describe('state multi active presentation', () => {
+    const Button = createButtonClass(definition('multiState'));
+    const render = (values: Record<string, ioBroker.StateValue | undefined>, rxData: Record<string, unknown> = {}): HTMLButtonElement => {
+        const instance = fixture<{ state: unknown; renderWidgetBody: (props: unknown) => React.JSX.Element }>(
+            new Button(fixture<ConstructorParameters<typeof Button>[0]>({ context: { setValue: vi.fn() } })),
+        );
+        const data = { countOids: 2, oid0: 'test.0.mode', value0: '1', oid1: 'test.0.fan', value1: 'true', buttontext: 'Comfort', colorBgTrue: '#00696d', ...rxData };
+        instance.state = fixture<typeof instance.state>({ rxData: data, values: Object.fromEntries(Object.entries(values).map(([id, val]) => [`${id}.val`, val])) });
+        const host = document.createElement('div');
+        host.innerHTML = renderToStaticMarkup(instance.renderWidgetBody(fixture<Parameters<typeof instance.renderWidgetBody>[0]>({})));
+        return host.querySelector('button')!;
+    };
+
+    it('is active while every data point holds its value', () => {
+        const button = render({ 'test.0.mode': 1, 'test.0.fan': true });
+        expect(button.getAttribute('aria-pressed')).toBe('true');
+        expect(button.getAttribute('style')).toContain('#00696d');
+    });
+    it('is inactive as soon as one data point differs or is unknown', () => {
+        expect(render({ 'test.0.mode': 1, 'test.0.fan': false }).getAttribute('aria-pressed')).toBe('false');
+        expect(render({ 'test.0.mode': 2, 'test.0.fan': true }).getAttribute('aria-pressed')).toBe('false');
+        expect(render({ 'test.0.mode': 1 }).getAttribute('aria-pressed')).toBe('false');
+    });
+    it('skips empty rows and is never active without a data point', () => {
+        expect(render({ 'test.0.mode': 1 }, { oid1: '' }).getAttribute('aria-pressed')).toBe('true');
+        expect(render({}, { oid0: '', oid1: '' }).getAttribute('aria-pressed')).toBe('false');
+    });
+});

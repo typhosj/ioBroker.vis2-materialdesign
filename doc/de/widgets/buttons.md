@@ -70,7 +70,15 @@ Hintergrund*, *aktives Bild* und *aktive Bildfarbe* gelten, solange der Button
 aktiv ist. Aktiv heißt bei *State* „das Objekt hat den geschriebenen Wert", bei
 *Toggle* „eingeschaltet" und bei *Navigation* „die Zielansicht ist gerade
 geöffnet" – damit lässt sich in einer Navigationsleiste die aktuelle Seite
-hervorheben. *Link*, *Addition* und *Multi State* haben keinen Ein-Zustand.
+hervorheben. *Multi State* ist aktiv, solange jedes seiner Objekte den Wert hat, den
+der Button schreibt; eine Reihe von Multi-State-Buttons zeigt so den aktuellen Modus.
+*Link* und *Addition* haben keinen Ein-Zustand.
+
+Im Stil *Material 3* zeigen *Toggle*, *Multi State* und *Navigation* den Ein-Zustand über
+die Füllung: aktive Buttons sind gefüllt, inaktive blass (Varianten filled und tonal) oder
+behalten Rahmen bzw. reinen Text (outlined, text). *State* behält seine Füllung in beiden
+Zuständen, weil er meist ein Aktions-Button ist. Ein gesetzter *aktiver Hintergrund* oder
+*Hintergrund* gewinnt weiterhin.
 
 **Farb-Vorrang** – dieselbe Fläche lässt sich aus zwei Gruppen einfärben, die
 Farbe aus **Farben** gewinnt:

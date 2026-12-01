@@ -364,6 +364,10 @@ export function renderIcon(image: string, colorValue: string, size: number, reco
     return <span className={`mdi ${image.startsWith('mdi-') ? image : `mdi-${image}`}`} style={style} />;
 }
 
+// Their "on" means "selected", so Material 3 paints it with the selected colors. A state button is
+// usually an action ("Stop all") whose state is mostly off; the unselected look would grey it out.
+const SELECTABLE_KINDS: ReadonlySet<ButtonKind> = new Set(['toggle', 'multiState', 'navigation']);
+
 function isOn(current: ioBroker.StateValue | undefined, data: ButtonData): boolean {
     if (data.toggleType === 'value') {
         const onValue = parseActionValue(String(data.valueOn ?? true));
@@ -378,7 +382,7 @@ function isOn(current: ioBroker.StateValue | undefined, data: ButtonData): boole
     return current === true || current === 'true' || current === 1 || current === '1';
 }
 
-function isActive(def: ButtonDefinition, current: ioBroker.StateValue | undefined, data: ButtonData, activeView?: string): boolean {
+function isActive(def: ButtonDefinition, current: ioBroker.StateValue | undefined, data: ButtonData, activeView: string | undefined, read: (oid: string) => ioBroker.StateValue | undefined): boolean {
     // A navigation button has no object to read, so its only true state is "my target view is the
     // one on screen" - without this every true/active option of the navigation variants was dead.
     if (def.kind === 'navigation') {
@@ -386,6 +390,11 @@ function isActive(def: ButtonDefinition, current: ioBroker.StateValue | undefine
     }
     if (def.kind === 'state') {
         return current === parseActionValue(String(data.value ?? ''));
+    }
+    if (def.kind === 'multiState') {
+        // It has no `oid` of its own; it is active while every row's data point holds the row's value.
+        const rows = Array.from({ length: itemCount(data.countOids) }, (_, index) => ({ oid: stringValue(indexedValue(data, 'oid', index)), value: parseActionValue(stringValue(indexedValue(data, 'value', index))) })).filter(row => row.oid);
+        return rows.length > 0 && rows.every(row => read(row.oid) === row.value);
     }
     return isOn(current, data);
 }
@@ -701,7 +710,7 @@ export function createButtonClass(def: ButtonDefinition): typeof VisWidget {
             const data = this.state.rxData as unknown as ButtonData;
             const pressState = this.state as PressState;
             const current = stateValue(this.state, data.oid || '');
-            const on = isActive(def, current, data, this.props.context?.activeView);
+            const on = isActive(def, current, data, this.props.context?.activeView, oid => stateValue(this.state, oid));
             const locked = this.isLocked(data);
             const primary = color(on ? data.colorBgTrue : data.mdwButtonPrimaryColor || data.colorBgFalse, def.layout === 'icon' ? 'transparent' : '#44739e');
             // `outlined` and `text` drop the container, where a white label is invisible on the page
@@ -801,7 +810,7 @@ export function createButtonClass(def: ButtonDefinition): typeof VisWidget {
                         // A read-only button writes nothing, so `aria-disabled` is the honest state and makes the M3
                         // disabled rule apply. Legacy has no rule for it.
                         aria-disabled={isReadOnly(data) ? true : undefined}
-                        className={isM3 ? (isIcon ? `mdw-md3-icon-button mdw-md3-icon-button--${m3IconVariant} mdw-state-layer` : `mdw-md3-button mdw-md3-button--${m3Variant} mdw-state-layer`) : undefined}
+                        className={isM3 ? `${isIcon ? `mdw-md3-icon-button mdw-md3-icon-button--${m3IconVariant}` : `mdw-md3-button mdw-md3-button--${m3Variant}`} mdw-state-layer${SELECTABLE_KINDS.has(def.kind) ? ' mdw-md3-selectable' : ''}` : undefined}
                         style={{
                             width: '100%',
                             height: '100%',

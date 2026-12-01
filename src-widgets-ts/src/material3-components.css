@@ -132,6 +132,55 @@
     color: var(--md-sys-color-on-surface-variant);
 }
 
+/* Toggle, State Multi and Navigation buttons: selected and unselected differ by fill and ink, as M3
+   toggle buttons do. The adapter scheme has no on-secondary or inverse-surface role, so selected
+   tonal, outlined and text variants take secondary-container. Must stay after the variant rules. */
+.materialdesign-widget.mdw-style-material3 .mdw-md3-button--filled.mdw-md3-selectable[aria-pressed='false'] {
+    background: var(--md-sys-color-surface-container);
+    color: var(--md-sys-color-on-surface-variant);
+}
+
+.materialdesign-widget.mdw-style-material3 .mdw-md3-button--tonal.mdw-md3-selectable[aria-pressed='false'],
+.materialdesign-widget.mdw-style-material3 .mdw-md3-icon-button--tonal.mdw-md3-selectable[aria-pressed='false'] {
+    background: var(--md-sys-color-surface-container-high);
+    color: var(--md-sys-color-on-surface-variant);
+}
+
+.materialdesign-widget.mdw-style-material3 .mdw-md3-icon-button--filled.mdw-md3-selectable[aria-pressed='false'] {
+    background: var(--md-sys-color-surface-container-high);
+    color: var(--md-sys-color-primary);
+}
+
+.materialdesign-widget.mdw-style-material3 .mdw-md3-button--elevated.mdw-md3-selectable[aria-pressed='true'] {
+    background: var(--md-sys-color-primary);
+    color: var(--md-sys-color-on-primary);
+}
+
+.materialdesign-widget.mdw-style-material3 .mdw-md3-button--outlined.mdw-md3-selectable[aria-pressed='true'],
+.materialdesign-widget.mdw-style-material3 .mdw-md3-button--text.mdw-md3-selectable[aria-pressed='true'],
+.materialdesign-widget.mdw-style-material3 .mdw-md3-icon-button--outlined.mdw-md3-selectable[aria-pressed='true'] {
+    background: var(--md-sys-color-secondary-container);
+    border-color: transparent;
+    color: var(--md-sys-color-on-secondary-container);
+}
+
+.materialdesign-widget.mdw-style-material3 .mdw-md3-icon-button--standard.mdw-md3-selectable[aria-pressed='true'] {
+    color: var(--md-sys-color-primary);
+}
+
+/* The fill says "selected" now; the pressed layer stays for the press itself. */
+.materialdesign-widget.mdw-style-material3 .mdw-md3-selectable[aria-pressed='true']:not(:active)::before {
+    opacity: 0;
+}
+
+.materialdesign-widget.mdw-style-material3 .mdw-md3-selectable[aria-pressed='true']:hover:not(:active)::before {
+    opacity: var(--md-sys-state-hover-opacity);
+}
+
+.materialdesign-widget.mdw-style-material3 .mdw-md3-selectable[aria-pressed='true']:focus-visible:not(:active)::before {
+    opacity: var(--md-sys-state-focus-opacity);
+}
+
 /* Each rule targets the element that CARRIES the widget's inline size option, never a child of it:
    an inline size on the parent would otherwise lose to a token on the child. Hence
    `.mdc-drawer .mdc-list-item` and `.mdc-top-app-bar`, not their `__text`/`__title` spans.
