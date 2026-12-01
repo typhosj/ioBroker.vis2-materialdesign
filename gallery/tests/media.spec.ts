@@ -16,16 +16,16 @@ test('animated preview of the tablet dashboard', async ({ browser }) => {
     await page.goto('./#/frame/dashboard/dashboard-tablet?theme=dark');
     await page.locator('.vis-widget').first().waitFor({ state: 'attached' });
     await page.waitForLoadState('networkidle');
-    // The charts load after the network goes quiet.
-    await page.locator('canvas').nth(1).waitFor();
+    // The alerts come from a data point and show last.
+    await page.getByText('Kitchen window is open').waitFor();
     await page.waitForTimeout(1500);
     // The clip starts here; make-preview.mjs cuts the loading part off.
     writeFileSync(`${RAW}preview.json`, JSON.stringify({ start: (Date.now() - recordStart) / 1000, duration: 11 }));
     await page.waitForTimeout(1500);
-    // Living room dimmer track (from views/dashboard-tablet-home.json, below the 64 px app bar), then the pages of the app bar.
-    await page.mouse.move(150, 64 + 106 + 30);
+    // Living room dimmer track in the Lights card (from views/dashboard-tablet-home.json, below the 64 px app bar), then the pages of the app bar.
+    await page.mouse.move(230, 64 + 268 + 30);
     await page.mouse.down();
-    await page.mouse.move(340, 64 + 106 + 30, { steps: 25 });
+    await page.mouse.move(470, 64 + 268 + 30, { steps: 25 });
     await page.mouse.up();
     await page.waitForTimeout(1500);
     for (const name of ['Lights', 'Energy', 'Overview']) {

@@ -7,20 +7,44 @@
   },
   "widgets": {
     "w1": {
-      "tpl": "tplVis2-materialdesign-Button-Toggle",
+      "tpl": "tplVis2-materialdesign-Card",
       "data": {
-        "oid": "0_userdata.0.demo.living.light",
-        "buttontext": "Living",
-        "image": "lightbulb"
+        "listItemDataMethod": "inputPerEditor",
+        "cardLayout": "Basic",
+        "cardStyle": "default",
+        "showScrollbar": false,
+        "showTitle": true,
+        "title": "Lights",
+        "titleLayout": "headline6",
+        "showSubTitle": true,
+        "subtitle": "Switches and dimmers",
+        "subtitleLayout": "subtitle2",
+        "showText": false,
+        "html": "",
+        "clickType": "none"
       },
       "style": {
         "left": 24,
-        "top": 26,
-        "width": 200,
-        "height": 56
+        "top": 24,
+        "width": 1100,
+        "height": 420
       }
     },
     "w2": {
+      "tpl": "tplVis2-materialdesign-Button-Toggle",
+      "data": {
+        "oid": "0_userdata.0.demo.living.light",
+        "buttontext": "Living room",
+        "image": "lightbulb"
+      },
+      "style": {
+        "left": 48,
+        "top": 120,
+        "width": 246,
+        "height": 56
+      }
+    },
+    "w3": {
       "tpl": "tplVis2-materialdesign-Button-Toggle",
       "data": {
         "oid": "0_userdata.0.demo.kitchen.light",
@@ -28,13 +52,13 @@
         "image": "lightbulb"
       },
       "style": {
-        "left": 244,
-        "top": 26,
-        "width": 200,
+        "left": 314,
+        "top": 120,
+        "width": 246,
         "height": 56
       }
     },
-    "w3": {
+    "w4": {
       "tpl": "tplVis2-materialdesign-Button-Toggle",
       "data": {
         "oid": "0_userdata.0.demo.hall.light",
@@ -42,13 +66,13 @@
         "image": "lightbulb"
       },
       "style": {
-        "left": 464,
-        "top": 26,
-        "width": 200,
+        "left": 580,
+        "top": 120,
+        "width": 246,
         "height": 56
       }
     },
-    "w4": {
+    "w5": {
       "tpl": "tplVis2-materialdesign-Button-Toggle",
       "data": {
         "oid": "0_userdata.0.demo.terrace.light",
@@ -56,13 +80,13 @@
         "image": "lightbulb"
       },
       "style": {
-        "left": 684,
-        "top": 26,
-        "width": 200,
+        "left": 846,
+        "top": 120,
+        "width": 246,
         "height": 56
       }
     },
-    "w5": {
+    "w6": {
       "tpl": "tplVis2-materialdesign-Slider",
       "data": {
         "oid": "0_userdata.0.demo.living.dimmer",
@@ -71,19 +95,18 @@
         "step": 1,
         "showValueLabel": true,
         "valueLabelUnit": "%",
-        "prepandText": "Living",
-        "prepandTextWidth": 90,
-        "g_common": true,
+        "prepandText": "Living room",
+        "prepandTextWidth": 140,
         "valueLabelStyle": "sliderValue"
       },
       "style": {
-        "left": 24,
-        "top": 126,
-        "width": 860,
+        "left": 48,
+        "top": 216,
+        "width": 1052,
         "height": 60
       }
     },
-    "w6": {
+    "w7": {
       "tpl": "tplVis2-materialdesign-Slider",
       "data": {
         "oid": "0_userdata.0.demo.bedroom.dimmer",
@@ -93,18 +116,41 @@
         "showValueLabel": true,
         "valueLabelUnit": "%",
         "prepandText": "Bedroom",
-        "prepandTextWidth": 90,
-        "g_common": true,
+        "prepandTextWidth": 140,
         "valueLabelStyle": "sliderValue"
       },
       "style": {
-        "left": 24,
-        "top": 206,
-        "width": 860,
+        "left": 48,
+        "top": 296,
+        "width": 1052,
         "height": 60
       }
     },
-    "w7": {
+    "w8": {
+      "tpl": "tplVis2-materialdesign-Card",
+      "data": {
+        "listItemDataMethod": "inputPerEditor",
+        "cardLayout": "Basic",
+        "cardStyle": "default",
+        "showScrollbar": false,
+        "showTitle": true,
+        "title": "Color temperature",
+        "titleLayout": "headline6",
+        "showSubTitle": true,
+        "subtitle": "Living room",
+        "subtitleLayout": "subtitle2",
+        "showText": false,
+        "html": "",
+        "clickType": "none"
+      },
+      "style": {
+        "left": 1148,
+        "top": 24,
+        "width": 748,
+        "height": 420
+      }
+    },
+    "w9": {
       "tpl": "tplVis2-materialdesign-Slider-Round",
       "data": {
         "oid": "0_userdata.0.demo.living.colorTemperature",
@@ -114,18 +160,40 @@
         "showValueLabel": true,
         "valueLabelUnit": "K",
         "startAngle": 135,
-        "arcLength": 270,
-        "prepandText": "Color temperature",
-        "g_common": true
+        "arcLength": 270
       },
       "style": {
-        "left": 960,
-        "top": 56,
-        "width": 170,
-        "height": 170
+        "left": 1392,
+        "top": 132,
+        "width": 260,
+        "height": 260
       }
     },
-    "w8": {
+    "w10": {
+      "tpl": "tplVis2-materialdesign-Card",
+      "data": {
+        "listItemDataMethod": "inputPerEditor",
+        "cardLayout": "Basic",
+        "cardStyle": "default",
+        "showScrollbar": false,
+        "showTitle": true,
+        "title": "Blinds",
+        "titleLayout": "headline6",
+        "showSubTitle": true,
+        "subtitle": "Open in percent",
+        "subtitleLayout": "subtitle2",
+        "showText": false,
+        "html": "",
+        "clickType": "none"
+      },
+      "style": {
+        "left": 24,
+        "top": 468,
+        "width": 1100,
+        "height": 644
+      }
+    },
+    "w11": {
       "tpl": "tplVis2-materialdesign-Slider",
       "data": {
         "oid": "0_userdata.0.demo.living.blind",
@@ -134,19 +202,18 @@
         "step": 1,
         "showValueLabel": true,
         "valueLabelUnit": "%",
-        "prepandText": "",
-        "prepandTextWidth": 90,
-        "g_common": true,
+        "prepandText": "Living room",
+        "prepandTextWidth": 100,
         "orientation": "vertical"
       },
       "style": {
-        "left": 24,
-        "top": 336,
-        "width": 90,
-        "height": 260
+        "left": 48,
+        "top": 580,
+        "width": 220,
+        "height": 440
       }
     },
-    "w9": {
+    "w12": {
       "tpl": "tplVis2-materialdesign-Slider",
       "data": {
         "oid": "0_userdata.0.demo.kitchen.blind",
@@ -155,19 +222,18 @@
         "step": 1,
         "showValueLabel": true,
         "valueLabelUnit": "%",
-        "prepandText": "",
-        "prepandTextWidth": 90,
-        "g_common": true,
+        "prepandText": "Kitchen",
+        "prepandTextWidth": 100,
         "orientation": "vertical"
       },
       "style": {
-        "left": 134,
-        "top": 336,
-        "width": 90,
-        "height": 260
+        "left": 328,
+        "top": 580,
+        "width": 220,
+        "height": 440
       }
     },
-    "w10": {
+    "w13": {
       "tpl": "tplVis2-materialdesign-Slider",
       "data": {
         "oid": "0_userdata.0.demo.bedroom.blind",
@@ -176,64 +242,81 @@
         "step": 1,
         "showValueLabel": true,
         "valueLabelUnit": "%",
-        "prepandText": "",
-        "prepandTextWidth": 90,
-        "g_common": true,
+        "prepandText": "Bedroom",
+        "prepandTextWidth": 100,
         "orientation": "vertical"
       },
       "style": {
-        "left": 244,
-        "top": 336,
-        "width": 90,
-        "height": 260
+        "left": 608,
+        "top": 580,
+        "width": 220,
+        "height": 440
       }
     },
-    "w11": {
-      "tpl": "tplVis2-materialdesign-Icon-Button-State",
+    "w14": {
+      "tpl": "tplVis2-materialdesign-Button-State",
       "data": {
-        "image": "stop",
         "oid": "0_userdata.0.demo.blinds.stop",
         "value": "true",
-        "md3IconButtonVariant": "filled"
+        "buttontext": "Stop all",
+        "image": "stop"
       },
       "style": {
-        "left": 360,
-        "top": 336,
-        "width": 56,
+        "left": 876,
+        "top": 580,
+        "width": 200,
         "height": 56
       }
     },
-    "w12": {
+    "w15": {
+      "tpl": "tplVis2-materialdesign-Card",
+      "data": {
+        "listItemDataMethod": "inputPerEditor",
+        "cardLayout": "Basic",
+        "cardStyle": "default",
+        "showScrollbar": false,
+        "showTitle": true,
+        "title": "Windows and doors",
+        "titleLayout": "headline6",
+        "showSubTitle": false,
+        "subtitle": "",
+        "subtitleLayout": "subtitle2",
+        "showText": false,
+        "html": "",
+        "clickType": "none"
+      },
+      "style": {
+        "left": 1148,
+        "top": 468,
+        "width": 748,
+        "height": 644
+      }
+    },
+    "w16": {
       "tpl": "tplVis2-materialdesign-Icon-List",
       "data": {
         "listItemDataMethod": "inputPerEditor",
         "countListItems": 5,
-        "listItemHeight": 48,
         "listType0": "text",
         "oid0": "0_userdata.0.demo.contacts.livingWindow",
         "label0": "Living room window",
         "listImage0": "window-closed",
-        "dividers0": true,
         "listType1": "text",
         "oid1": "0_userdata.0.demo.contacts.kitchenWindow",
         "label1": "Kitchen window",
         "listImage1": "window-closed",
-        "dividers1": true,
         "listType2": "text",
         "oid2": "0_userdata.0.demo.contacts.bedroomWindow",
         "label2": "Bedroom window",
         "listImage2": "window-closed",
-        "dividers2": true,
         "listType3": "text",
         "oid3": "0_userdata.0.demo.contacts.frontDoor",
         "label3": "Front door",
         "listImage3": "door",
-        "dividers3": true,
         "listType4": "buttonToggle",
         "oid4": "0_userdata.0.demo.contacts.lock",
         "label4": "Door lock",
         "listImage4": "lock",
-        "dividers4": true,
         "itemLayout": "horizontal",
         "listLayout": "card",
         "maxItemsperRow": 1,
@@ -244,9 +327,9 @@
         "showValueLabel4": false
       },
       "style": {
-        "left": 640,
-        "top": 336,
-        "width": 600,
+        "left": 1172,
+        "top": 532,
+        "width": 700,
         "height": 300
       }
     }

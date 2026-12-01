@@ -7,45 +7,44 @@
   },
   "widgets": {
     "w1": {
-      "tpl": "tplVis2-materialdesign-value",
+      "tpl": "tplVis2-materialdesign-Card",
       "data": {
-        "oid": "0_userdata.0.demo.climate.living.temperature",
-        "targetType": "auto",
-        "image": "",
-        "iconHeight": 24,
-        "iconPosition": "left",
-        "valueLabelUnit": "°C",
-        "minDecimals": 1,
-        "maxDecimals": 1,
-        "textAlign": "center",
-        "valueLabelWidth": 4,
-        "prepandText": "Living"
+        "listItemDataMethod": "inputPerEditor",
+        "cardLayout": "Basic",
+        "cardStyle": "default",
+        "showScrollbar": false,
+        "showTitle": true,
+        "title": "Rooms",
+        "titleLayout": "headline6",
+        "showSubTitle": true,
+        "subtitle": "Temperature and humidity",
+        "subtitleLayout": "subtitle2",
+        "showText": false,
+        "html": "",
+        "clickType": "none"
       },
       "style": {
         "left": 24,
-        "top": 36,
-        "width": 400,
-        "height": 44
+        "top": 24,
+        "width": 900,
+        "height": 384
       }
     },
     "w2": {
       "tpl": "tplVis2-materialdesign-value",
       "data": {
-        "oid": "0_userdata.0.demo.climate.living.humidity",
+        "oid": "0_userdata.0.demo.climate.living.temperature",
         "targetType": "auto",
         "image": "",
-        "iconHeight": 24,
-        "iconPosition": "left",
-        "valueLabelUnit": "%",
-        "minDecimals": 0,
-        "maxDecimals": 0,
-        "textAlign": "center",
-        "valueLabelWidth": 4,
-        "prepandText": "Humidity living"
+        "valueLabelUnit": "°C",
+        "minDecimals": 1,
+        "maxDecimals": 1,
+        "textAlign": "end",
+        "prepandText": "Living room"
       },
       "style": {
-        "left": 440,
-        "top": 36,
+        "left": 48,
+        "top": 128,
         "width": 400,
         "height": 44
       }
@@ -53,43 +52,37 @@
     "w3": {
       "tpl": "tplVis2-materialdesign-value",
       "data": {
-        "oid": "0_userdata.0.demo.climate.kitchen.temperature",
+        "oid": "0_userdata.0.demo.climate.living.humidity",
         "targetType": "auto",
         "image": "",
-        "iconHeight": 24,
-        "iconPosition": "left",
-        "valueLabelUnit": "°C",
-        "minDecimals": 1,
-        "maxDecimals": 1,
-        "textAlign": "center",
-        "valueLabelWidth": 4,
-        "prepandText": "Kitchen"
+        "valueLabelUnit": "%",
+        "minDecimals": 0,
+        "maxDecimals": 0,
+        "textAlign": "end",
+        "prepandText": "Humidity"
       },
       "style": {
-        "left": 24,
-        "top": 96,
-        "width": 400,
+        "left": 488,
+        "top": 128,
+        "width": 412,
         "height": 44
       }
     },
     "w4": {
       "tpl": "tplVis2-materialdesign-value",
       "data": {
-        "oid": "0_userdata.0.demo.climate.kitchen.humidity",
+        "oid": "0_userdata.0.demo.climate.kitchen.temperature",
         "targetType": "auto",
         "image": "",
-        "iconHeight": 24,
-        "iconPosition": "left",
-        "valueLabelUnit": "%",
-        "minDecimals": 0,
-        "maxDecimals": 0,
-        "textAlign": "center",
-        "valueLabelWidth": 4,
-        "prepandText": "Humidity kitchen"
+        "valueLabelUnit": "°C",
+        "minDecimals": 1,
+        "maxDecimals": 1,
+        "textAlign": "end",
+        "prepandText": "Kitchen"
       },
       "style": {
-        "left": 440,
-        "top": 96,
+        "left": 48,
+        "top": 208,
         "width": 400,
         "height": 44
       }
@@ -97,48 +90,85 @@
     "w5": {
       "tpl": "tplVis2-materialdesign-value",
       "data": {
-        "oid": "0_userdata.0.demo.climate.bedroom.temperature",
+        "oid": "0_userdata.0.demo.climate.kitchen.humidity",
         "targetType": "auto",
         "image": "",
-        "iconHeight": 24,
-        "iconPosition": "left",
-        "valueLabelUnit": "°C",
-        "minDecimals": 1,
-        "maxDecimals": 1,
-        "textAlign": "center",
-        "valueLabelWidth": 4,
-        "prepandText": "Bedroom"
+        "valueLabelUnit": "%",
+        "minDecimals": 0,
+        "maxDecimals": 0,
+        "textAlign": "end",
+        "prepandText": "Humidity"
       },
       "style": {
-        "left": 24,
-        "top": 156,
-        "width": 400,
+        "left": 488,
+        "top": 208,
+        "width": 412,
         "height": 44
       }
     },
     "w6": {
       "tpl": "tplVis2-materialdesign-value",
       "data": {
-        "oid": "0_userdata.0.demo.climate.bedroom.humidity",
+        "oid": "0_userdata.0.demo.climate.bedroom.temperature",
         "targetType": "auto",
         "image": "",
-        "iconHeight": 24,
-        "iconPosition": "left",
-        "valueLabelUnit": "%",
-        "minDecimals": 0,
-        "maxDecimals": 0,
-        "textAlign": "center",
-        "valueLabelWidth": 4,
-        "prepandText": "Humidity bedroom"
+        "valueLabelUnit": "°C",
+        "minDecimals": 1,
+        "maxDecimals": 1,
+        "textAlign": "end",
+        "prepandText": "Bedroom"
       },
       "style": {
-        "left": 440,
-        "top": 156,
+        "left": 48,
+        "top": 288,
         "width": 400,
         "height": 44
       }
     },
     "w7": {
+      "tpl": "tplVis2-materialdesign-value",
+      "data": {
+        "oid": "0_userdata.0.demo.climate.bedroom.humidity",
+        "targetType": "auto",
+        "image": "",
+        "valueLabelUnit": "%",
+        "minDecimals": 0,
+        "maxDecimals": 0,
+        "textAlign": "end",
+        "prepandText": "Humidity"
+      },
+      "style": {
+        "left": 488,
+        "top": 288,
+        "width": 412,
+        "height": 44
+      }
+    },
+    "w8": {
+      "tpl": "tplVis2-materialdesign-Card",
+      "data": {
+        "listItemDataMethod": "inputPerEditor",
+        "cardLayout": "Basic",
+        "cardStyle": "default",
+        "showScrollbar": false,
+        "showTitle": true,
+        "title": "Heating",
+        "titleLayout": "headline6",
+        "showSubTitle": true,
+        "subtitle": "Target temperature and mode",
+        "subtitleLayout": "subtitle2",
+        "showText": false,
+        "html": "",
+        "clickType": "none"
+      },
+      "style": {
+        "left": 948,
+        "top": 24,
+        "width": 948,
+        "height": 384
+      }
+    },
+    "w9": {
       "tpl": "tplVis2-materialdesign-Slider-Round",
       "data": {
         "oid": "0_userdata.0.demo.climate.setpoint",
@@ -148,22 +178,19 @@
         "showValueLabel": true,
         "valueLabelUnit": "°C",
         "startAngle": 135,
-        "arcLength": 270,
-        "prepandText": "Setpoint",
-        "g_common": true
+        "arcLength": 270
       },
       "style": {
-        "left": 24,
-        "top": 256,
-        "width": 280,
-        "height": 280
+        "left": 980,
+        "top": 120,
+        "width": 260,
+        "height": 260
       }
     },
-    "w8": {
+    "w10": {
       "tpl": "tplVis2-materialdesign-Select",
       "data": {
         "oid": "0_userdata.0.demo.climate.mode",
-        "inputType": "text",
         "inputLayout": "filled",
         "inputAlignment": "left",
         "inputLabelText": "Heating mode",
@@ -175,42 +202,37 @@
         "showSelectedIcon": "no"
       },
       "style": {
-        "left": 360,
-        "top": 336,
-        "width": 300,
+        "left": 1300,
+        "top": 212,
+        "width": 320,
         "height": 76
       }
     },
-    "w9": {
+    "w11": {
       "tpl": "tplVis2-materialdesign-Card",
       "data": {
         "listItemDataMethod": "inputPerEditor",
         "cardLayout": "Basic",
         "cardStyle": "default",
-        "showScrollbar": true,
+        "showScrollbar": false,
         "showTitle": true,
-        "title": "<b>Weather</b>",
+        "title": "Weather",
         "titleLayout": "headline6",
         "showSubTitle": true,
-        "subtitle": "Partly cloudy",
+        "subtitle": "Partly cloudy · wind 12 km/h · rain 20 %",
         "subtitleLayout": "subtitle2",
-        "showText": true,
-        "html": "Wind 12 km/h<br>Chance of rain 20 %",
-        "textFontSize": "body2",
-        "image": "",
-        "clickType": "none",
-        "controlType": "state",
-        "state_oid": "0_userdata.0.demo.general.text",
-        "state_value": "7"
+        "showText": false,
+        "html": "",
+        "clickType": "none"
       },
       "style": {
-        "left": 900,
-        "top": 36,
-        "width": 700,
-        "height": 260
+        "left": 24,
+        "top": 432,
+        "width": 900,
+        "height": 680
       }
     },
-    "w10": {
+    "w12": {
       "tpl": "tplVis2-materialdesign-Table",
       "data": {
         "oid": "0_userdata.0.demo.weather.forecast",
@@ -244,13 +266,37 @@
         "sortKey3": "min"
       },
       "style": {
-        "left": 900,
-        "top": 336,
-        "width": 700,
+        "left": 48,
+        "top": 536,
+        "width": 852,
         "height": 320
       }
     },
-    "w11": {
+    "w13": {
+      "tpl": "tplVis2-materialdesign-Card",
+      "data": {
+        "listItemDataMethod": "inputPerEditor",
+        "cardLayout": "Basic",
+        "cardStyle": "default",
+        "showScrollbar": false,
+        "showTitle": true,
+        "title": "Living room temperature",
+        "titleLayout": "headline6",
+        "showSubTitle": true,
+        "subtitle": "Last 24 hours",
+        "subtitleLayout": "subtitle2",
+        "showText": false,
+        "html": "",
+        "clickType": "none"
+      },
+      "style": {
+        "left": 948,
+        "top": 432,
+        "width": 948,
+        "height": 680
+      }
+    },
+    "w14": {
       "tpl": "tplVis2-materialdesign-Chart-Line-History",
       "data": {
         "historyAdapterInstance": "influxdb.0",
@@ -258,39 +304,11 @@
         "dataCount": 0,
         "oid0": "0_userdata.0.demo.climate.living.temperature",
         "aggregate0": "average",
-        "lineLabelText0": "Living room",
         "dataColor0": "#e64a19",
         "showLegend": true,
         "legendPosition": "bottom",
-        "legendFontColor": null,
-        "legendFontFamily": null,
-        "legendFontSize": null,
-        "legendBoxWidth": null,
-        "legendPadding": null,
         "g_legendLayout": true,
-        "lineSpanGaps": true,
-        "steppedLine": null,
-        "lineThikness": null,
-        "dataColor": null,
-        "useFillColor": null,
-        "fillColor": null,
-        "pointColor": null,
-        "legendText": "Living room (°C)",
-        "showValues": "showValuesOn",
-        "valuesSteps": null,
-        "valuesMinDecimals": null,
-        "valuesMaxDecimals": null,
-        "valuesAppendText": null,
-        "valuesFontColor": null,
-        "valuesFontFamily": null,
-        "valuesFontSize": null,
         "g_layoutForData": true,
-        "yAxisTitleColor": null,
-        "yAxisTitleFontFamily": null,
-        "yAxisTitleFontSize": null,
-        "yAxisValueLabelColor": null,
-        "yAxisValueFontFamily": null,
-        "yAxisValueFontSize": null,
         "g_yAxisLayout": true,
         "xAxisValueLabelColor": "",
         "xAxisShowGridLines": true,
@@ -300,13 +318,15 @@
         "maxDataPoints0": 24,
         "refreshTimeInterval": "30 seconds",
         "xAxisTimeFormats": "HH:mm",
-        "showValues0": "showValuesOff"
+        "showValues0": "showValuesOff",
+        "legendText0": "Living room (°C)",
+        "lineSpanGaps0": true
       },
       "style": {
-        "left": 24,
-        "top": 700,
-        "width": 1576,
-        "height": 400
+        "left": 972,
+        "top": 528,
+        "width": 900,
+        "height": 560
       }
     }
   }

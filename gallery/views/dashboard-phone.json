@@ -2,17 +2,40 @@
   "settings": {
     "style": {
       "width": "390px",
-      "height": "844px"
+      "height": "870px"
     }
   },
   "widgets": {
     "w1": {
+      "tpl": "tplVis2-materialdesign-Card",
+      "data": {
+        "listItemDataMethod": "inputPerEditor",
+        "cardLayout": "Basic",
+        "cardStyle": "default",
+        "showScrollbar": false,
+        "showTitle": true,
+        "title": "Lights",
+        "titleLayout": "headline6",
+        "showSubTitle": false,
+        "subtitle": "",
+        "subtitleLayout": "subtitle2",
+        "showText": false,
+        "html": "",
+        "clickType": "none"
+      },
+      "style": {
+        "left": 12,
+        "top": 12,
+        "width": 366,
+        "height": 304
+      }
+    },
+    "w2": {
       "tpl": "tplVis2-materialdesign-List",
       "data": {
         "listType": "buttonToggle",
         "listItemDataMethod": "inputPerEditor",
         "countListItems": 4,
-        "lastListItemIndex": 3,
         "listItemHeight": 48,
         "oid0": "0_userdata.0.demo.living.light",
         "label0": "Living room",
@@ -32,77 +55,114 @@
         "dividers3": true
       },
       "style": {
-        "left": 15,
-        "top": 16,
-        "width": 360,
-        "height": 200
+        "left": 24,
+        "top": 64,
+        "width": 342,
+        "height": 196
       }
     },
-    "w2": {
+    "w3": {
+      "tpl": "tplVis2-materialdesign-Vuetify-Dialog-View",
+      "data": {
+        "buttontext": "Open light controls",
+        "contains_view": "dashboard-phone-lights",
+        "title": "Lights",
+        "buttonStyle": "outlined"
+      },
+      "style": {
+        "left": 24,
+        "top": 264,
+        "width": 342,
+        "height": 40
+      }
+    },
+    "w4": {
+      "tpl": "tplVis2-materialdesign-Card",
+      "data": {
+        "listItemDataMethod": "inputPerEditor",
+        "cardLayout": "Basic",
+        "cardStyle": "default",
+        "showScrollbar": false,
+        "showTitle": true,
+        "title": "Living room",
+        "titleLayout": "headline6",
+        "showSubTitle": false,
+        "subtitle": "",
+        "subtitleLayout": "subtitle2",
+        "showText": false,
+        "html": "",
+        "clickType": "none"
+      },
+      "style": {
+        "left": 12,
+        "top": 328,
+        "width": 366,
+        "height": 140
+      }
+    },
+    "w5": {
       "tpl": "tplVis2-materialdesign-value",
       "data": {
         "oid": "0_userdata.0.demo.climate.living.temperature",
         "targetType": "auto",
         "image": "",
-        "iconHeight": 24,
-        "iconPosition": "left",
         "valueLabelUnit": "°C",
         "minDecimals": 1,
         "maxDecimals": 1,
-        "textAlign": "center",
-        "valueLabelWidth": 4,
-        "prepandText": "Living"
+        "textAlign": "end",
+        "prepandText": "Temperature"
       },
       "style": {
-        "left": 15,
-        "top": 236,
-        "width": 175,
-        "height": 44
+        "left": 24,
+        "top": 380,
+        "width": 342,
+        "height": 36
       }
     },
-    "w3": {
+    "w6": {
       "tpl": "tplVis2-materialdesign-value",
       "data": {
         "oid": "0_userdata.0.demo.climate.living.humidity",
         "targetType": "auto",
         "image": "",
-        "iconHeight": 24,
-        "iconPosition": "left",
         "valueLabelUnit": "%",
         "minDecimals": 0,
         "maxDecimals": 0,
-        "textAlign": "center",
-        "valueLabelWidth": 4,
-        "prepandText": "Humidity living"
+        "textAlign": "end",
+        "prepandText": "Humidity"
       },
       "style": {
-        "left": 200,
-        "top": 236,
-        "width": 175,
-        "height": 44
+        "left": 24,
+        "top": 420,
+        "width": 342,
+        "height": 36
       }
     },
-    "w4": {
-      "tpl": "tplVis2-materialdesign-Progress-Circular",
+    "w7": {
+      "tpl": "tplVis2-materialdesign-Card",
       "data": {
-        "oid": "0_userdata.0.demo.energy.battery",
-        "min": 0,
-        "max": 100,
-        "showValueLabel": true,
-        "valueLabelStyle": "progressPercent",
-        "valueLabelUnit": "%",
-        "colorProgress": "#43a047",
-        "g_common": true,
-        "progressCircularWidth": 12
+        "listItemDataMethod": "inputPerEditor",
+        "cardLayout": "Basic",
+        "cardStyle": "default",
+        "showScrollbar": false,
+        "showTitle": true,
+        "title": "Heating mode",
+        "titleLayout": "headline6",
+        "showSubTitle": false,
+        "subtitle": "",
+        "subtitleLayout": "subtitle2",
+        "showText": false,
+        "html": "",
+        "clickType": "none"
       },
       "style": {
-        "left": 15,
-        "top": 296,
-        "width": 110,
-        "height": 110
+        "left": 12,
+        "top": 480,
+        "width": 366,
+        "height": 108
       }
     },
-    "w5": {
+    "w8": {
       "tpl": "tplVis2-materialdesign-Button-State-Multi",
       "data": {
         "buttontext": "Eco",
@@ -112,13 +172,13 @@
         "image": "leaf"
       },
       "style": {
-        "left": 150,
-        "top": 300,
-        "width": 225,
-        "height": 44
+        "left": 24,
+        "top": 536,
+        "width": 165,
+        "height": 40
       }
     },
-    "w6": {
+    "w9": {
       "tpl": "tplVis2-materialdesign-Button-State-Multi",
       "data": {
         "buttontext": "Comfort",
@@ -128,28 +188,99 @@
         "image": "sofa"
       },
       "style": {
-        "left": 150,
-        "top": 356,
-        "width": 225,
-        "height": 44
+        "left": 201,
+        "top": 536,
+        "width": 165,
+        "height": 40
       }
     },
-    "w7": {
-      "tpl": "tplVis2-materialdesign-Vuetify-Dialog-View",
+    "w10": {
+      "tpl": "tplVis2-materialdesign-Card",
       "data": {
-        "buttontext": "Open light controls",
-        "contains_view": "dashboard-phone-lights",
-        "title": "Lights",
-        "buttonStyle": "outlined"
+        "listItemDataMethod": "inputPerEditor",
+        "cardLayout": "Basic",
+        "cardStyle": "default",
+        "showScrollbar": false,
+        "showTitle": true,
+        "title": "Home battery",
+        "titleLayout": "headline6",
+        "showSubTitle": false,
+        "subtitle": "",
+        "subtitleLayout": "subtitle2",
+        "showText": false,
+        "html": "",
+        "clickType": "none"
       },
       "style": {
-        "left": 15,
-        "top": 430,
-        "width": 360,
-        "height": 48
+        "left": 12,
+        "top": 600,
+        "width": 366,
+        "height": 100
       }
     },
-    "w8": {
+    "w11": {
+      "tpl": "tplVis2-materialdesign-value",
+      "data": {
+        "oid": "0_userdata.0.demo.energy.battery",
+        "targetType": "auto",
+        "image": "",
+        "valueLabelUnit": "%",
+        "minDecimals": 0,
+        "maxDecimals": 0,
+        "textAlign": "end",
+        "prepandText": "Charged"
+      },
+      "style": {
+        "left": 24,
+        "top": 654,
+        "width": 250,
+        "height": 36
+      }
+    },
+    "w12": {
+      "tpl": "tplVis2-materialdesign-Progress-Circular",
+      "data": {
+        "oid": "0_userdata.0.demo.energy.battery",
+        "min": 0,
+        "max": 100,
+        "showValueLabel": true,
+        "valueLabelStyle": "progressPercent",
+        "valueLabelUnit": "%",
+        "colorProgress": "#43a047",
+        "progressCircularWidth": 12
+      },
+      "style": {
+        "left": 298,
+        "top": 618,
+        "width": 64,
+        "height": 64
+      }
+    },
+    "w13": {
+      "tpl": "tplVis2-materialdesign-Card",
+      "data": {
+        "listItemDataMethod": "inputPerEditor",
+        "cardLayout": "Basic",
+        "cardStyle": "default",
+        "showScrollbar": false,
+        "showTitle": true,
+        "title": "Notifications",
+        "titleLayout": "headline6",
+        "showSubTitle": false,
+        "subtitle": "",
+        "subtitleLayout": "subtitle2",
+        "showText": false,
+        "html": "",
+        "clickType": "none"
+      },
+      "style": {
+        "left": 12,
+        "top": 712,
+        "width": 366,
+        "height": 150
+      }
+    },
+    "w14": {
       "tpl": "tplVis2-materialdesign-Alerts",
       "data": {
         "oid": "0_userdata.0.demo.notifications.alerts",
@@ -162,10 +293,10 @@
         "closeIcon": ""
       },
       "style": {
-        "left": 15,
-        "top": 500,
-        "width": 360,
-        "height": 180
+        "left": 24,
+        "top": 764,
+        "width": 342,
+        "height": 96
       }
     }
   }

@@ -4,9 +4,10 @@ import { beforeAll, describe, expect, it } from 'vitest';
 
 import { installShim } from '../runtime/GalleryRxWidget';
 import { createRuntime } from '../runtime/runtime';
+import { expandFields } from '../runtime/widgetInfo';
 import { entryByTpl, loadWidget } from '../runtime/widgets';
 import { DEFAULT_QUERY } from '../state';
-import { VIEWS } from '../views/views';
+import { VIEWS, type ViewWidget } from '../views/views';
 import { DashboardFrame } from './DashboardPage';
 
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
@@ -81,5 +82,47 @@ describe('DashboardFrame', () => {
         expect(frame.shown()).toBe('dashboard-phone');
         expect(frame.runtime.store.getState(PAGE_OID)?.val).toBe(1);
         frame.stop();
+    });
+});
+
+const CARD = 'tplVis2-materialdesign-Card';
+const DASHBOARD_VIEWS = Object.keys(VIEWS).filter(view => view.startsWith('dashboard-'));
+const num = (value: number | string): number => Number.parseFloat(String(value));
+const box = (w: ViewWidget): { left: number; top: number; right: number; bottom: number } => {
+    const left = num(w.style.left);
+    const top = num(w.style.top);
+    return { left, top, right: left + num(w.style.width), bottom: top + num(w.style.height) };
+};
+
+describe('dashboard content', () => {
+    it.each(DASHBOARD_VIEWS)('%s sets only options its widgets know', async view => {
+        for (const [id, widget] of Object.entries(VIEWS[view].widgets)) {
+            const info = (await loadWidget(entryByTpl(widget.tpl)!.module)).getWidgetInfo();
+            const known = new Set(expandFields(info, widget.data).map(field => field.key));
+            // g_<group> only records whether an editor group is expanded.
+            expect(Object.keys(widget.data).filter(key => !known.has(key) && !key.startsWith('g_')), `${view}/${id}`).toEqual([]);
+        }
+    });
+    it.each(DASHBOARD_VIEWS)('%s keeps every widget inside the view', view => {
+        const size = VIEWS[view].settings!.style!;
+        for (const [id, widget] of Object.entries(VIEWS[view].widgets)) {
+            const b = box(widget);
+            expect(b.left >= 0 && b.top >= 0 && b.right <= num(size.width as string) && b.bottom <= num(size.height as string), `${view}/${id}`).toBe(true);
+        }
+    });
+    it.each([...CONTENT, 'dashboard-phone'])('%s puts every widget on a titled card drawn below it', view => {
+        const entries = Object.entries(VIEWS[view].widgets);
+        const cards = entries.filter(([, w]) => w.tpl === CARD);
+        expect(cards.length).toBeGreaterThan(0);
+        for (const [id, card] of cards) expect(card.data.showTitle && String(card.data.title).trim(), `${view}/${id}`).toBeTruthy();
+        entries.forEach(([id, widget], order) => {
+            if (widget.tpl === CARD) return;
+            const b = box(widget);
+            const onCard = cards.some(([cardId, card]) => {
+                const c = box(card);
+                return entries.findIndex(([key]) => key === cardId) < order && b.left >= c.left && b.top >= c.top && b.right <= c.right && b.bottom <= c.bottom;
+            });
+            expect(onCard, `${view}/${id}`).toBe(true);
+        });
     });
 });

@@ -7,6 +7,30 @@
   },
   "widgets": {
     "w1": {
+      "tpl": "tplVis2-materialdesign-Card",
+      "data": {
+        "listItemDataMethod": "inputPerEditor",
+        "cardLayout": "Basic",
+        "cardStyle": "default",
+        "showScrollbar": false,
+        "showTitle": true,
+        "title": "Power",
+        "titleLayout": "headline6",
+        "showSubTitle": true,
+        "subtitle": "Last 24 hours",
+        "subtitleLayout": "subtitle2",
+        "showText": false,
+        "html": "",
+        "clickType": "none"
+      },
+      "style": {
+        "left": 24,
+        "top": 24,
+        "width": 1250,
+        "height": 540
+      }
+    },
+    "w2": {
       "tpl": "tplVis2-materialdesign-Chart-Line-History",
       "data": {
         "historyAdapterInstance": "influxdb.0",
@@ -14,39 +38,11 @@
         "dataCount": 0,
         "oid0": "0_userdata.0.demo.energy.power",
         "aggregate0": "max",
-        "lineLabelText0": "Power",
         "dataColor0": "#e67e22",
         "showLegend": true,
         "legendPosition": "bottom",
-        "legendFontColor": null,
-        "legendFontFamily": null,
-        "legendFontSize": null,
-        "legendBoxWidth": null,
-        "legendPadding": null,
         "g_legendLayout": true,
-        "lineSpanGaps": true,
-        "steppedLine": null,
-        "lineThikness": null,
-        "dataColor": null,
-        "useFillColor": null,
-        "fillColor": null,
-        "pointColor": null,
-        "legendText": "Power (W)",
-        "showValues": "showValuesOn",
-        "valuesSteps": null,
-        "valuesMinDecimals": null,
-        "valuesMaxDecimals": null,
-        "valuesAppendText": null,
-        "valuesFontColor": null,
-        "valuesFontFamily": null,
-        "valuesFontSize": null,
         "g_layoutForData": true,
-        "yAxisTitleColor": null,
-        "yAxisTitleFontFamily": null,
-        "yAxisTitleFontSize": null,
-        "yAxisValueLabelColor": null,
-        "yAxisValueFontFamily": null,
-        "yAxisValueFontSize": null,
         "g_yAxisLayout": true,
         "xAxisValueLabelColor": "",
         "xAxisShowGridLines": true,
@@ -56,16 +52,42 @@
         "maxDataPoints0": 24,
         "refreshTimeInterval": "30 seconds",
         "xAxisTimeFormats": "HH:mm",
-        "showValues0": "showValuesOff"
+        "showValues0": "showValuesOff",
+        "legendText0": "Power (W)",
+        "lineSpanGaps0": true
       },
       "style": {
-        "left": 24,
-        "top": 26,
-        "width": 1100,
+        "left": 48,
+        "top": 120,
+        "width": 1202,
         "height": 420
       }
     },
-    "w2": {
+    "w3": {
+      "tpl": "tplVis2-materialdesign-Card",
+      "data": {
+        "listItemDataMethod": "inputPerEditor",
+        "cardLayout": "Basic",
+        "cardStyle": "default",
+        "showScrollbar": false,
+        "showTitle": true,
+        "title": "Home battery",
+        "titleLayout": "headline6",
+        "showSubTitle": true,
+        "subtitle": "State of charge",
+        "subtitleLayout": "subtitle2",
+        "showText": false,
+        "html": "",
+        "clickType": "none"
+      },
+      "style": {
+        "left": 1298,
+        "top": 24,
+        "width": 598,
+        "height": 540
+      }
+    },
+    "w4": {
       "tpl": "tplVis2-materialdesign-Progress-Circular",
       "data": {
         "oid": "0_userdata.0.demo.energy.battery",
@@ -75,17 +97,121 @@
         "valueLabelStyle": "progressPercent",
         "valueLabelUnit": "%",
         "colorProgress": "#43a047",
-        "g_common": true,
         "progressCircularWidth": 12
       },
       "style": {
-        "left": 1160,
-        "top": 36,
-        "width": 200,
-        "height": 200
+        "left": 1477,
+        "top": 172,
+        "width": 240,
+        "height": 240
       }
     },
-    "w3": {
+    "w5": {
+      "tpl": "tplVis2-materialdesign-Card",
+      "data": {
+        "listItemDataMethod": "inputPerEditor",
+        "cardLayout": "Basic",
+        "cardStyle": "default",
+        "showScrollbar": false,
+        "showTitle": true,
+        "title": "Now",
+        "titleLayout": "headline6",
+        "showSubTitle": false,
+        "subtitle": "",
+        "subtitleLayout": "subtitle2",
+        "showText": false,
+        "html": "",
+        "clickType": "none"
+      },
+      "style": {
+        "left": 24,
+        "top": 588,
+        "width": 600,
+        "height": 524
+      }
+    },
+    "w6": {
+      "tpl": "tplVis2-materialdesign-value",
+      "data": {
+        "oid": "0_userdata.0.demo.energy.power",
+        "targetType": "auto",
+        "image": "",
+        "valueLabelUnit": "W",
+        "minDecimals": 0,
+        "maxDecimals": 0,
+        "textAlign": "end",
+        "prepandText": "House consumption"
+      },
+      "style": {
+        "left": 48,
+        "top": 668,
+        "width": 552,
+        "height": 44
+      }
+    },
+    "w7": {
+      "tpl": "tplVis2-materialdesign-value",
+      "data": {
+        "oid": "0_userdata.0.demo.energy.pv",
+        "targetType": "auto",
+        "image": "",
+        "valueLabelUnit": "W",
+        "minDecimals": 0,
+        "maxDecimals": 0,
+        "textAlign": "end",
+        "prepandText": "Solar power"
+      },
+      "style": {
+        "left": 48,
+        "top": 732,
+        "width": 552,
+        "height": 44
+      }
+    },
+    "w8": {
+      "tpl": "tplVis2-materialdesign-value",
+      "data": {
+        "oid": "0_userdata.0.demo.energy.today",
+        "targetType": "auto",
+        "image": "",
+        "valueLabelUnit": "kWh",
+        "minDecimals": 1,
+        "maxDecimals": 1,
+        "textAlign": "end",
+        "prepandText": "Used today"
+      },
+      "style": {
+        "left": 48,
+        "top": 796,
+        "width": 552,
+        "height": 44
+      }
+    },
+    "w9": {
+      "tpl": "tplVis2-materialdesign-Card",
+      "data": {
+        "listItemDataMethod": "inputPerEditor",
+        "cardLayout": "Basic",
+        "cardStyle": "default",
+        "showScrollbar": false,
+        "showTitle": true,
+        "title": "Consumption by area",
+        "titleLayout": "headline6",
+        "showSubTitle": true,
+        "subtitle": "Today, kWh",
+        "subtitleLayout": "subtitle2",
+        "showText": false,
+        "html": "",
+        "clickType": "none"
+      },
+      "style": {
+        "left": 648,
+        "top": 588,
+        "width": 600,
+        "height": 524
+      }
+    },
+    "w10": {
       "tpl": "tplVis2-materialdesign-Chart-Pie",
       "data": {
         "oid": "0_userdata.0.demo.energy.breakdown",
@@ -96,57 +222,50 @@
         "colorScheme": "scrounger.pie"
       },
       "style": {
-        "left": 1400,
-        "top": 26,
-        "width": 480,
+        "left": 672,
+        "top": 684,
+        "width": 552,
         "height": 400
       }
     },
-    "w4": {
-      "tpl": "tplVis2-materialdesign-Alerts",
+    "w11": {
+      "tpl": "tplVis2-materialdesign-Card",
       "data": {
-        "oid": "0_userdata.0.demo.notifications.alerts",
-        "showMaxAlerts": 3,
-        "alertLayouts": "normal",
-        "alertDense": false,
-        "alertElevation": 2,
-        "alertMarginBottom": 12,
-        "alertBorderLayout": "left",
-        "closeIcon": ""
+        "listItemDataMethod": "inputPerEditor",
+        "cardLayout": "Basic",
+        "cardStyle": "default",
+        "showScrollbar": false,
+        "showTitle": true,
+        "title": "This week",
+        "titleLayout": "headline6",
+        "showSubTitle": true,
+        "subtitle": "Consumption and solar, kWh",
+        "subtitleLayout": "subtitle2",
+        "showText": false,
+        "html": "",
+        "clickType": "none"
       },
       "style": {
-        "left": 24,
-        "top": 496,
-        "width": 700,
-        "height": 300
+        "left": 1272,
+        "top": 588,
+        "width": 624,
+        "height": 524
       }
     },
-    "w5": {
-      "tpl": "tplVis2-materialdesign-Calendar",
+    "w12": {
+      "tpl": "tplVis2-materialdesign-Chart-JSON",
       "data": {
-        "oid": "0_userdata.0.demo.calendar.events",
-        "calendarView": "month",
-        "calendarWeeksNumbersShow": true,
-        "calendarShortWeekdays": true,
-        "calendarEventOverlapMode": "column",
-        "calendarEventHeight": null,
-        "calendarEventFontSize": null,
-        "calendarEventFont": null,
-        "g_calendarEventLayout": true,
-        "calendarMonthViewHeaderFormat": null,
-        "calendarMonthViewDayFormat": null,
-        "calendarWeekViewHeaderFormat": null,
-        "calendarWeekViewDayFormat": null,
-        "calendarDayViewHeaderFormat": null,
-        "calendarDayViewDayFormat": null,
-        "g_calendarCustomFormats": true,
-        "g_style": true
+        "oid": "0_userdata.0.demo.energy.week",
+        "chartType": "bar",
+        "legendPosition": "top",
+        "xAxisOffsetGridLines": true,
+        "tooltipBodyAppend": " kWh"
       },
       "style": {
-        "left": 760,
-        "top": 496,
-        "width": 700,
-        "height": 520
+        "left": 1296,
+        "top": 684,
+        "width": 576,
+        "height": 400
       }
     }
   }

@@ -10,31 +10,17 @@
       "tpl": "tplVis2-materialdesign-Switch",
       "data": {
         "oid": "0_userdata.0.demo.living.light",
-        "labelFalse": "Living room off",
-        "labelTrue": "Living room on"
+        "labelFalse": "Living room",
+        "labelTrue": "Living room"
       },
       "style": {
         "left": 20,
-        "top": 20,
+        "top": 16,
         "width": 280,
         "height": 44
       }
     },
     "w2": {
-      "tpl": "tplVis2-materialdesign-Switch",
-      "data": {
-        "oid": "0_userdata.0.demo.kitchen.light",
-        "labelFalse": "Kitchen off",
-        "labelTrue": "Kitchen on"
-      },
-      "style": {
-        "left": 20,
-        "top": 84,
-        "width": 280,
-        "height": 44
-      }
-    },
-    "w3": {
       "tpl": "tplVis2-materialdesign-Slider",
       "data": {
         "oid": "0_userdata.0.demo.living.dimmer",
@@ -44,13 +30,28 @@
         "showValueLabel": true,
         "valueLabelUnit": "%",
         "prepandText": "Dimmer",
-        "prepandTextWidth": 70
+        "prepandTextWidth": 70,
+        "valueLabelStyle": "sliderValue"
       },
       "style": {
         "left": 20,
-        "top": 164,
+        "top": 68,
         "width": 280,
         "height": 60
+      }
+    },
+    "w3": {
+      "tpl": "tplVis2-materialdesign-Switch",
+      "data": {
+        "oid": "0_userdata.0.demo.kitchen.light",
+        "labelFalse": "Kitchen",
+        "labelTrue": "Kitchen"
+      },
+      "style": {
+        "left": 20,
+        "top": 148,
+        "width": 280,
+        "height": 44
       }
     }
   }
