@@ -2,7 +2,7 @@
   "settings": {
     "style": {
       "width": "390px",
-      "height": "870px"
+      "height": "844px"
     }
   },
   "widgets": {
@@ -25,9 +25,9 @@
       },
       "style": {
         "left": 12,
-        "top": 12,
+        "top": 10,
         "width": 366,
-        "height": 304
+        "height": 300
       }
     },
     "w2": {
@@ -56,7 +56,7 @@
       },
       "style": {
         "left": 24,
-        "top": 64,
+        "top": 60,
         "width": 342,
         "height": 196
       }
@@ -71,7 +71,7 @@
       },
       "style": {
         "left": 24,
-        "top": 264,
+        "top": 260,
         "width": 342,
         "height": 40
       }
@@ -95,9 +95,9 @@
       },
       "style": {
         "left": 12,
-        "top": 328,
+        "top": 320,
         "width": 366,
-        "height": 140
+        "height": 100
       }
     },
     "w5": {
@@ -114,8 +114,8 @@
       },
       "style": {
         "left": 24,
-        "top": 380,
-        "width": 342,
+        "top": 372,
+        "width": 168,
         "height": 36
       }
     },
@@ -132,9 +132,9 @@
         "prepandText": "Humidity"
       },
       "style": {
-        "left": 24,
-        "top": 420,
-        "width": 342,
+        "left": 204,
+        "top": 372,
+        "width": 162,
         "height": 36
       }
     },
@@ -157,9 +157,9 @@
       },
       "style": {
         "left": 12,
-        "top": 480,
+        "top": 430,
         "width": 366,
-        "height": 108
+        "height": 104
       }
     },
     "w8": {
@@ -173,7 +173,7 @@
       },
       "style": {
         "left": 24,
-        "top": 536,
+        "top": 484,
         "width": 165,
         "height": 40
       }
@@ -189,7 +189,7 @@
       },
       "style": {
         "left": 201,
-        "top": 536,
+        "top": 484,
         "width": 165,
         "height": 40
       }
@@ -213,9 +213,9 @@
       },
       "style": {
         "left": 12,
-        "top": 600,
+        "top": 544,
         "width": 366,
-        "height": 100
+        "height": 96
       }
     },
     "w11": {
@@ -232,7 +232,7 @@
       },
       "style": {
         "left": 24,
-        "top": 654,
+        "top": 596,
         "width": 250,
         "height": 36
       }
@@ -251,7 +251,7 @@
       },
       "style": {
         "left": 298,
-        "top": 618,
+        "top": 560,
         "width": 64,
         "height": 64
       }
@@ -275,9 +275,9 @@
       },
       "style": {
         "left": 12,
-        "top": 712,
+        "top": 650,
         "width": 366,
-        "height": 150
+        "height": 180
       }
     },
     "w14": {
@@ -294,9 +294,9 @@
       },
       "style": {
         "left": 24,
-        "top": 764,
+        "top": 702,
         "width": 342,
-        "height": 96
+        "height": 124
       }
     }
   }
