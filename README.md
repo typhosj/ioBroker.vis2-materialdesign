@@ -21,6 +21,8 @@ VIS Material Design widget work by Scrounger.
 
 **Documentation:** [Deutsch](https://github.com/typhosj/ioBroker.vis2-materialdesign/blob/master/doc/de/README.md) · [English](https://github.com/typhosj/ioBroker.vis2-materialdesign/blob/master/doc/en/README.md)
 
+[![Tablet dashboard of the live demo](https://typhosj.github.io/ioBroker.vis2-materialdesign/media/preview.webp)](https://typhosj.github.io/ioBroker.vis2-materialdesign/)
+
 ## Design status
 
 Every widget ships two presentations, selected per widget in the editor under

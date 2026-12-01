@@ -21,6 +21,9 @@ Run them from the adapter root. Install `npm ci` and `npm ci --prefix src-widget
   `wsl.exe`). Without Docker it prints a note and skips.
 - `npm run gallery:test:update` writes new reference images after an intended visual change. Look at the
   changed images before committing them.
+- `npm run gallery:media` records the animated preview of the tablet dashboard and writes
+  `gallery/dist/media/preview.webp`, which the adapter README shows. Needs `ffmpeg` on the PATH. The
+  workflow runs it before publishing.
 
 ## Adding a widget
 
