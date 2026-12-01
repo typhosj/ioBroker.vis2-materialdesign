@@ -22,10 +22,10 @@ export function navSections(route: Route): NavSection[] {
     return [
         { items: [{ href: link([]), label: translate('gallery_nav_overview'), icon: 'home-outline', current: !section }] },
         { label: translate('gallery_nav_widgets'), items: FAMILY_ORDER.map(f => ({ href: link(['family', f]), label: translate(`gallery_family_${f}`), icon: FAMILY_ICON[f], current: current === f })) },
-        { items: [
+        { label: translate('gallery_nav_dashboards'), items: [
             { href: link(['dashboard', 'tablet']), label: translate('gallery_dashboard_tablet'), icon: 'tablet-dashboard', current: section === 'dashboard' && name === 'tablet' },
             { href: link(['dashboard', 'phone']), label: translate('gallery_dashboard_phone'), icon: 'cellphone', current: section === 'dashboard' && name === 'phone' },
-            { href: link(['about']), label: translate('gallery_about'), icon: 'information-outline', current: section === 'about' },
         ] },
+        { divided: true, items: [{ href: link(['about']), label: translate('gallery_about'), icon: 'information-outline', current: section === 'about' }] },
     ];
 }

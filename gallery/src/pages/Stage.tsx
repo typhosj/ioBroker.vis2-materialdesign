@@ -4,7 +4,7 @@ import { translate } from '../runtime/i18n';
 import { type GalleryRuntime, makeContext } from '../runtime/runtime';
 import { defaultData } from '../runtime/widgetInfo';
 import { type WidgetClass, loadWidget } from '../runtime/widgets';
-import { type GalleryQuery, VIEWPORTS, routeHash } from '../state';
+import { type GalleryQuery, type Viewport, VIEWPORTS, routeHash } from '../state';
 import { GalleryView } from '../views/GalleryView';
 
 export function WidgetInstance(props: { module: string; data: Record<string, unknown>; size: { width: number | 'fill'; height: number }; runtime: GalleryRuntime; query: GalleryQuery; left?: number; top?: number; id?: string; depth?: number; onNavigate?(view: string): void }): React.JSX.Element | null {
@@ -38,22 +38,55 @@ export function WidgetInstance(props: { module: string; data: Record<string, unk
     );
 }
 
+export type FrameScaling = 'width' | 'contain' | 'none';
+type Device = Exclude<Viewport, 'fit'>;
+// Card padding and page margin below the frame, so "show whole" leaves no page scroll.
+const FRAME_GAP = 40;
+
+/** A room of zero or less is not measured yet (jsdom, hidden tab) and does not constrain the scale. */
+export function frameScale(mode: FrameScaling, size: { width: number; height: number }, roomWidth: number, roomHeightPx: number): number {
+    if (mode === 'none') return 1;
+    const limits = [1, roomWidth > 0 ? roomWidth / size.width : 1];
+    if (mode === 'contain') limits.push(roomHeightPx > 0 ? roomHeightPx / size.height : 1);
+    return Math.min(...limits);
+}
+
+/** Window height below the frame top; at least half the window, or a frame far down the page would shrink to nothing. */
+export function roomHeight(innerHeight: number, top: number): number {
+    return Math.max(innerHeight - top - FRAME_GAP, innerHeight / 2);
+}
+
 // The iframe makes window.innerWidth and media queries inside the widgets match the chosen device.
-export function ViewportFrame({ path, query }: { path: string[]; query: GalleryQuery }): React.JSX.Element {
+// Without a device the frame takes the card width at actual size.
+export function ViewportFrame({ path, query, device, scaling = 'width', onScale }: { path: string[]; query: GalleryQuery; device?: Device; scaling?: FrameScaling; onScale?(scale: number): void }): React.JSX.Element {
     const outer = useRef<HTMLDivElement>(null);
     const [scale, setScale] = useState(1);
-    const size = query.vp && query.vp !== 'fit' ? VIEWPORTS[query.vp] : undefined;
+    const [room, setRoom] = useState(() => roomHeight(window.innerHeight, 0));
+    const size = device ? VIEWPORTS[device] : undefined;
     useEffect(() => {
-        if (!size || !outer.current) return;
-        const update = (): void => setScale(Math.min(1, (outer.current?.clientWidth ?? size.width) / size.width));
+        if (!size) return;
+        const update = (): void => {
+            const el = outer.current;
+            const height = roomHeight(window.innerHeight, el ? el.getBoundingClientRect().top + window.scrollY : 0);
+            const next = el ? frameScale(scaling, size, el.clientWidth, height) : 1;
+            setRoom(height);
+            setScale(next);
+            onScale?.(next);
+        };
         update();
         window.addEventListener('resize', update);
         return () => window.removeEventListener('resize', update);
-    }, [size]);
+    }, [size, scaling, onScale]);
     const src = `${location.pathname}${routeHash(['frame', ...path], query)}`;
+    if (!size) {
+        return <div className="g-frame-outer" ref={outer}><iframe className="g-frame" src={src} style={{ width: '100%', height: '70vh' }} title={translate('gallery_stage')} /></div>;
+    }
+    const outerStyle: React.CSSProperties = scaling === 'none' ? { height: Math.min(size.height, room), overflow: 'auto' } : { height: size.height * scale };
     return (
-        <div className="g-frame-outer" ref={outer} style={size ? { height: size.height * scale } : undefined}>
-            <iframe className="g-frame" src={src} style={size ? { width: size.width, height: size.height, transform: `scale(${scale})` } : { width: '100%', height: '70vh' }} title={translate('gallery_stage')} />
+        <div className="g-frame-outer" ref={outer} style={outerStyle}>
+            <div className="g-frame-fit" style={{ width: size.width * scale, height: size.height * scale }}>
+                <iframe className="g-frame" src={src} style={{ width: size.width, height: size.height, transform: `scale(${scale})` }} title={translate('gallery_stage')} />
+            </div>
         </div>
     );
 }

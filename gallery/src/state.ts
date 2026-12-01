@@ -58,7 +58,9 @@ export function routeHash(path: string[], query: Partial<GalleryQuery>): string 
 export async function applyQuery(runtime: GalleryRuntime, query: GalleryQuery, schemes: Record<string, string>): Promise<void> {
     runtime.store.setState('vis2-materialdesign.0.colors.darkTheme', query.theme, true);
     runtime.store.setState('vis2-materialdesign.0.designStyle', query.style, true);
-    if (query.seed && schemes[query.seed]) runtime.store.setState('vis2-materialdesign.0.colors.md3Scheme', schemes[query.seed], true);
+    // Without a seed, or with one no preset offers, the baseline comes back: the scheme state outlives the route.
+    const scheme = schemes[query.seed ?? ''] ?? schemes[''];
+    if (scheme) runtime.store.setState('vis2-materialdesign.0.colors.md3Scheme', scheme, true);
     const win = window as unknown as { systemLang?: string; vis?: { language?: string } };
     win.systemLang = query.lang;
     win.vis = { ...(win.vis ?? {}), language: query.lang };

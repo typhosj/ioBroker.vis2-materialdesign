@@ -1,3 +1,4 @@
+import galleryTheme from 'virtual:gallery-theme';
 import React, { useState } from 'react';
 
 import { translate } from '../runtime/i18n';
@@ -8,6 +9,19 @@ import { SegmentedButton } from '../ui/SegmentedButton';
 import { TopAppBar } from '../ui/TopAppBar';
 import { useWindowClass } from '../ui/useWindowClass';
 import { navSections } from './navigation';
+
+// The swatch shows the light primary of each preset scheme, which is what a seed turns into on screen.
+const SWATCHES = galleryTheme.presets.map(({ seed, name }) => ({ seed, name, color: (JSON.parse(galleryTheme.schemes[seed]) as { light: { primary: string } }).light.primary }));
+
+function SchemeSwatches({ value, onChange }: { value: string; onChange(seed: string): void }): React.JSX.Element {
+    return (
+        <div aria-label={translate('gallery_group_scheme')} className="g-swatches" role="group">
+            {SWATCHES.map(s => (
+                <button aria-label={translate(`gallery_seed_${s.name}`)} aria-pressed={s.seed === value} key={s.seed} onClick={() => onChange(s.seed)} style={{ background: s.color }} title={translate(`gallery_seed_${s.name}`)} type="button" />
+            ))}
+        </div>
+    );
+}
 
 export function Shell({ route, runtime, search, onSearch, children }: { route: Route; runtime: GalleryRuntime; search: string; onSearch(value: string): void; children: React.ReactNode }): React.JSX.Element {
     const cls = useWindowClass();
@@ -21,6 +35,7 @@ export function Shell({ route, runtime, search, onSearch, children }: { route: R
         <>
             <SegmentedButton label={translate('gallery_group_theme')} onChange={theme => go({ theme })} options={[{ value: 'light', label: translate('gallery_theme_light') }, { value: 'dark', label: translate('gallery_theme_dark') }]} value={route.query.theme} />
             <SegmentedButton label={translate('gallery_group_style')} onChange={style => go({ style })} options={[{ value: 'legacy', label: translate('gallery_style_legacy') }, { value: 'material3', label: translate('gallery_style_material3') }]} value={route.query.style} />
+            {route.query.style === 'material3' ? <SchemeSwatches onChange={seed => go({ seed: seed || undefined })} value={route.query.seed ?? ''} /> : null}
             <SegmentedButton label={translate('gallery_group_language')} onChange={lang => go({ lang })} options={[{ value: 'en', label: 'EN' }, { value: 'de', label: 'DE' }]} value={route.query.lang} />
         </>
     );

@@ -3,7 +3,7 @@ import React from 'react';
 import { useFocusTrap } from './Sheet';
 
 export interface NavItem { href: string; label: string; icon: string; current: boolean }
-export interface NavSection { label?: string; items: NavItem[] }
+export interface NavSection { label?: string; divided?: boolean; items: NavItem[] }
 
 export function NavDrawer({ label, sections, modal, open, onClose, footer, header }: { label: string; sections: NavSection[]; modal: boolean; open: boolean; onClose(): void; footer?: React.ReactNode; header?: React.ReactNode }): React.JSX.Element | null {
     const ref = useFocusTrap(modal && open, onClose);
@@ -12,7 +12,7 @@ export function NavDrawer({ label, sections, modal, open, onClose, footer, heade
         <nav aria-label={label} className="g-drawer">
             {header}
             {sections.map((s, i) => (
-                <div className="g-drawer-section" key={s.label ?? i}>
+                <div className={s.divided ? 'g-drawer-section g-drawer-divided' : 'g-drawer-section'} key={s.label ?? i}>
                     {s.label ? <div className="g-drawer-headline">{s.label}</div> : null}
                     {s.items.map(item => (
                         <a aria-current={item.current ? 'page' : undefined} className="g-drawer-item" href={item.href} key={item.href} onClick={modal ? onClose : undefined}>

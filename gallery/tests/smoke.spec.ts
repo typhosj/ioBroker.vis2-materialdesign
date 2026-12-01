@@ -271,12 +271,12 @@ test.describe('compact window', () => {
     for (const hash of ['#/', '#/widget/Switch', '#/family/charts', '#/dashboard/tablet', '#/dashboard/phone', '#/about']) {
         test(`${hash} has no horizontal scroll, a slim top bar and one h1`, async ({ page }) => { await compactChecks(page, hash, 72); });
     }
-    test('the drawer holds theme, style and language, and the top bar does not', async ({ page }) => {
+    test('the drawer holds theme, style, Material 3 colors and language, and the top bar does not', async ({ page }) => {
         await visit(page, '#/');
         await expect(page.locator('.g-topbar [role="group"]')).toHaveCount(0);
         await page.getByRole('button', { name: 'Open navigation' }).click();
         const drawer = page.getByRole('dialog', { name: 'Navigation' });
-        await expect(drawer.getByRole('group')).toHaveCount(3);
+        await expect(drawer.getByRole('group')).toHaveCount(4);
         await expect(drawer.getByText('Display', { exact: true })).toBeVisible();
     });
     test('a start page preview is centred in its box and not clipped', async ({ page }) => {

@@ -4,6 +4,7 @@ import adminDe from '../../../admin/i18n/de.json';
 import adminEn from '../../../admin/i18n/en.json';
 import galleryDe from '../locales/de.json';
 import galleryEn from '../locales/en.json';
+import { m3Presets } from '../../build/themeStates';
 import { currentLang, loadLanguage, parseLang, translate } from './i18n';
 
 afterEach(async () => { await loadLanguage('en'); });
@@ -21,6 +22,13 @@ describe('i18n', () => {
         expect(currentLang()).toBe('de');
         expect(translate(key)).toBe((adminDe as Record<string, string>)[key]);
         expect(translate('gallery_reset')).toBe(galleryDe.gallery_reset);
+    });
+
+    it('names every Material 3 color preset in English and German', () => {
+        for (const { name } of m3Presets()) {
+            expect((galleryEn as Record<string, string>)[`gallery_seed_${name}`]).toBeTruthy();
+            expect((galleryDe as Record<string, string>)[`gallery_seed_${name}`]).toBeTruthy();
+        }
     });
 
     it('falls back to the key and replaces %s in order', () => {

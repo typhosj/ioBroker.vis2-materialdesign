@@ -75,4 +75,17 @@ describe('applyQuery', () => {
         expect(runtime.store.getState('vis2-materialdesign.0.designStyle')?.val).toBe('legacy');
         runtime.stop();
     });
+
+    it('switches the Material 3 scheme by seed and returns to the baseline without one', async () => {
+        const runtime = createRuntime({ test: true });
+        const scheme = (): unknown => runtime.store.getState('vis2-materialdesign.0.colors.md3Scheme')?.val;
+        const schemes = { '': 'baseline', '#0061a4': 'blue' };
+        await applyQuery(runtime, { ...DEFAULT_QUERY, seed: '#0061a4' }, schemes);
+        expect(scheme()).toBe('blue');
+        await applyQuery(runtime, DEFAULT_QUERY, schemes);
+        expect(scheme()).toBe('baseline');
+        await applyQuery(runtime, { ...DEFAULT_QUERY, seed: '#123456' }, schemes);
+        expect(scheme()).toBe('baseline');
+        runtime.stop();
+    });
 });

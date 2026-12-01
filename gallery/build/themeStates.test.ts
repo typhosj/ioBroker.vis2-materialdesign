@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 
 import { THEME_NAMES, readDefaults, readEntries, themeStateId } from '../../src-admin/src/themeConfig';
-import { M3_SEEDS, NAMESPACE, m3Schemes, themeStates } from './themeStates';
+import presets from '../../admin/lib/presets.json';
+import { NAMESPACE, m3Presets, m3Schemes, themeStates } from './themeStates';
 
 describe('themeStates', () => {
     const states = themeStates();
@@ -23,9 +24,19 @@ describe('themeStates', () => {
         expect(states[`${NAMESPACE}.fonts.md3Font`]).toBe('');
     });
 
-    it('precomputes one scheme per offered seed', () => {
+    it('offers exactly the Material 3 color presets of the admin, one scheme each', () => {
+        const seeds = presets.material3Colors.map(c => c.seed);
         const schemes = m3Schemes();
-        expect(Object.keys(schemes)).toEqual([...M3_SEEDS]);
-        expect(new Set(Object.values(schemes)).size).toBe(M3_SEEDS.length);
+        expect(m3Presets().map(p => p.seed)).toEqual(seeds);
+        expect(Object.keys(schemes)).toEqual(seeds);
+        expect(new Set(Object.values(schemes)).size).toBe(seeds.length);
+    });
+
+    it('keeps the baseline under the empty seed, equal to the start scheme', () => {
+        expect(m3Schemes()['']).toBe(states[`${NAMESPACE}.colors.md3Scheme`]);
+    });
+
+    it('names every preset by the first word of its admin label', () => {
+        expect(m3Presets().map(p => p.name)).toEqual(['baseline', 'blue', 'green', 'teal', 'orange']);
     });
 });

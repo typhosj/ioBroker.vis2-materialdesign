@@ -1,5 +1,5 @@
 declare module 'virtual:gallery-theme' {
-    const theme: { states: Record<string, ioBroker.StateValue>; schemes: Record<string, string> };
+    const theme: { states: Record<string, ioBroker.StateValue>; schemes: Record<string, string>; presets: Array<{ seed: string; name: string }> };
     export default theme;
 }
 declare module 'virtual:gallery-meta' {

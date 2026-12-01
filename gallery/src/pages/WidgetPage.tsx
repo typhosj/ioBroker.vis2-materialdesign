@@ -115,6 +115,7 @@ export function WidgetPage({ name, query, runtime }: { name: string; query: Gall
     const [, tick] = useState(0);
     const cls = useWindowClass();
     const [sheetOpen, setSheetOpen] = useState(false);
+    const [scale, setScale] = useState(1);
     const [size, setSize] = useState<StageSize>();
     useEffect(() => { if (info && entry) { setData(variantData(info, entry, query.variant)); setSize(undefined); } }, [info, entry, query.variant]);
     useEffect(() => {
@@ -147,10 +148,12 @@ export function WidgetPage({ name, query, runtime }: { name: string; query: Gall
     const lang = currentLang();
     const variant = pickVariant(entry, query.variant);
     const stageSize = size ?? variant.size;
+    const device = query.vp && query.vp !== 'fit' ? query.vp : undefined;
     const json = JSON.stringify({ tpl: entry.tpl, data, style: stageSize }, null, 2);
     const toolbar = (
         <>
             {cls === 'compact' ? null : <SegmentedButton<Viewport> label={translate('gallery_viewport')} onChange={vp => { location.hash = routeHash(['widget', name], { ...query, vp }); }} options={(['fit', 'phone', 'tablet', 'desktop'] as const).map(vp => ({ value: vp, label: translate(`gallery_viewport_${vp}`) }))} value={query.vp ?? 'fit'} />}
+            {cls !== 'compact' && device && scale < 1 ? <span className="g-scale">{translate('gallery_scale', String(Math.round(scale * 100)))}</span> : null}
             <SizeField label={translate('gallery_width')} onCommit={width => setSize({ ...stageSize, width })} placeholder={translate('gallery_size_fill')} value={stageSize.width === 'fill' ? undefined : stageSize.width} />
             <SizeField label={translate('gallery_height')} onCommit={height => setSize({ ...stageSize, height })} value={stageSize.height} />
             <button aria-label={translate('gallery_reset_variant')} className="g-icon-button mdi mdi-restore" onClick={() => { setData(variantData(info, entry, query.variant)); setSize(undefined); }} type="button" />
@@ -189,7 +192,7 @@ export function WidgetPage({ name, query, runtime }: { name: string; query: Gall
                 options={entry.variants.map(v => ({ id: v.id, label: v.label, badge: v.designStyle === 'material3' ? 'M3' : v.designStyle === 'legacy' ? 'Classic' : undefined }))} value={variant.id} />
             <div className="g-workbench">
                 <Card className="g-stage-card" toolbar={toolbar}>
-                    <ViewportFrame path={['widget', name]} query={query} />
+                    <ViewportFrame device={device} onScale={setScale} path={['widget', name]} query={query} />
                     {variant.purpose ? <p className="g-purpose">{variant.purpose}</p> : null}
                 </Card>
                 <Sheet closeLabel={translate('gallery_close')} label={translate('gallery_settings')} modal={cls !== 'large'} onClose={() => setSheetOpen(false)} open={cls === 'large' || sheetOpen} side={cls === 'compact' ? 'bottom' : 'end'}>

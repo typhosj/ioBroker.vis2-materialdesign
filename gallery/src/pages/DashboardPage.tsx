@@ -1,8 +1,8 @@
-import React from 'react';
+import React, { useState } from 'react';
 
 import { translate } from '../runtime/i18n';
 import type { GalleryRuntime } from '../runtime/runtime';
-import { type GalleryQuery, type Viewport, routeHash } from '../state';
+import { type GalleryQuery, routeHash } from '../state';
 import { Card } from '../ui/Card';
 import { SegmentedButton } from '../ui/SegmentedButton';
 import { GalleryView } from '../views/GalleryView';
@@ -14,18 +14,23 @@ export const DASHBOARDS: Record<string, { view: string; vp: 'tablet' | 'phone' }
 };
 
 export function DashboardPage({ name, query }: { name: string; query: GalleryQuery }): React.JSX.Element | null {
+    const [scale, setScale] = useState(1);
     const board = DASHBOARDS[name];
     if (!board) return null;
-    const vp: Viewport = query.vp === 'fit' ? 'fit' : board.vp;
+    // vp=fit keeps its old URL meaning for this page: the board at actual size, scrolling.
+    const actual = query.vp === 'fit';
     const toolbar = (
-        <SegmentedButton<Viewport> label={translate('gallery_viewport')} onChange={next => { location.hash = routeHash(['dashboard', name], { ...query, vp: next }); }}
-            options={(['fit', board.vp] as const).map(value => ({ value, label: translate(`gallery_viewport_${value}`) }))} value={vp} />
+        <>
+            <SegmentedButton<'contain' | 'actual'> label={translate('gallery_dashboard_size')} onChange={next => { location.hash = routeHash(['dashboard', name], { ...query, vp: next === 'actual' ? 'fit' : undefined }); }}
+                options={(['contain', 'actual'] as const).map(value => ({ value, label: translate(`gallery_dashboard_${value}`) }))} value={actual ? 'actual' : 'contain'} />
+            {!actual && scale < 1 ? <span className="g-scale">{translate('gallery_scale', String(Math.round(scale * 100)))}</span> : null}
+        </>
     );
     return (
         <>
             <header className="g-page-head"><h1>{translate(`gallery_dashboard_${name}`)}</h1></header>
             <Card toolbar={toolbar}>
-                <ViewportFrame path={['dashboard', board.view]} query={{ ...query, vp }} />
+                <ViewportFrame device={board.vp} onScale={setScale} path={['dashboard', board.view]} query={{ ...query, vp: board.vp }} scaling={actual ? 'none' : 'contain'} />
             </Card>
         </>
     );

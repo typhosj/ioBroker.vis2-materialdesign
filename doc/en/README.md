@@ -198,6 +198,22 @@ them without the switch.
 
 <img src="../media/vis2_style_editor_advanced.png" width="300" alt="Additional option groups with advanced options enabled">
 
+## Try widgets in the live demo
+
+The [live demo](https://typhosj.github.io/ioBroker.vis2-materialdesign/) shows every widget with simulated data, right in your browser. Nothing is
+sent anywhere. Each widget page offers typical configurations, and **Copy widget JSON** takes the
+widget as it is set up.
+
+- **Light / Dark**, **Classic / Material 3** and **EN / DE** in the top bar switch the whole demo.
+  In Material 3, the color dots next to them pick one of the color presets of the adapter settings.
+- **Simulate device** on a widget page shows the widget on a phone (390×844), a wall tablet
+  (1920×1200) or a desktop (1920×1080) screen, so widgets that react to the screen width behave as
+  they would there. A large screen is scaled down to fit the window; the percentage next to the
+  buttons tells by how much. **Off** shows the widget at its actual size.
+- The **example dashboards** for a wall tablet and a phone open with **Show whole**: the whole
+  screen, scaled down to fit the window. **Actual size 1:1** shows it unscaled; scroll to see the
+  rest.
+
 ## Choose a widget by task
 
 - Switch and navigate: [Buttons](widgets/buttons.md),

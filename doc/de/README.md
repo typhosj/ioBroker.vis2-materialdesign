@@ -210,6 +210,23 @@ enthält, zeigt sie auch ohne den Schalter.
 
 <img src="../media/vis2_style_editor_advanced.png" width="300" alt="Zusätzliche Optionsgruppen bei eingeschalteten erweiterten Optionen">
 
+## Widgets in der Live-Demo ausprobieren
+
+Die [Live-Demo](https://typhosj.github.io/ioBroker.vis2-materialdesign/) zeigt jedes Widget mit simulierten Daten direkt im Browser. Es wird nichts
+gesendet. Jede Widget-Seite bietet typische Einstellungen, und **Widget-JSON kopieren** übernimmt das
+Widget so, wie es eingestellt ist.
+
+- **Hell / Dunkel**, **Klassisch / Material 3** und **EN / DE** in der Kopfzeile schalten die ganze
+  Demo um. Bei Material 3 wählen die Farbpunkte daneben eines der Farb-Presets aus den
+  Adaptereinstellungen.
+- **Gerät simulieren** zeigt ein Widget auf einem Handy (390×844), einem Wandtablet (1920×1200) oder
+  einem Desktop (1920×1080). Widgets, die auf die Bildschirmbreite reagieren, verhalten sich dann wie
+  auf diesem Gerät. Ein großer Bildschirm wird verkleinert, bis er ins Fenster passt; die Prozentzahl
+  neben den Buttons sagt, wie stark. **Aus** zeigt das Widget in Originalgröße.
+- Die **Beispiel-Dashboards** für Wandtablet und Handy öffnen mit **Ganz zeigen**: der ganze
+  Bildschirm, verkleinert, bis er ins Fenster passt. **Originalgröße 1:1** zeigt ihn unverkleinert;
+  den Rest erreicht man durch Scrollen.
+
 ## Widget nach Aufgabe wählen
 
 - Schalten und navigieren: [Buttons](widgets/buttons.md),
