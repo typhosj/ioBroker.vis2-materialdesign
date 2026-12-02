@@ -109,6 +109,79 @@ describe('writable Progress (upstream #160)', () => {
         p.call('onKeyDown', { key: 'PageUp', preventDefault: vi.fn() });
         expect(p.setValue.mock.calls).toEqual([['test.0.level', 15], ['test.0.level', 25], ['test.0.level', 70]]);
     });
+
+    describe('read only and lock', () => {
+        const tryAll = (p: ReturnType<typeof make>): void => {
+            p.call('onPointerDown', p.pointer(250));
+            p.call('onPointerMove', p.pointer(150));
+            p.call('onPointerUp', p.pointer(150));
+            p.call('onKeyDown', { key: 'ArrowRight', preventDefault: vi.fn() });
+        };
+
+        it.each([[true], ['true'], [1]])('readOnly %j writes nothing and announces the disabled slider', readOnly => {
+            const p = make({ progressWritable: true, readOnly });
+            tryAll(p);
+            expect(p.setValue).not.toHaveBeenCalled();
+            expect(p.fill()).toBe('20%');
+            expect(p.bar().props['aria-disabled']).toBe(true);
+            expect(p.bar().props.tabIndex).toBe(-1);
+        });
+
+        it.each([[false], [''], ['false'], [undefined]])('readOnly %j still writes', readOnly => {
+            const p = make({ progressWritable: true, readOnly });
+            tryAll(p);
+            expect(p.setValue.mock.calls).toEqual([['test.0.level', 25], ['test.0.level', 21]]);
+            expect(p.bar().props['aria-disabled']).toBeUndefined();
+        });
+
+        it('a locked press without PIN only unlocks; the next press writes', () => {
+            vi.useFakeTimers();
+            try {
+                const p = make({ progressWritable: true, lockEnabled: true, autoLockAfter: 5 });
+                const press = (): void => { p.call('onPointerDown', p.pointer(250)); p.call('onPointerUp', p.pointer(250)); };
+                const key = (): void => p.call('onKeyDown', { key: 'ArrowRight', preventDefault: vi.fn() });
+                key();
+                press();
+                expect(p.setValue).not.toHaveBeenCalled();
+                press();
+                key();
+                expect(p.setValue).toHaveBeenCalledTimes(2);
+                vi.advanceTimersByTime(5000);
+                key();
+                press();
+                expect(p.setValue).toHaveBeenCalledTimes(2);
+            } finally {
+                vi.useRealTimers();
+            }
+        });
+
+        it.each([['a PIN', '1234'], ['a PIN that is no number', 'abc']])('a locked press with %s opens the PIN pad and writes nothing', (_name, lockPin) => {
+            const p = make({ progressWritable: true, lockEnabled: true, lockPin });
+            tryAll(p);
+            expect(p.setValue).not.toHaveBeenCalled();
+            expect(fixture<{ lock: { padOpen: boolean } }>(p.widget).lock.padOpen).toBe(true);
+        });
+
+        it('a plain progress bar shows no lock, even with the lock switched on', () => {
+            const p = make({ lockEnabled: true });
+            const tree = p.widget.renderWidgetBody(fixture<Parameters<typeof p.widget.renderWidgetBody>[0]>({}));
+            expect(find(tree, el => el.props['data-lock-icon'] !== undefined)).toBeUndefined();
+        });
+
+        it('offers read only and the lock in the editor only for a writable bar', () => {
+            const info = MaterialDesignProgress.getWidgetInfo();
+            const lock = info.visAttrs.find(group => group.name === 'lock')!;
+            const readOnly = info.visAttrs.flatMap(group => group.fields).find(field => (field as { name?: string }).name === 'readOnly') as { hidden: (d: unknown) => boolean };
+            const hidden = lock.hidden as (d: unknown) => boolean;
+            // The lock group is also an advanced group, so it needs the advanced switch on as well.
+            for (const check of [hidden, readOnly.hidden]) {
+                expect(check({ showAdvanced: true })).toBe(true);
+                expect(check({ showAdvanced: true, progressWritable: false })).toBe(true);
+                expect(check({ showAdvanced: true, progressWritable: true })).toBe(false);
+            }
+            expect(hidden({ showAdvanced: false, progressWritable: true })).toBe(true);
+        });
+    });
 });
 
 describe('progressKeysFlipped', () => {

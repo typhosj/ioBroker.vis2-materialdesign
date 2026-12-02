@@ -3,9 +3,10 @@ import React from 'react';
 import type { RxWidgetInfo, RxWidgetInfoAttributesField, VisRxWidgetProps } from '@iobroker/types-vis-2';
 
 import { fill, withAutoFill } from './deviceFill';
-import { accessibleText, ariaLabelField, ariaName, squarePreview, BaseRxData, RenderProps, VisWidget, createInfo, designStyle, designStyleClasses, inkOn, legacyInk, numberValue, setStateValue, sizeCss, sliderKeyValue, stateValue, sanitizeHtml } from './widgetUtils';
+import { WidgetLock, lockGroup, lockIcon, type LockData } from './widgetLock';
+import { isReadOnly, accessibleText, ariaLabelField, ariaName, squarePreview, BaseRxData, RenderProps, VisWidget, createInfo, designStyle, designStyleClasses, inkOn, legacyInk, numberValue, setStateValue, sizeCss, sliderKeyValue, stateValue, sanitizeHtml } from './widgetUtils';
 
-export interface ProgressData extends BaseRxData {
+export interface ProgressData extends BaseRxData, LockData {
     min?: number;
     max?: number;
     reverse?: boolean;
@@ -86,6 +87,7 @@ export const linearAttrs: RxWidgetInfo['visAttrs'] = [
             { name: 'reverse', label: 'reverse', type: 'checkbox' },
             { name: 'invertValue', label: 'invertValue', type: 'checkbox' },
             { name: 'progressWritable', label: 'progressWritable', type: 'checkbox' },
+            { name: 'readOnly', label: 'readOnly', type: 'checkbox', noBinding: false, hidden: (data: ProgressData) => !data.progressWritable },
             { name: 'step', label: 'step', type: 'number', default: 1 },
             ariaLabelField,
         ],
@@ -112,6 +114,7 @@ export const linearAttrs: RxWidgetInfo['visAttrs'] = [
     },
     { name: 'color', fields: colorFields },
     { name: 'label', fields: [...labelFields, { name: 'textAlign', label: 'textAlign', type: 'select', options: ['start', 'center', 'end'], default: 'end' }] },
+    { ...lockGroup, hidden: (data: ProgressData) => !data.progressWritable },
 ];
 
 // The shared coercion, not a local `Number()`: VIS2 stores a cleared number field as '' or null, and
@@ -205,6 +208,7 @@ export function progressPointerValue(fraction: number, data: ProgressData): numb
 
 export default class MaterialDesignProgress extends VisWidget {
     private dragValue: number | undefined;
+    private readonly lock = new WidgetLock(this);
 
     constructor(props: VisRxWidgetProps) {
         super(props);
@@ -212,7 +216,7 @@ export default class MaterialDesignProgress extends VisWidget {
 
     static getWidgetInfo(): RxWidgetInfo {
         return {
-            ...createInfo('tplVis2-materialdesign-Progress', 'Progress', withAutoFill(linearAttrs, progressFillMap), ['layoutStriped', 'color']),
+            ...createInfo('tplVis2-materialdesign-Progress', 'Progress', withAutoFill(linearAttrs, progressFillMap), ['layoutStriped', 'color', 'lock']),
             visPrev: squarePreview('F03F0'),
             visDefaultStyle: { width: 100, height: 30 },
         };
@@ -220,6 +224,16 @@ export default class MaterialDesignProgress extends VisWidget {
 
     getWidgetInfo(): RxWidgetInfo {
         return MaterialDesignProgress.getWidgetInfo();
+    }
+
+    componentDidMount(): void {
+        super.componentDidMount();
+        this.lock.mount();
+    }
+
+    componentWillUnmount(): void {
+        this.lock.dispose();
+        super.componentWillUnmount();
     }
 
     renderWidgetBody(props: RenderProps): React.JSX.Element {
@@ -234,6 +248,9 @@ export default class MaterialDesignProgress extends VisWidget {
         const displayedPercent = indeterminate ? 100 : progress.percent;
         const reverse = data.reverse && !indeterminate;
         const writable = !!data.progressWritable && !indeterminate && !this.props.editMode && !!data.oid;
+        const readOnly = isReadOnly(data);
+        const opts = this.lock.options(data);
+        const locked = writable && this.lock.isLocked(opts);
         const pointerValue = (event: React.PointerEvent<HTMLDivElement>): number => {
             const box = event.currentTarget.getBoundingClientRect();
             const fraction = data.progressRotate === 'yesRotate' ? (event.clientY - box.top) / box.height : (event.clientX - box.left) / box.width;
@@ -271,8 +288,15 @@ export default class MaterialDesignProgress extends VisWidget {
             ? {
                   role: 'slider',
                   'aria-orientation': data.progressRotate === 'yesRotate' ? 'vertical' : 'horizontal',
-                  tabIndex: 0,
+                  tabIndex: readOnly ? -1 : 0,
+                  'aria-disabled': readOnly ? true : undefined,
+                  // A locked press only asks to unlock; without a drag value the rest of the gesture does nothing.
                   onPointerDown: event => {
+                      if (readOnly) return;
+                      if (locked) {
+                          this.lock.request(opts);
+                          return;
+                      }
                       event.currentTarget.setPointerCapture?.(event.pointerId);
                       this.dragValue = pointerValue(event);
                       this.forceUpdate();
@@ -294,6 +318,7 @@ export default class MaterialDesignProgress extends VisWidget {
                       this.forceUpdate();
                   },
                   onKeyDown: event => {
+                      if (readOnly || locked) return;
                       const next = sliderKeyValue(event.key, progress.raw, num(data.min, 0), num(data.max, 100), num(data.step, 1), progressKeysFlipped(data));
                       if (next === null) return;
                       event.preventDefault();
@@ -303,7 +328,7 @@ export default class MaterialDesignProgress extends VisWidget {
             : { role: 'progressbar' };
 
         return (
-            <div className={`materialdesign-widget materialdesign-progress${isM3 ? ` ${designStyleClasses(data as unknown as Record<string, unknown>, this.isDarkTheme())}` : ''}`} style={{ height: '100%', padding: 0, width: '100%' }}>
+            <div className={`materialdesign-widget materialdesign-progress${isM3 ? ` ${designStyleClasses(data as unknown as Record<string, unknown>, this.isDarkTheme())}` : ''}`} style={{ height: '100%', padding: 0, position: 'relative', width: '100%' }}>
                 <div className="materialdesign-vuetify-progress" style={{ alignItems: 'center', display: 'flex', height: '100%', justifyContent: 'center', width: '100%' }}>
                     <div
                         {...interaction}
@@ -316,12 +341,12 @@ export default class MaterialDesignProgress extends VisWidget {
                         style={{
                             background,
                             borderRadius: data.progressRounded !== false ? 4 : 0,
-                            cursor: writable ? 'pointer' : undefined,
+                            cursor: writable ? (readOnly ? 'default' : 'pointer') : undefined,
                             height: '100%',
                             overflow: 'hidden',
                             position: 'relative',
                             transform: data.progressRotate === 'yesRotate' ? 'rotate(90deg)' : undefined,
-                            touchAction: writable ? 'none' : undefined,
+                            touchAction: writable && !readOnly ? 'none' : undefined,
                             width: '100%',
                         }}
                     >
@@ -345,6 +370,12 @@ export default class MaterialDesignProgress extends VisWidget {
                         </div>
                     </div>
                 </div>
+                {locked ? (
+                    <span data-lock-icon="" style={{ pointerEvents: 'none', position: 'absolute', right: 2, top: 2, zIndex: 3 }}>
+                        {lockIcon(data, 16)}
+                    </span>
+                ) : null}
+                {this.lock.pad(opts, isM3, this.isDarkTheme())}
             </div>
         );
     }
