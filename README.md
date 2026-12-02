@@ -119,7 +119,7 @@ full per-widget option and is not deprecated, so nothing you report is a reason
 to wait with an upgrade.
 
 ## Changelog
-### **WORK IN PROGRESS**
+### 2.0.0 (2026-12-02)
 
 - (typhosj) Fixed **repeat while held** of State and Addition buttons not stopping when the release landed elsewhere: after Tab moved the focus while a key was held, or when the browser window lost the focus with the mouse button down, the button kept writing every 50–200 ms until it was pressed again. The repeat now also stops when the button or the window loses the focus or the page is hidden; a held push Toggle switches off in that case (found in a code review)
 - (typhosj) Fixed the **Select** still writing when **read only** switched on while its menu was open: a click on an option drawn before went through. The menu is now hidden, and no path writes while the Select is read-only (found in a code review)
@@ -246,17 +246,6 @@ to wait with an upgrade.
 ### 1.1.1 (2026-10-13)
 
 - (typhosj) Fixed the widget set failing to load in the upcoming vis-2 release that runs on React 19: the editor dropped the whole set with "Cannot read properties of undefined (reading 'ReactCurrentOwner')" and every placed widget showed as an unknown widget type. The bundle evaluated its own React 18 copy of the JSX runtime before asking vis-2 for the shared one, and that copy cannot run next to React 19. It is now only loaded when vis-2 does not provide the runtime itself, so the same build keeps working on the current vis-2 releases as well (ioBroker/ioBroker.vis-2#689)
-
-### 1.1.0 (2026-10-03)
-
-- (typhosj) Fixed the JSON Chart flashing its red "Error in JSON string" for the first moments of every page load: an empty datapoint — which is what the widget sees until the first value of its subscription arrives — was read as a broken JSON string. Only content that really is malformed reports the error now. The Top App Bar showed the same error on a drawer whose JSON string had not been filled in yet
-- (typhosj) Fixed a short appointment showing no name at all in the Calendar's week and day view: an appointment box is as tall as the appointment is long, so a 15-minute entry got about 14 px while the stacked time and name lines needed 44 px. Time and name share one line with an ellipsis now, an appointment long enough to have the room wraps instead of being cut, and hovering an entry — which is the first tap on a touch device — opens it to its full text. Every entry carries its full text as a tooltip as well, and the month view opens the same way
-- (typhosj) Fixed the Calendar ignoring **event height** outside the month view: the option sits in the editor for every view but only the month grid ever applied it. In the week and day view it now sets the minimum height of an appointment box, which is the second way to make short appointments readable
-- (typhosj) Fixed a read-only Slider looking exactly like one you can move: with **readOnly** set, or while its **working** datapoint is active, the track and knob are now dimmed the way a disabled Material 3 button is. The label and the value stay fully readable
-- (typhosj) Fixed **use theme** applying only the dark-mode colors: in light mode the theme colors never reached the widget, and the theme fonts and font sizes never did in either mode, because vis-2 did not subscribe the theme states behind them. The widgets subscribe those states themselves now. Widgets that already use the theme pick up the values without any change
-- (typhosj) Fixed **use theme** turning the Bar, Pie, Line History and JSON charts black: the charts are drawn on a canvas, which cannot read the theme's CSS variables, so every themed color came out black and every themed font fell back to a small default. The charts now take the theme values directly
-- (typhosj) Fixed the time axis of a Line History Chart from a vis-materialdesign project showing a garbled text instead of times: the old adapter stored one time format per unit (second, minute, hour …) in **xAxisTimeFormats**, and the whole list was used as a single format. The format of the unit that fits the spacing of the axis labels is used now; a single format still works as before
-- (typhosj) New **Migration** tab in the adapter settings: converts vis-2 projects built with the widgets of Scrounger's vis-materialdesign adapter to these widgets, so the old adapter can be uninstalled and the views keep working. Each project is backed up first and can be restored; the theme of the old adapter can be taken over as well. Anything that cannot be converted automatically — own CSS for the old widget structure, the old JavaScript helpers, icons that no longer exist — is listed for checking by hand
 
 [Older changelog entries](CHANGELOG_OLD.md)
 
