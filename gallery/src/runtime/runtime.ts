@@ -13,11 +13,13 @@ export interface GalleryRuntime { store: Store; socket: FakeSocket; scenario: Sc
 
 export const HISTORY_SEED = 20261123;
 export const TEST_NOW = new Date('2026-01-15T10:00:00+01:00');
+// Fixed like TEST_NOW: the Installed Version reference images would otherwise break with every release.
+export const TEST_VERSION = '1.4.0';
 
 export function createRuntime(options: { test: boolean; now?: Date }): GalleryRuntime {
     const scenario = validateScenario(scenarioJson);
     const store = new Store({ ...theme.states, ...scenario.states, ...dynamicStates(options.now ?? (options.test ? TEST_NOW : new Date())) }, scenario.objects, { ackDelayMs: options.test ? 0 : 150 });
-    const socket = createFakeSocket(store, { version: meta.version, history: scenario.history, seed: HISTORY_SEED });
+    const socket = createFakeSocket(store, { version: options.test ? TEST_VERSION : meta.version, history: scenario.history, seed: HISTORY_SEED });
     let live = !options.test;
     const stopTicker = options.test ? () => undefined : startTicker(store, scenario.ticker, mulberry32(HISTORY_SEED), () => !live || document.hidden);
     return { store, socket, scenario, setLive: value => { live = value; }, isLive: () => live, stop: stopTicker };

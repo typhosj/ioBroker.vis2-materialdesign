@@ -1,6 +1,9 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { createRuntime } from './runtime';
+import meta from 'virtual:gallery-meta';
+
+import { ADAPTER_OBJECT_ID } from './fakeSocket';
+import { TEST_VERSION, createRuntime } from './runtime';
 
 const values = (runtime: ReturnType<typeof createRuntime>) => runtime.store.ids().map(id => [id, runtime.store.getState(id)?.val]);
 
@@ -22,5 +25,15 @@ describe('createRuntime', () => {
         early.stop();
         late.stop();
         expect(values(early)).not.toEqual(values(late));
+    });
+
+    it('reports the fixed test version in test mode and the package version outside it', async () => {
+        const test = createRuntime({ test: true });
+        const live = createRuntime({ test: false });
+        live.stop();
+        const version = async (runtime: ReturnType<typeof createRuntime>) => (await runtime.socket.getObject(ADAPTER_OBJECT_ID))?.common.version;
+        expect(meta.version).not.toBe('');
+        expect(await version(test)).toBe(TEST_VERSION);
+        expect(await version(live)).toBe(meta.version);
     });
 });
