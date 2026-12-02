@@ -37,6 +37,31 @@ describe('PinPad', () => {
         expect(onKeyDown).not.toHaveBeenCalled();
     });
 
+    it.each([[false], [true]])('keeps the focus in the dialog on Tab (shift %s), and the digits still count', shiftKey => {
+        const pad = show({ kind: 'pin', pin: '12' });
+        const dialog = document.querySelector<HTMLElement>('[role="dialog"]')!;
+        expect(document.activeElement).toBe(dialog);
+        const tab = new KeyboardEvent('keydown', { bubbles: true, cancelable: true, key: 'Tab', shiftKey });
+        act(() => { dialog.dispatchEvent(tab); });
+        expect(tab.defaultPrevented).toBe(true);
+        act(() => { dialog.dispatchEvent(new KeyboardEvent('keydown', { bubbles: true, cancelable: true, key: '1' })); });
+        expect(pad.dots()).toBe(1);
+    });
+
+    it.each([['the scrim', '.mdw-pin-scrim'], ['a key', '[data-pin-key="5"]']])('a mouse press on %s does not take the focus from the dialog', (_name, selector) => {
+        show({ kind: 'pin', pin: '12' });
+        const down = new MouseEvent('mousedown', { bubbles: true, cancelable: true });
+        act(() => { document.querySelector(selector)!.dispatchEvent(down); });
+        expect(down.defaultPrevented).toBe(true);
+    });
+
+    it('leaves other keys alone', () => {
+        show({ kind: 'pin', pin: '12' });
+        const other = new KeyboardEvent('keydown', { bubbles: true, cancelable: true, key: 'a' });
+        act(() => { document.querySelector('[role="dialog"]')!.dispatchEvent(other); });
+        expect(other.defaultPrevented).toBe(false);
+    });
+
     it('shows a 4x3 grid and no input element', () => {
         show({ kind: 'pin', pin: '12' });
         const labels = [...document.querySelectorAll<HTMLButtonElement>('[data-pin-key]')].map(button => button.dataset.pinKey);

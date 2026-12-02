@@ -47,6 +47,8 @@ export default function PinPad({ pin, m3, dark, onUnlock, onCancel }: PinPadProp
             className={`materialdesign-widget${m3 ? ' mdw-style-material3' : ''}${dark ? ' mdw-dark' : ''} mdw-pin-scrim`}
             onClick={event => event.stopPropagation()}
             onKeyDown={event => event.stopPropagation()}
+            // The focus stays on the dialog, or the digits typed after a tap on the scrim or a key go nowhere.
+            onMouseDown={event => event.preventDefault()}
             style={{ alignItems: 'center', background: 'rgba(0, 0, 0, 0.32)', display: 'flex', inset: 0, justifyContent: 'center', position: 'fixed', zIndex: 10000 }}
         >
             <style>{SHAKE}</style>
@@ -58,7 +60,8 @@ export default function PinPad({ pin, m3, dark, onUnlock, onCancel }: PinPadProp
                     if (/^\d$/.test(event.key)) add(event.key);
                     else if (event.key === 'Backspace') remove();
                     else if (event.key === 'Escape') onCancel();
-                    else return;
+                    // aria-modal: Tab must not walk out to the page behind, where the digits would land.
+                    else if (event.key !== 'Tab') return;
                     event.preventDefault();
                 }}
                 ref={dialogRef}
