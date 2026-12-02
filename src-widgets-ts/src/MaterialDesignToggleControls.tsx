@@ -5,7 +5,7 @@ import type { RxWidgetInfo, VisRxWidgetProps } from '@iobroker/types-vis-2';
 import { renderIcon, m3ColorExplicit } from './MaterialDesignButtons';
 import { fill, withAutoFill } from './deviceFill';
 import { WidgetLock, lockPinField, type LockData } from './widgetLock';
-import { boolValue, isReadOnly, squarePreview, RenderProps, VisWidget, createInfo, designStyle, designStyleClasses, iconField, inkOn, legacyInkMuted, m3Switch, parseActionValue, setStateValue, sizeCss, stateValue, stringValue } from './widgetUtils';
+import { boolValue, isReadOnly, nextWidgetUid, squarePreview, RenderProps, VisWidget, createInfo, designStyle, designStyleClasses, iconField, inkOn, legacyInkMuted, m3Switch, parseActionValue, setStateValue, sizeCss, stateValue, stringValue } from './widgetUtils';
 
 export interface ToggleControlData extends LockData {
     oid?: string;
@@ -38,8 +38,6 @@ export interface ToggleControlData extends LockData {
     lockIconSize?: number;
     lockFilterGrayscale?: number;
 }
-
-let uidCounter = 0;
 
 type ControlKind = 'checkbox' | 'switch';
 
@@ -180,7 +178,7 @@ function preview(def: ControlDefinition): string {
 export function createToggleControlClass(def: ControlDefinition): typeof VisWidget {
     return class MaterialDesignToggleControl extends VisWidget {
         private readonly lock = new WidgetLock(this);
-        private readonly uid = ++uidCounter;
+        private readonly uid = nextWidgetUid();
 
         constructor(props: VisRxWidgetProps) {
             super(props);

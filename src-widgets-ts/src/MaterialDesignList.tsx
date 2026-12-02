@@ -4,7 +4,7 @@ import type { RxWidgetInfo, WidgetData } from '@iobroker/types-vis-2';
 
 import { renderIcon } from './MaterialDesignButtons';
 import { fill, withAutoFill } from './deviceFill';
-import { MAX_DYNAMIC_ITEMS, squarePreview, RenderProps, VisWidget, accessibleText, boundedCount, createInfo, designStyle, indexedFields, designStyleClasses, iconField, inkOn, legacyInk, legacyInkMuted, legacyOutline, legacySurface, itemCount, m3Switch, parseActionValue, safeWidgetUrl, setStateValue, sizeCss, stateValue, sanitizeHtml, boolValue as b, numberValue as n, textValue as s } from './widgetUtils';
+import { MAX_DYNAMIC_ITEMS, nextWidgetUid, squarePreview, RenderProps, VisWidget, accessibleText, boundedCount, createInfo, designStyle, indexedFields, designStyleClasses, iconField, inkOn, legacyInk, legacyInkMuted, legacyOutline, legacySurface, itemCount, m3Switch, parseActionValue, safeWidgetUrl, setStateValue, sizeCss, stateValue, sanitizeHtml, boolValue as b, numberValue as n, textValue as s } from './widgetUtils';
 
 type Data = Record<string, unknown> & { listItemDataMethod?: string; countListItems?: number; json_string_oid?: string };
 type Item = { objectId: string; text: string; subText: string; rightText: string; rightSubText: string; image: string; imageColor: string; imageActive: string; imageActiveColor: string; header: string; divider: boolean; buttonStateValue: unknown; buttonNavView: string; buttonLink: string };
@@ -141,11 +141,8 @@ const listCss = '.materialdesign-list .mdc-list{list-style:none;margin:0;padding
     + '.materialdesign-list.mdw-style-material3 .materialdesign-list-card{border-radius:var(--md-sys-shape-corner-medium);box-shadow:var(--md-sys-elevation-level1)}'
     + '.materialdesign-list.mdw-style-material3 .materialdesign-list-card--outlined{background:var(--md-sys-color-surface);border:1px solid var(--md-sys-color-outline-variant);box-shadow:none}';
 
-// One id prefix per widget instance: several Lists on a page must not share row label ids.
-let listUid = 0;
-
 export default class MaterialDesignList extends VisWidget {
-    private readonly uid = ++listUid;
+    private readonly uid = nextWidgetUid();
     private listRef = React.createRef<HTMLUListElement>();
     private lastRowSignature = '';
     static getWidgetInfo(): RxWidgetInfo { return { ...createInfo('tplVis2-materialdesign-List', 'List', withAutoFill(attrs, autoFillMap), ['listHeader', 'listItemLayout', 'color', 'font', 'fontSize']), visPrev: squarePreview('F0279'), visDefaultStyle: { width: 400, height: 270 } }; }
