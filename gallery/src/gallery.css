@@ -28,6 +28,8 @@ a { color: var(--md-sys-color-primary); }
 .g-datapoints th, .g-datapoints td { text-align: left; padding: 2px 8px; border-bottom: 1px solid var(--md-sys-color-outline-variant); word-break: break-all; }
 .g-toast { position: fixed; bottom: 16px; left: 50%; transform: translateX(-50%); padding: 8px 16px; background: var(--md-sys-color-on-surface); color: var(--md-sys-color-surface); border-radius: 8px; z-index: 10; }
 .g-missing-view { padding: 16px; }
+.g-widget-error { padding: 16px; max-width: 480px; }
+.g-widget-error p { margin: 0 0 8px; }
 .g-controls { display: flex; flex-direction: column; gap: 4px; margin-top: 8px; max-width: 100%; }
 .g-controls details { border: 1px solid var(--md-sys-color-outline-variant); border-radius: 8px; padding: 4px 8px; background: var(--md-sys-color-surface-container-low); }
 .g-controls summary { cursor: pointer; font-weight: 600; padding: 4px 0; }

@@ -8,8 +8,8 @@ import { type GalleryQuery, type Viewport, VIEWPORTS, routeHash } from '../state
 import { GalleryView } from '../views/GalleryView';
 
 export function WidgetInstance(props: { module: string; data: Record<string, unknown>; size: { width: number | 'fill'; height: number }; runtime: GalleryRuntime; query: GalleryQuery; left?: number; top?: number; id?: string; depth?: number; onNavigate?(view: string): void }): React.JSX.Element | null {
-    const [Widget, setWidget] = useState<WidgetClass>();
-    const [toast, setToast] = useState('');
+    const [loaded, setLoaded] = useState<{ module: string; Widget?: WidgetClass }>();
+    const toast = useToast();
     const [bodyWidth, setBodyWidth] = useState(() => document.body.clientWidth - 32);
     useEffect(() => {
         if (props.size.width !== 'fill') return;
@@ -17,25 +17,72 @@ export function WidgetInstance(props: { module: string; data: Record<string, unk
         observer.observe(document.body);
         return () => observer.disconnect();
     }, [props.size.width]);
-    useEffect(() => { void loadWidget(props.module).then(W => setWidget(() => W)); }, [props.module]);
+    useEffect(() => {
+        let alive = true;
+        loadWidget(props.module).then(W => { if (alive) setLoaded({ module: props.module, Widget: W }); }, () => { if (alive) setLoaded({ module: props.module }); });
+        return () => { alive = false; };
+    }, [props.module]);
+    // A load that finished for the previous module must not draw that widget with the new data.
+    const current = loaded?.module === props.module ? loaded : undefined;
+    const Widget = current?.Widget;
     const data = useMemo(() => (Widget ? { ...defaultData(Widget.getWidgetInfo()), ...props.data } : props.data), [Widget, props.data]);
+    if (current && !Widget) return <WidgetError />;
     if (!Widget) return null;
     const context = makeContext(props.runtime, {
         themeType: props.query.theme,
         activeView: 'gallery',
         changeView: view => {
             if (props.onNavigate) { props.onNavigate(view); return; }
-            setToast(translate('gallery_navigate', view));
-            window.setTimeout(() => setToast(''), 2500);
+            toast.show(translate('gallery_navigate', view));
         },
         renderView: view => <GalleryView depth={(props.depth ?? 0) + 1} name={view} query={props.query} runtime={props.runtime} />,
     });
     return (
         <>
-            <Widget context={context} data={data} editMode={false} id={props.id ?? 'stage'} style={{ left: props.left ?? 0, top: props.top ?? 0, width: props.size.width === 'fill' ? bodyWidth : props.size.width, height: props.size.height }} tpl={Widget.getWidgetInfo().id} view="gallery" />
-            {toast ? <div className="g-toast" role="status">{toast}</div> : null}
+            <WidgetBoundary resetKey={data}>
+                <Widget context={context} data={data} editMode={false} id={props.id ?? 'stage'} style={{ left: props.left ?? 0, top: props.top ?? 0, width: props.size.width === 'fill' ? bodyWidth : props.size.width, height: props.size.height }} tpl={Widget.getWidgetInfo().id} view="gallery" />
+            </WidgetBoundary>
+            {toast.element}
         </>
     );
+}
+
+export function WidgetError({ text = translate('gallery_widget_error') }: { text?: string }): React.JSX.Element {
+    return (
+        <div className="g-widget-error" role="alert">
+            <p>{text}</p>
+            <button className="g-button-tonal" onClick={() => location.reload()} type="button">{translate('gallery_reload')}</button>
+        </div>
+    );
+}
+
+// One widget that throws, on a value typed into the settings or on a stale chunk, must not blank the
+// whole page. A change of the data tries again.
+export class WidgetBoundary extends React.Component<{ resetKey: unknown; children: React.ReactNode }, { failed: boolean }> {
+    state = { failed: false };
+
+    static getDerivedStateFromError(): { failed: boolean } {
+        return { failed: true };
+    }
+
+    componentDidUpdate(prev: { resetKey: unknown }): void {
+        if (this.state.failed && prev.resetKey !== this.props.resetKey) this.setState({ failed: false });
+    }
+
+    render(): React.ReactNode {
+        return this.state.failed ? <WidgetError /> : this.props.children;
+    }
+}
+
+/** A status line that hides itself after a while; its timer goes with the component. */
+export function useToast(ms = 2500): { show(text: string): void; element: React.JSX.Element | null } {
+    const [text, setText] = useState('');
+    useEffect(() => {
+        if (!text) return;
+        const timer = window.setTimeout(() => setText(''), ms);
+        return () => window.clearTimeout(timer);
+    }, [text, ms]);
+    return { show: setText, element: text ? <div className="g-toast" role="status">{text}</div> : null };
 }
 
 export type FrameScaling = 'width' | 'contain' | 'none';

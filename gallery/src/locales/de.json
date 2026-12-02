@@ -69,5 +69,10 @@
   "gallery_seed_blue": "Blau",
   "gallery_seed_green": "Grün",
   "gallery_seed_teal": "Türkis",
-  "gallery_seed_orange": "Orange"
+  "gallery_seed_orange": "Orange",
+  "gallery_widget_error": "Dieses Widget kann nicht angezeigt werden. Vielleicht wurde inzwischen eine neue Version der Demo veröffentlicht.",
+  "gallery_widget_unknown": "Es gibt kein Widget mit dem Namen %s.",
+  "gallery_reload": "Neu laden",
+  "gallery_copied": "JSON kopiert",
+  "gallery_copy_failed": "Kopieren ist hier nicht möglich; das JSON steht im Reiter „Code“ zum Markieren bereit."
 }

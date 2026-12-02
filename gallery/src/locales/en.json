@@ -69,5 +69,10 @@
   "gallery_seed_blue": "Blue",
   "gallery_seed_green": "Green",
   "gallery_seed_teal": "Teal",
-  "gallery_seed_orange": "Orange"
+  "gallery_seed_orange": "Orange",
+  "gallery_widget_error": "This widget could not be shown. A new version of the demo may have been published.",
+  "gallery_widget_unknown": "There is no widget named %s.",
+  "gallery_reload": "Reload",
+  "gallery_copied": "JSON copied",
+  "gallery_copy_failed": "Copying is not possible here; the JSON is in the “Code” tab to select."
 }

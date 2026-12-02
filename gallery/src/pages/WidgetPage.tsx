@@ -16,18 +16,43 @@ import { Tabs } from '../ui/Tabs';
 import { useWindowClass } from '../ui/useWindowClass';
 import { VIEWS } from '../views/views';
 import { SIZE_MAX, SIZE_MIN, type StageSize, parseDatapointInput, parseSizeInput, parseStoredData, parseStoredSize, pickVariant, sizeFromMessage } from './widgetPageLogic';
-import { ViewportFrame, WidgetInstance } from './Stage';
+import { ViewportFrame, WidgetError, WidgetInstance, useToast } from './Stage';
 
 const moduleByName = (name: string): string | undefined => widgetIndex.find(e => e.name === name || e.module === name)?.module;
 
-function useEntry(name: string): { info?: RxWidgetInfo; entry?: CatalogEntry } {
-    const [state, setState] = useState<{ info?: RxWidgetInfo; entry?: CatalogEntry }>({});
+type EntryState = { name: string; info?: RxWidgetInfo; entry?: CatalogEntry; failed?: 'unknown' | 'load' };
+
+// Answers only for the name it was asked: after a quick switch from A to B, the slower load of A
+// must not show A under the address of B.
+export function useEntry(name: string): EntryState {
+    const [state, setState] = useState<EntryState>({ name });
     useEffect(() => {
         const module = moduleByName(name);
-        if (!module) return;
-        void loadWidget(module).then(W => { const info = W.getWidgetInfo(); setState({ info, entry: catalogEntry(module, info) }); });
+        if (!module) { setState({ name, failed: 'unknown' }); return; }
+        let alive = true;
+        loadWidget(module).then(
+            W => { if (!alive) return; const info = W.getWidgetInfo(); setState({ name, info, entry: catalogEntry(module, info) }); },
+            () => { if (alive) setState({ name, failed: 'load' }); },
+        );
+        return () => { alive = false; };
     }, [name]);
-    return state;
+    return state.name === name ? state : { name };
+}
+
+function EntryError({ state }: { state: EntryState }): React.JSX.Element | null {
+    if (!state.failed) return null;
+    return <WidgetError text={state.failed === 'unknown' ? translate('gallery_widget_unknown', state.name) : undefined} />;
+}
+
+// The clipboard API is missing outside a secure context and rejects without permission.
+export async function copyText(text: string): Promise<boolean> {
+    try {
+        if (!navigator.clipboard) return false;
+        await navigator.clipboard.writeText(text);
+        return true;
+    } catch {
+        return false;
+    }
 }
 
 const DATA_KEY = 'gallery.data.';
@@ -76,7 +101,8 @@ export const variantData = (info: RxWidgetInfo, entry: CatalogEntry, variantId?:
 };
 
 export function WidgetFrame({ name, query, runtime }: { name: string; query: GalleryQuery; runtime: GalleryRuntime }): React.JSX.Element | null {
-    const { info, entry } = useEntry(name);
+    const loaded = useEntry(name);
+    const { info, entry } = loaded;
     const shared = hostRuntime() ?? runtime;
     const [data, setData] = useState<Record<string, unknown>>();
     const [size, setSize] = useState<StageSize>();
@@ -99,6 +125,7 @@ export function WidgetFrame({ name, query, runtime }: { name: string; query: Gal
         window.addEventListener('message', onMessage);
         return () => { window.removeEventListener('storage', read); window.removeEventListener('message', onMessage); };
     }, [info, entry, query.variant]);
+    if (loaded.failed) return <EntryError state={loaded} />;
     if (!info || !entry || !data) return null;
     const variant = pickVariant(entry, query.variant);
     const stage = (module: string, widgetData: Record<string, unknown>, stageSize: Variant['size'], id?: string, grip?: boolean): React.JSX.Element => (
@@ -110,7 +137,9 @@ export function WidgetFrame({ name, query, runtime }: { name: string; query: Gal
 }
 
 export function WidgetPage({ name, query, runtime }: { name: string; query: GalleryQuery; runtime: GalleryRuntime }): React.JSX.Element | null {
-    const { info, entry } = useEntry(name);
+    const loaded = useEntry(name);
+    const { info, entry } = loaded;
+    const toast = useToast();
     const [data, setData] = useState<Record<string, unknown>>();
     const [, tick] = useState(0);
     const cls = useWindowClass();
@@ -144,6 +173,7 @@ export function WidgetPage({ name, query, runtime }: { name: string; query: Gall
         const offs = ids.map(id => runtime.store.subscribe(id, () => tick(n => n + 1)));
         return () => offs.forEach(off => off());
     }, [ids, runtime]);
+    if (loaded.failed) return <EntryError state={loaded} />;
     if (!info || !entry || !data) return null;
     const lang = currentLang();
     const variant = pickVariant(entry, query.variant);
@@ -157,7 +187,7 @@ export function WidgetPage({ name, query, runtime }: { name: string; query: Gall
             <SizeField label={translate('gallery_width')} onCommit={width => setSize({ ...stageSize, width })} placeholder={translate('gallery_size_fill')} value={stageSize.width === 'fill' ? undefined : stageSize.width} />
             <SizeField label={translate('gallery_height')} onCommit={height => setSize({ ...stageSize, height })} value={stageSize.height} />
             <button aria-label={translate('gallery_reset_variant')} className="g-icon-button mdi mdi-restore" onClick={() => { setData(variantData(info, entry, query.variant)); setSize(undefined); }} type="button" />
-            <button aria-label={translate('gallery_copy_json')} className="g-icon-button mdi mdi-code-json" onClick={() => void navigator.clipboard?.writeText(json)} type="button" />
+            <button aria-label={translate('gallery_copy_json')} className="g-icon-button mdi mdi-code-json" onClick={() => void copyText(json).then(ok => toast.show(translate(ok ? 'gallery_copied' : 'gallery_copy_failed')))} type="button" />
             {cls !== 'large' ? <button aria-label={translate('gallery_open_settings')} className="g-icon-button mdi mdi-tune" onClick={() => setSheetOpen(true)} type="button" /> : null}
         </>
     );
@@ -203,6 +233,7 @@ export function WidgetPage({ name, query, runtime }: { name: string; query: Gall
                     ]} />
                 </Sheet>
             </div>
+            {toast.element}
         </article>
     );
 }
