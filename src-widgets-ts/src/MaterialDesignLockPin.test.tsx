@@ -102,6 +102,55 @@ describe('Icon List with PIN', () => {
         expect(vi.getTimerCount()).toBe(0);
     });
 
+    describe('the lock follows the entry, not its place', () => {
+        const make = () => {
+            const setValue = vi.fn();
+            const list = new MaterialDesignIconList(fixture<ConstructorParameters<typeof MaterialDesignIconList>[0]>({ context: { setValue } }));
+            list.state = fixture<typeof list.state>({ rxData: {}, data: {}, values: {} });
+            list.forceUpdate = vi.fn();
+            const api = fixture<{ actionProps: (item: Record<string, unknown>, index: number, current: unknown, data: Record<string, unknown>) => { onClick: () => void } }>(list);
+            const tap = (item: Record<string, unknown>, index: number) => api.actionProps({ listType: 'buttonState', lockEnabled: true, ...item }, index, false, { autoLockAfter: 3 }).onClick();
+            return { list, setValue, tap };
+        };
+
+        it('an entry that moves into the place of an unlocked one stays locked', () => {
+            const { setValue, tap } = make();
+            tap({ objectId: 'test.0.a', buttonStateValue: 1 }, 0);
+            tap({ objectId: 'test.0.b', buttonStateValue: 1 }, 0);
+            expect(setValue).not.toHaveBeenCalled();
+        });
+
+        it('an unlocked entry stays unlocked when it moves to another place', () => {
+            const { setValue, tap } = make();
+            tap({ objectId: 'test.0.a', buttonStateValue: 1 }, 0);
+            tap({ objectId: 'test.0.a', buttonStateValue: 1 }, 5);
+            expect(setValue.mock.calls).toEqual([['test.0.a', 1]]);
+        });
+
+        it.each([
+            ['another value on the same data point', { objectId: 'test.0.a', buttonStateValue: 2 }],
+            ['another kind on the same data point', { objectId: 'test.0.a', buttonStateValue: 1, listType: 'buttonToggle' }],
+            ['an entry without data point', { objectId: '', buttonStateValue: 1 }],
+        ])('%s has a lock of its own', (_name, other) => {
+            const { setValue, tap } = make();
+            tap({ objectId: 'test.0.a', buttonStateValue: 1 }, 0);
+            tap(other, 1);
+            expect(setValue).not.toHaveBeenCalled();
+        });
+
+        it('drops the lock of an entry the list no longer draws', () => {
+            const { list, tap } = make();
+            tap({ objectId: 'test.0.a', buttonStateValue: 1 }, 0);
+            const locks = fixture<{ locks: Map<string, { dispose: () => void }> }>(list).locks;
+            const [[key, lock]] = locks.entries();
+            const dispose = vi.spyOn(lock, 'dispose');
+            list.renderWidgetBody(fixture<Parameters<typeof list.renderWidgetBody>[0]>({}));
+            fixture<{ mountLocks: () => void }>(list).mountLocks();
+            expect(dispose).toHaveBeenCalledOnce();
+            expect(locks.has(key)).toBe(false);
+        });
+    });
+
     it('declares lockPin', () => {
         expect(declaresPin(MaterialDesignIconList)).toBe(true);
     });

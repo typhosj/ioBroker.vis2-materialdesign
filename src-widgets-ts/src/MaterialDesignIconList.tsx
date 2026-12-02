@@ -253,7 +253,8 @@ function icon(value: string, color: string, height: number, recolor: boolean): R
 }
 
 export default class MaterialDesignIconList extends VisWidget {
-    private readonly locks = new Map<number, WidgetLock>();
+    private readonly locks = new Map<string, WidgetLock>();
+    private readonly drawnLocks = new Set<string>();
     private root: HTMLDivElement | null = null;
     private shownActive: HTMLElement | null = null;
 
@@ -278,9 +279,17 @@ export default class MaterialDesignIconList extends VisWidget {
         this.followActive();
     }
 
-    // The render creates the locks of new entries; they subscribe only once they are on screen.
+    // The render creates the locks of new entries; they subscribe only once they are on screen. The
+    // locks of entries the last render no longer drew go, or a changing JSON list would pile them up.
     private mountLocks(): void {
-        for (const lock of this.locks.values()) lock.mount();
+        for (const [key, lock] of this.locks) {
+            if (this.drawnLocks.has(key)) {
+                lock.mount();
+            } else {
+                lock.dispose();
+                this.locks.delete(key);
+            }
+        }
     }
 
     // Only when another entry became active: a re-render for anything else must not take the list
@@ -308,9 +317,13 @@ export default class MaterialDesignIconList extends VisWidget {
         }
     }
 
-    private lockOf(index: number): WidgetLock {
-        let lock = this.locks.get(index);
-        if (!lock) { lock = new WidgetLock(this); this.locks.set(index, lock); }
+    // Keyed by what the entry does, not by its place: when a JSON list reorders, an unlocked entry must
+    // not hand its open lock to the entry that moved into its place.
+    private lockOf(item: Item): WidgetLock {
+        const key = [item.listType, item.objectId, stringValue(item.buttonStateValue)].join('\u0000');
+        this.drawnLocks.add(key);
+        let lock = this.locks.get(key);
+        if (!lock) { lock = new WidgetLock(this); this.locks.set(key, lock); }
         return lock;
     }
 
@@ -318,9 +331,9 @@ export default class MaterialDesignIconList extends VisWidget {
         return { ...lockOptionsOf(data, this.state?.data, !!this.props.editMode), enabled: item.lockEnabled, readOnly: item.readOnly };
     }
 
-    private activate(item: Item, index: number, current: unknown, data: Data): void {
+    private activate(item: Item, current: unknown, data: Data): void {
         const lockable = ['buttonToggle', 'buttonState', 'buttonToggleValueTrue', 'buttonToggleValueFalse'].includes(item.listType);
-        const request = lockable ? this.lockOf(index).request(this.lockOptions(item, data)) : item.readOnly ? 'blocked' : 'open';
+        const request = lockable ? this.lockOf(item).request(this.lockOptions(item, data)) : item.readOnly ? 'blocked' : 'open';
         if (request === 'blocked' || request === 'pin') return;
         this.feedback(data, false);
         if (request === 'unlocked') return;
@@ -333,7 +346,7 @@ export default class MaterialDesignIconList extends VisWidget {
     }
 
     private actionProps(item: Item, index: number, current: unknown, data: Data): React.HTMLAttributes<HTMLDivElement> {
-        const activate = (): void => this.activate(item, index, current, data);
+        const activate = (): void => this.activate(item, current, data);
         return {
             'aria-disabled': item.readOnly,
             'aria-label': accessibleText(item.text, VisWidget.t('ariaListItemAction')),
@@ -380,7 +393,7 @@ export default class MaterialDesignIconList extends VisWidget {
         if (item.listType !== 'text' && current === 'null') return null;
         if (!isVisible(item, stateValue(this.state, item.visibilityOid))) return null;
         const active = isActive(item, current);
-        const locked = this.lockOf(index).isLocked(this.lockOptions(item, data));
+        const locked = this.lockOf(item).isLocked(this.lockOptions(item, data));
         const full = s(data.buttonLayout, 'round') === 'full' && item.listType !== 'text';
         const card = s(data.listLayout).includes('card');
         const classes = s(data.listLayout, 'standard') === 'standard' ? 'materialdesign-icon-list-item-standard' : `${full ? 'materialdesign-icon-list-item-card-layout-full' : 'materialdesign-icon-list-item-card'}${s(data.listLayout) === 'cardOutlined' ? ' materialdesign-icon-list-item-card--outlined' : ''}`;
@@ -411,6 +424,7 @@ export default class MaterialDesignIconList extends VisWidget {
 
     renderWidgetBody(props: RenderProps): React.JSX.Element {
         super.renderWidgetBody(props);
+        this.drawnLocks.clear();
         const data = this.state.rxData as unknown as Data;
         const isM3 = this.isM3(data);
         const m3f = (v: unknown, token: string, fb: string): string => s(v) || (isM3 ? token : fb);
