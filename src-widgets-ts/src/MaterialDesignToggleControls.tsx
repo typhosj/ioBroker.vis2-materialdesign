@@ -5,7 +5,7 @@ import type { RxWidgetInfo, VisRxWidgetProps } from '@iobroker/types-vis-2';
 import { renderIcon, m3ColorExplicit } from './MaterialDesignButtons';
 import { fill, withAutoFill } from './deviceFill';
 import { WidgetLock, lockPinField, type LockData } from './widgetLock';
-import { boolValue, isReadOnly, nextWidgetUid, squarePreview, RenderProps, VisWidget, createInfo, designStyle, designStyleClasses, iconField, inkOn, legacyInkMuted, m3Switch, parseActionValue, setStateValue, sizeCss, stateValue, stringValue } from './widgetUtils';
+import { boolValue, isReadOnly, nextWidgetUid, squarePreview, RenderProps, VisWidget, createInfo, designStyle, designStyleClasses, iconField, inkOn, legacyInkMuted, m3Switch, parseActionValue, sizeCss, stateValue, stringValue } from './widgetUtils';
 
 export interface ToggleControlData extends LockData {
     oid?: string;
@@ -151,12 +151,12 @@ function isOn(value: ioBroker.StateValue | undefined, data: ToggleControlData): 
     return false;
 }
 
-function writeValue(props: VisRxWidgetProps, data: ToggleControlData, on: boolean): void {
+function writeValue(write: (oid: string, value: ioBroker.StateValue) => void, data: ToggleControlData, on: boolean): void {
     if ((data.toggleType || 'boolean') === 'boolean') {
-        setStateValue(props, data.oid || '', on);
+        write(data.oid || '', on);
         return;
     }
-    setStateValue(props, data.oid || '', parseActionValue(String(on ? data.valueOn : data.valueOff)));
+    write(data.oid || '', parseActionValue(String(on ? data.valueOn : data.valueOff)));
 }
 
 function feedback(data: ToggleControlData): void {
@@ -257,7 +257,7 @@ export function createToggleControlClass(def: ControlDefinition): typeof VisWidg
                 if (request === 'unlocked') {
                     return;
                 }
-                writeValue(this.props, data, !on);
+                writeValue((oid, value) => this.writeState(oid, value), data, !on);
             };
 
             const controlFilter = locked ? `grayscale(${asNumber(data.lockFilterGrayscale, 0)}%)` : undefined;

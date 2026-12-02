@@ -512,7 +512,7 @@ export function createButtonClass(def: ButtonDefinition): typeof VisWidget {
         private readonly actionTimers = new Set<number>();
         private lastTouchAt = 0;
         private lastSliderAt = 0;
-        private readonly sliderWriter = new SliderWriter();
+        private readonly sliderWriter = new SliderWriter(undefined, this.writeBlocked);
         private sliderPending: number | undefined;
         private pressed = false;
         private repeatTimer = 0;

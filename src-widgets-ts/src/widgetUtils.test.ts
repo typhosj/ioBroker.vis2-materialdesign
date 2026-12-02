@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { VisRxWidgetProps, VisRxWidgetState, WidgetData } from '@iobroker/types-vis-2';
 import { pickerValueName } from './IconFilePicker';
@@ -682,6 +683,61 @@ describe('SliderWriter', () => {
         writer.cancel();
         vi.advanceTimersByTime(1000);
         expect(sent).toEqual([['test.0.dim', 1]]);
+    });
+
+    it('drops a queued write once its guard blocks, by timer and by flush', () => {
+        const { props, sent } = harness();
+        let blocked = false;
+        const writer = new SliderWriter(200, () => blocked);
+        writer.write(props, 'test.0.dim', 1);
+        writer.write(props, 'test.0.dim', 2);
+        blocked = true;
+        vi.advanceTimersByTime(1000);
+        writer.write(props, 'test.0.dim', 3);
+        writer.flush(props);
+        blocked = false;
+        writer.write(props, 'test.0.dim', 4);
+        vi.advanceTimersByTime(1000);
+        expect(sent).toEqual([['test.0.dim', 1], ['test.0.dim', 4]]);
+    });
+});
+
+describe('VisWidget.writeState (widget-wide read only)', () => {
+    const widget = (rxData: unknown) => {
+        const setValue = vi.fn();
+        const instance = new VisWidget(fixture<VisRxWidgetProps>({ context: { setValue } }));
+        instance.state = fixture<typeof instance.state>({ rxData, values: {} });
+        return { instance, setValue };
+    };
+
+    it.each([[true], ['true'], [1], ['1']])('writes nothing with readOnly %j', readOnly => {
+        const { instance, setValue } = widget({ readOnly });
+        instance.writeState('test.0.v', 5);
+        expect(setValue).not.toHaveBeenCalled();
+        expect(instance.writeBlocked()).toBe(true);
+    });
+
+    it.each([[false], ['false'], [''], [null], [undefined], [0]])('writes with readOnly %j', readOnly => {
+        const { instance, setValue } = widget({ readOnly });
+        instance.writeState('test.0.v', 5);
+        expect(setValue).toHaveBeenCalledExactlyOnceWith('test.0.v', 5);
+    });
+
+    it('writes before the first data arrived and never to an empty id', () => {
+        const { instance, setValue } = widget(undefined);
+        instance.writeState('test.0.v', 1);
+        instance.writeState('', 2);
+        expect(setValue.mock.calls).toEqual([['test.0.v', 1]]);
+    });
+
+    // A widget with a widget-wide readOnly field writes only through writeState or a guarded
+    // SliderWriter; a direct setStateValue would bypass read only again. Buttons (per kind) and
+    // the Icon List (per entry) carry their read only elsewhere and check it themselves.
+    it.each(['MaterialDesignInput', 'MaterialDesignSelect', 'MaterialDesignSlider', 'MaterialDesignRoundSlider', 'MaterialDesignProgress', 'MaterialDesignToggleControls'])('%s has no write path around the guard', file => {
+        const source = readFileSync(`src-widgets-ts/src/${file}.tsx`, 'utf8');
+        expect(source).toMatch(/name: 'readOnly'/);
+        expect(source).not.toMatch(/setStateValue\(/);
+        expect(source).not.toMatch(/new SliderWriter\(\)/);
     });
 });
 

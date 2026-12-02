@@ -411,7 +411,10 @@ export class SliderWriter {
     private pendingValue?: ioBroker.StateValue;
     private lastSent = 0;
 
-    constructor(private readonly interval: number = SLIDER_WRITE_INTERVAL) {}
+    constructor(
+        private readonly interval: number = SLIDER_WRITE_INTERVAL,
+        private readonly blocked: () => boolean = () => false,
+    ) {}
 
     write(props: VisRxWidgetProps, oid: string, value: ioBroker.StateValue): void {
         if (!oid) {
@@ -460,7 +463,7 @@ export class SliderWriter {
         const value = this.pendingValue;
         this.pendingOid = undefined;
         this.pendingValue = undefined;
-        setStateValue(props, oid, value);
+        if (!this.blocked()) setStateValue(props, oid, value);
     }
 }
 
@@ -1099,6 +1102,15 @@ export class VisWidget extends BaseVisWidget {
 
     private resolvedStyle: DesignStyle = 'legacy';
     private projectStyleSubscribed = false;
+
+    // The one write path of a widget with a widget-wide `readOnly`: a handler that forgot its own
+    // check, or one still open when read only switched on, writes nothing.
+    writeState(oid: string, value: ioBroker.StateValue): void {
+        if (!this.writeBlocked()) setStateValue(this.props, oid, value);
+    }
+
+    // Also the guard of a SliderWriter, whose queued value may go out after read only switched on.
+    readonly writeBlocked = (): boolean => isReadOnly((this.state?.rxData ?? {}) as { readOnly?: unknown });
 
     private subscribeM3Seeds(): void {
         this.m3SeedSubscribed = true;

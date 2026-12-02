@@ -8,7 +8,7 @@ import { m3ColorExplicit, renderIcon } from './MaterialDesignButtons';
 import { cleanColor, num } from './MaterialDesignProgress';
 import { fill, withAutoFill } from './deviceFill';
 import { WidgetLock, lockGroup, lockIcon, type LockData, type LockOptions } from './widgetLock';
-import { nextWidgetUid, squarePreview, RenderProps, VisWidget, createInfo, indexedFields, itemCount, designStyle, designStyleClasses, iconField, legacyInk, legacyInkMuted, legacyOutline, legacySurface, ownCssVariables, isReadOnly, setStateValue, sizeCss, stateValue, stringValue } from './widgetUtils';
+import { nextWidgetUid, squarePreview, RenderProps, VisWidget, createInfo, indexedFields, itemCount, designStyle, designStyleClasses, iconField, legacyInk, legacyInkMuted, legacyOutline, legacySurface, ownCssVariables, isReadOnly, sizeCss, stateValue, stringValue } from './widgetUtils';
 
 interface SelectData extends LockData {
     oid?: string;
@@ -507,7 +507,7 @@ export default class MaterialDesignSelect extends VisWidget {
         // Read only wins over a menu or a typed text that was open when it switched on.
         if (isReadOnly(this.state.rxData as unknown as SelectData)) return;
         this.localValue = value;
-        setStateValue(this.props, oid, value);
+        this.writeState(oid, value);
     }
 
     private commitItem(item: SelectItem, oid: string): void {
@@ -1193,7 +1193,7 @@ export default class MaterialDesignSelect extends VisWidget {
                                 onClick={event => {
                                     event.stopPropagation();
                                     this.localValue = '';
-                                    setStateValue(this.props, data.oid || '', '');
+                                    this.writeState(data.oid || '', '');
                                     this.filterText = undefined;
                                     this.open = !!data.openOnClear;
                                     // The plain Select's menu holds the lock; the Autocomplete is paired through focus and blur.

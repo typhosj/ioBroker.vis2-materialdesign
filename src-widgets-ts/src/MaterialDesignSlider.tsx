@@ -6,7 +6,7 @@ import { cleanColor, num, snapToStep } from './MaterialDesignProgress';
 import { fill, withAutoFill } from './deviceFill';
 import { m3ColorExplicit } from './MaterialDesignButtons';
 import { WidgetLock, lockGroup, lockIcon, type LockData } from './widgetLock';
-import { accessibleText, isReadOnly, nextWidgetUid, squarePreview, RenderProps, SliderWriter, VisWidget, boundedCount, createInfo, designStyle, designStyleClasses, inkOn, setStateValue, sizeCss, sliderKeyValue, stateValue, sanitizeHtml } from './widgetUtils';
+import { accessibleText, isReadOnly, nextWidgetUid, squarePreview, RenderProps, SliderWriter, VisWidget, boundedCount, createInfo, designStyle, designStyleClasses, inkOn, sizeCss, sliderKeyValue, stateValue, sanitizeHtml } from './widgetUtils';
 
 // The old widget got track/thumb geometry from ambient legacy Vuetify CSS, which is gone.
 const SLIDER_CSS = `
@@ -257,7 +257,7 @@ export default class MaterialDesignSlider extends VisWidget {
         return MaterialDesignSlider.getWidgetInfo();
     }
 
-    private readonly writer = new SliderWriter();
+    private readonly writer = new SliderWriter(undefined, this.writeBlocked);
     private readonly lock = new WidgetLock(this);
 
     componentDidMount(): void {
@@ -314,14 +314,14 @@ export default class MaterialDesignSlider extends VisWidget {
         event.stopPropagation();
         feedback(data);
         this.optimisticValue = next;
-        setStateValue(this.props, data.oid || '', next);
+        this.writeState(data.oid || '', next);
         this.forceUpdate();
     }
 
     private releasePointer(data: SliderData): void {
         if (data.sendValueOnRelease) {
             if (this.optimisticValue !== undefined) {
-                setStateValue(this.props, data.oid || '', this.optimisticValue);
+                this.writeState(data.oid || '', this.optimisticValue);
             }
             return;
         }

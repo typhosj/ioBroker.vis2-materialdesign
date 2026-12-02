@@ -4,7 +4,7 @@ import type { RxWidgetInfo, RxWidgetInfoAttributesField, VisRxWidgetProps } from
 
 import { fill, withAutoFill } from './deviceFill';
 import { WidgetLock, lockGroup, lockIcon, type LockData } from './widgetLock';
-import { isReadOnly, accessibleText, ariaLabelField, ariaName, squarePreview, BaseRxData, RenderProps, VisWidget, createInfo, designStyle, designStyleClasses, inkOn, legacyInk, numberValue, setStateValue, sizeCss, sliderKeyValue, stateValue, sanitizeHtml } from './widgetUtils';
+import { isReadOnly, accessibleText, ariaLabelField, ariaName, squarePreview, BaseRxData, RenderProps, VisWidget, createInfo, designStyle, designStyleClasses, inkOn, legacyInk, numberValue, sizeCss, sliderKeyValue, stateValue, sanitizeHtml } from './widgetUtils';
 
 export interface ProgressData extends BaseRxData, LockData {
     min?: number;
@@ -256,7 +256,7 @@ export default class MaterialDesignProgress extends VisWidget {
             const fraction = data.progressRotate === 'yesRotate' ? (event.clientY - box.top) / box.height : (event.clientX - box.left) / box.width;
             return progressPointerValue(fraction, data);
         };
-        const write = (next: number): void => { setStateValue(this.props, data.oid || '', next); };
+        const write = (next: number): void => { this.writeState(data.oid || '', next); };
         // The copy inside the bar must span the full track, or its text no longer covers the track text.
         // Known limit: a translucent bar color lets the track text show through under the copy.
         const showLabel = data.showValueLabel !== false && !indeterminate;

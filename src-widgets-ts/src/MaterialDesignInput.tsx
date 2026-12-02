@@ -19,7 +19,7 @@ import {
     todayParts,
 } from './pickerFormat';
 import { WidgetLock, lockGroup, lockIcon, type LockData } from './widgetLock';
-import { nextWidgetUid, squarePreview, RenderProps, VisWidget, createInfo, designStyle, designStyleClasses, iconField, legacyInk, legacyInkMuted, legacyOutline, isReadOnly, setStateValue, sizeCss, stateValue } from './widgetUtils';
+import { nextWidgetUid, squarePreview, RenderProps, VisWidget, createInfo, designStyle, designStyleClasses, iconField, legacyInk, legacyInkMuted, legacyOutline, isReadOnly, sizeCss, stateValue } from './widgetUtils';
 
 interface InputData extends LockData {
     oid?: string;
@@ -500,15 +500,15 @@ export default class MaterialDesignInput extends VisWidget {
                 this.forceUpdate();
                 return;
             }
-            setStateValue(this.props, data.oid || '', number);
+            this.writeState(data.oid || '', number);
             return;
         }
-        setStateValue(this.props, data.oid || '', value);
+        this.writeState(data.oid || '', value);
     }
 
     private writePicker(data: InputData, spec: PickerSpec, value: string): void {
         this.localValue = pickerDisplay(spec, value);
-        setStateValue(this.props, data.oid || '', value);
+        this.writeState(data.oid || '', value);
     }
 
     private commitPicker(data: InputData, spec: PickerSpec, text: string): void {
@@ -917,7 +917,7 @@ export default class MaterialDesignInput extends VisWidget {
                                             aria-label={VisWidget.t('ariaClearInput')}
                                             onClick={() => {
                                                 this.localValue = '';
-                                                setStateValue(this.props, data.oid || '', '');
+                                                this.writeState(data.oid || '', '');
                                                 this.forceUpdate();
                                             }}
                                             style={{

@@ -6,7 +6,7 @@ import { cleanColor, num, snapToStep } from './MaterialDesignProgress';
 import { fill, withAutoFill } from './deviceFill';
 import { m3ColorExplicit } from './MaterialDesignButtons';
 import { WidgetLock, lockGroup, lockIcon, type LockData } from './widgetLock';
-import { accessibleText, isReadOnly, squarePreview, RenderProps, SliderWriter, VisWidget, createInfo, designStyle, designStyleClasses, setStateValue, sizeCss, sliderKeyValue, stateValue, sanitizeHtml } from './widgetUtils';
+import { accessibleText, isReadOnly, squarePreview, RenderProps, SliderWriter, VisWidget, createInfo, designStyle, designStyleClasses, sizeCss, sliderKeyValue, stateValue, sanitizeHtml } from './widgetUtils';
 
 export interface RoundSliderData extends LockData {
     oid?: string;
@@ -181,7 +181,7 @@ function feedback(data: RoundSliderData): void {
 
 export default class MaterialDesignRoundSlider extends VisWidget {
     private optimisticValue: number | undefined;
-    private readonly writer = new SliderWriter();
+    private readonly writer = new SliderWriter(undefined, this.writeBlocked);
     private readonly lock = new WidgetLock(this);
 
     componentDidMount(): void {
@@ -273,7 +273,7 @@ export default class MaterialDesignRoundSlider extends VisWidget {
         const release = (): void => {
             if (data.sendValueOnRelease) {
                 if (this.optimisticValue !== undefined) {
-                    setStateValue(this.props, data.oid || '', this.optimisticValue);
+                    this.writeState(data.oid || '', this.optimisticValue);
                 }
                 return;
             }
@@ -289,7 +289,7 @@ export default class MaterialDesignRoundSlider extends VisWidget {
             event.stopPropagation();
             feedback(data);
             this.optimisticValue = next;
-            setStateValue(this.props, data.oid || '', next);
+            this.writeState(data.oid || '', next);
             this.forceUpdate();
         };
 
