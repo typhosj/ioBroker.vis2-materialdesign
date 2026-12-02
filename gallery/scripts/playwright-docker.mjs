@@ -20,11 +20,6 @@ if (ok('docker', ['version'])) {
     docker = ['wsl.exe', '-e', 'docker'];
     mount = repo.replace(/^([A-Za-z]):/, (_, drive) => `/mnt/${drive.toLowerCase()}`).replace(/\\/g, '/');
 }
-if (!docker) {
-    console.warn('Docker not available: skipping the screenshot comparison (it only runs in the Linux container).');
-    process.exit(0);
-}
-
 const args = [
     'run',
     '--rm',
@@ -47,5 +42,8 @@ const args = [
     '--project=visual',
     ...process.argv.slice(2),
 ];
-const result = spawnSync(docker[0], [...docker.slice(1), ...args], { stdio: 'inherit' });
-process.exit(result.status ?? 1);
+if (docker) {
+    process.exitCode = spawnSync(docker[0], [...docker.slice(1), ...args], { stdio: 'inherit' }).status ?? 1;
+} else {
+    console.warn('Docker not available: skipping the screenshot comparison (it only runs in the Linux container).');
+}

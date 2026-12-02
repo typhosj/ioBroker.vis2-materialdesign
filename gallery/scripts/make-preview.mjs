@@ -16,6 +16,7 @@ const ffmpeg = (...args) => {
 
 mkdirSync(out, { recursive: true });
 const { start, duration } = JSON.parse(readFileSync(`${raw}preview.json`, 'utf8'));
+let size = Infinity;
 for (const fps of [10, 6]) {
     ffmpeg(
         '-ss',
@@ -32,10 +33,12 @@ for (const fps of [10, 6]) {
         '70',
         `${out}preview.webp`,
     );
-    const size = statSync(`${out}preview.webp`).size;
+    size = statSync(`${out}preview.webp`).size;
     console.log(`preview.webp ${(size / 1024).toFixed(0)} kB at ${fps} fps`);
     if (size <= PREVIEW_MAX) {
-        process.exit(0);
+        break;
     }
 }
-throw new Error('preview.webp stays above 1.5 MB even at 6 fps');
+if (size > PREVIEW_MAX) {
+    throw new Error('preview.webp stays above 1.5 MB even at 6 fps');
+}
