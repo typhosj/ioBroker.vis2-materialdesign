@@ -376,6 +376,72 @@ describe('repeat while held (upstream #57)', () => {
         expect(setValue).toHaveBeenCalledTimes(1);
     });
 
+    describe('a release that lands elsewhere', () => {
+        const visibility = (state: DocumentVisibilityState): void => {
+            Object.defineProperty(document, 'visibilityState', { configurable: true, get: () => state });
+            document.dispatchEvent(new Event('visibilitychange'));
+        };
+        afterEach(() => { Reflect.deleteProperty(document, 'visibilityState'); });
+
+        it.each([
+            ['the window loses the focus', () => window.dispatchEvent(new Event('blur'))],
+            ['the page is hidden', () => visibility('hidden')],
+        ])('stops the repeat when %s, and the late release writes nothing', (_name, interrupt) => {
+            const { setValue, data, api } = held('state', { value: 1, repeatDelay: 100, repeatInterval: 100 });
+            fixture<{ setState: unknown }>(api).setState = vi.fn();
+            api.press(data);
+            vi.advanceTimersByTime(150);
+            interrupt();
+            vi.advanceTimersByTime(5000);
+            api.release(data, 0);
+            expect(setValue).toHaveBeenCalledTimes(1);
+        });
+
+        it('stops the repeat when the button loses the focus (Tab while a key is held)', () => {
+            const { setValue, data, api } = held('state', { value: 1, repeatDelay: 0, repeatInterval: 100 });
+            fixture<{ setState: unknown }>(api).setState = vi.fn();
+            api.press(data);
+            vi.advanceTimersByTime(50);
+            fixture<{ interruptPress: (d: Record<string, unknown>) => void }>(api).interruptPress(data);
+            vi.advanceTimersByTime(5000);
+            expect(setValue).toHaveBeenCalledTimes(1);
+        });
+
+        it('keeps repeating when the page becomes visible, which is no interruption', () => {
+            const { setValue, data, api } = held('state', { value: 1, repeatDelay: 0, repeatInterval: 100 });
+            api.press(data);
+            visibility('visible');
+            vi.advanceTimersByTime(250);
+            api.release(data, 0);
+            expect(setValue).toHaveBeenCalledTimes(3);
+        });
+
+        it('ignores a window blur after the release: the listener is gone with the press', () => {
+            const { setValue, data, api } = held('state', { value: 1 });
+            const cancel = vi.spyOn(fixture<{ cancelPress: () => void }>(api), 'cancelPress');
+            api.press(data);
+            api.release(data, 0);
+            window.dispatchEvent(new Event('blur'));
+            expect(cancel).not.toHaveBeenCalled();
+            expect(setValue).toHaveBeenCalledTimes(1);
+        });
+
+        it('switches a held push toggle off once when the window loses the focus', () => {
+            vi.useFakeTimers();
+            const setValue = vi.fn();
+            const Button = createButtonClass(definition('toggle'));
+            const button = new Button(fixture<ConstructorParameters<typeof Button>[0]>({ context: { setValue } }));
+            const data = { oid: 'test.0.v', pushButton: true };
+            button.state = fixture<typeof button.state>({ rxData: data, data, values: {} });
+            fixture<{ setState: unknown }>(button).setState = vi.fn();
+            fixture<Press>(button).press(data);
+            window.dispatchEvent(new Event('blur'));
+            window.dispatchEvent(new Event('blur'));
+            fixture<Press>(button).release(data, true);
+            expect(setValue.mock.calls).toEqual([['test.0.v', true], ['test.0.v', false]]);
+        });
+    });
+
     it.each([
         ['option off', { repeatOnHold: false }, false],
         ['locked', { lockEnabled: true }, false],

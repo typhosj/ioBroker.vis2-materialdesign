@@ -549,6 +549,7 @@ export function createButtonClass(def: ButtonDefinition): typeof VisWidget {
             this.actionTimers.forEach(timer => window.clearTimeout(timer));
             this.actionTimers.clear();
             this.stopRepeat();
+            this.takePress();
             this.sliderWriter.cancel();
             super.componentWillUnmount?.();
         }
@@ -590,8 +591,34 @@ export function createButtonClass(def: ButtonDefinition): typeof VisWidget {
                 return;
             }
             this.pressed = true;
+            this.watchPress(data);
             this.pushDown(data);
             this.startRepeat(data);
+        }
+
+        // The release of a press can land elsewhere: a key-up after Tab moved the focus, a mouse-up
+        // after the window lost the focus. Without it a held repeat wrote on without end, and a push
+        // toggle stayed on.
+        private unwatchPress: (() => void) | undefined;
+
+        private watchPress(data: ButtonData): void {
+            const interrupt = (): void => this.interruptPress(data);
+            const onVisibility = (): void => {
+                if (document.visibilityState === 'hidden') interrupt();
+            };
+            window.addEventListener('blur', interrupt);
+            document.addEventListener('visibilitychange', onVisibility);
+            this.unwatchPress?.();
+            this.unwatchPress = () => {
+                window.removeEventListener('blur', interrupt);
+                document.removeEventListener('visibilitychange', onVisibility);
+            };
+        }
+
+        interruptPress(data: ButtonData): void {
+            if (!this.pressed) return;
+            this.cancelPress(data);
+            this.setState({ active: false });
         }
 
         release(data: ButtonData, current: ioBroker.StateValue | undefined): void {
@@ -643,6 +670,8 @@ export function createButtonClass(def: ButtonDefinition): typeof VisWidget {
         private takePress(): boolean {
             const pressed = this.pressed;
             this.pressed = false;
+            this.unwatchPress?.();
+            this.unwatchPress = undefined;
             return pressed;
         }
 
@@ -653,7 +682,7 @@ export function createButtonClass(def: ButtonDefinition): typeof VisWidget {
             const request = this.lock.request(this.lock.options(data));
             if (request !== 'open') {
                 // The press that unlocks or asks for the PIN wrote nothing, so its release must not write the off value.
-                this.pressed = false;
+                this.takePress();
                 if (request === 'unlocked') {
                     feedback(data);
                 }
@@ -832,6 +861,7 @@ export function createButtonClass(def: ButtonDefinition): typeof VisWidget {
                             transition: isM3 ? undefined : 'background 120ms ease, box-shadow 120ms ease, transform 80ms ease',
                             position: 'relative',
                         }}
+                        onBlur={() => this.interruptPress(data)}
                         onMouseEnter={() => this.setState({ hovered: true })}
                         onMouseLeave={() => {
                             this.cancelPress(data);
