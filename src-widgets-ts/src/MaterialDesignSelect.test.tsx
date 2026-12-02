@@ -65,6 +65,35 @@ describe('select data sources and writes', () => {
         expect(valueListHtml).toContain('Two');
     });
 
+    describe('read only switched on while the menu is open', () => {
+        const options = (tree: React.ReactNode): React.ReactElement<Record<string, unknown>> | undefined =>
+            findElement(tree, element => typeof element.props.className === 'string' && element.props.className.includes('v-list-item'));
+        const opened = (rxData: Record<string, unknown>) => {
+            const setValue = vi.fn();
+            const select = new MaterialDesignSelect(fixture<ConstructorParameters<typeof MaterialDesignSelect>[0]>({ context: { setValue } }));
+            vi.spyOn(select, 'forceUpdate').mockImplementation(() => undefined);
+            const base = { oid: 'test.0.mode', listDataMethod: 'valueList', valueList: '1;2', valueListLabels: 'One;Two' };
+            select.state = fixture<typeof select.state>({ rxData: base, values: {} });
+            const option = options(open(select));
+            select.state = fixture<typeof select.state>({ rxData: { ...base, ...rxData }, values: {} });
+            return { select, setValue, option };
+        };
+
+        it.each([[true], ['true'], [1]])('hides the menu and drops a click on an option drawn before (readOnly %j)', readOnly => {
+            const { select, setValue, option } = opened({ readOnly });
+            expect(option).toBeDefined();
+            expect(options(select.renderWidgetBody(fixture<Parameters<MaterialDesignSelect['renderWidgetBody']>[0]>({})))).toBeUndefined();
+            (option!.props.onClick as () => void)();
+            expect(setValue).not.toHaveBeenCalled();
+        });
+
+        it.each([[false], [''], ['false'], [undefined]])('still writes when readOnly is %j', readOnly => {
+            const { setValue, option } = opened({ readOnly });
+            (option!.props.onClick as () => void)();
+            expect(setValue).toHaveBeenCalledOnce();
+        });
+    });
+
     it('takes editor entries that only got a label, and renders exactly the count', () => {
         const select = new MaterialDesignSelect(fixture<ConstructorParameters<typeof MaterialDesignSelect>[0]>({ context: {} }));
         select.state = fixture<typeof select.state>({

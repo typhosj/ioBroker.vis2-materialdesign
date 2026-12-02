@@ -503,9 +503,11 @@ export default class MaterialDesignSelect extends VisWidget {
     }
 
     private commit(value: ioBroker.StateValue, oid: string): void {
+        this.dirty = false;
+        // Read only wins over a menu or a typed text that was open when it switched on.
+        if (isReadOnly(this.state.rxData as unknown as SelectData)) return;
         this.localValue = value;
         setStateValue(this.props, oid, value);
-        this.dirty = false;
     }
 
     private commitItem(item: SelectItem, oid: string): void {
@@ -630,6 +632,7 @@ export default class MaterialDesignSelect extends VisWidget {
         if (!highlighted) this.hoveredValue = undefined;
         const menuShown =
             this.open &&
+            !readOnly &&
             (!this.isAutocomplete ||
                 (visibleList.length > 0 &&
                     (minChars === 0 || this.forcedOpen || (this.dirty && (this.filterText ?? '').length >= minChars))));
