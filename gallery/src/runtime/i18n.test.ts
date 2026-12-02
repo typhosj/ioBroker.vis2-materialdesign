@@ -36,6 +36,15 @@ describe('i18n', () => {
         expect(translate('gallery_navigate', 'kitchen')).toBe('Would switch to view “kitchen”');
     });
 
+    it.each([["$&"], ["$'"], ['$`'], ['$$'], ['$1']])('inserts an argument with %s as it is', arg => {
+        expect(translate('gallery_navigate', arg)).toBe(`Would switch to view “${arg}”`);
+    });
+
+    it('ignores arguments without a %s left, and leaves a %s without argument', () => {
+        expect(translate('gallery_navigate', 'a', 'b')).toBe('Would switch to view “a”');
+        expect(translate('gallery_navigate')).toBe('Would switch to view “%s”');
+    });
+
     it('keeps both gallery dictionaries on the same key set without collisions', () => {
         expect(Object.keys(galleryDe).sort()).toEqual(Object.keys(galleryEn).sort());
         expect(Object.keys(galleryEn).filter(k => k in adminEn)).toEqual([]);

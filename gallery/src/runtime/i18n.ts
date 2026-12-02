@@ -29,6 +29,7 @@ export function currentLang(): Lang {
 
 export function translate(key: string, ...args: unknown[]): string {
     let text = dictionary[key] ?? english[key] ?? key;
-    for (const arg of args) text = text.replace('%s', String(arg));
+    // A replacer function, or "$&" and "$'" in an argument would be read as replacement patterns.
+    for (const arg of args) text = text.replace('%s', () => String(arg));
     return text;
 }
