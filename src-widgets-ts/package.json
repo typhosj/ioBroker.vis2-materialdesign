@@ -7,7 +7,8 @@
     "adm-zip": "^0.6.0",
     "nanoid": "^3.3.18",
     "postcss": "^8.5.26",
-    "undici": "^7.30.1"
+    "undici": "^7.30.1",
+    "ws": "^8.23.1"
   },
   "dependencies": {
     "@iobroker/types-vis-2": "~2.20.11",
