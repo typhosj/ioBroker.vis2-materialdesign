@@ -5,7 +5,7 @@ import type { RxWidgetInfo, WidgetData } from '@iobroker/types-vis-2';
 import { renderIcon } from './MaterialDesignButtons';
 import { fill, withAutoFill } from './deviceFill';
 import { WidgetLock, lockOptionsOf, lockPinField, type LockData, type LockOptions } from './widgetLock';
-import { MAX_DYNAMIC_ITEMS, squarePreview, RenderProps, VisWidget, accessibleText, boundedCount, createInfo, designStyle, indexedFields, designStyleClasses, legacyInk, legacyOutline, legacySurface, iconField, itemCount, parseActionValue, safeWidgetUrl, setStateValue, stateValue, sanitizeHtml, stringValue, visibleBy, boolValue as b, numberValue as n, textValue as s } from './widgetUtils';
+import { MAX_DYNAMIC_ITEMS, squarePreview, RenderProps, VisWidget, accessibleText, boundedCount, createInfo, designStyle, indexedFields, designStyleClasses, legacyInk, legacyOutline, legacySurface, iconField, itemCount, safeWidgetUrl, setStateValue, writeActionValue, stateValue, sanitizeHtml, stringValue, visibleBy, boolValue as b, numberValue as n, textValue as s } from './widgetUtils';
 
 type Data = Record<string, unknown> & LockData & {
     listItemDataMethod?: string;
@@ -338,9 +338,9 @@ export default class MaterialDesignIconList extends VisWidget {
         this.feedback(data, false);
         if (request === 'unlocked') return;
         if (item.listType === 'buttonToggle') setStateValue(this.props, item.objectId, !current);
-        else if (item.listType === 'buttonState') setStateValue(this.props, item.objectId, parseActionValue(stringValue(item.buttonStateValue)));
-        else if (item.listType === 'buttonToggleValueTrue') setStateValue(this.props, item.objectId, parseActionValue(String(String(current) === String(item.buttonToggleValueTrue) ? item.buttonToggleValueFalse : item.buttonToggleValueTrue)));
-        else if (item.listType === 'buttonToggleValueFalse') setStateValue(this.props, item.objectId, parseActionValue(String(String(current) === String(item.buttonToggleValueFalse) ? item.buttonToggleValueTrue : item.buttonToggleValueFalse)));
+        else if (item.listType === 'buttonState') writeActionValue(this.props, item.objectId, stringValue(item.buttonStateValue));
+        else if (item.listType === 'buttonToggleValueTrue') writeActionValue(this.props, item.objectId, String(String(current) === String(item.buttonToggleValueTrue) ? item.buttonToggleValueFalse : item.buttonToggleValueTrue));
+        else if (item.listType === 'buttonToggleValueFalse') writeActionValue(this.props, item.objectId, String(String(current) === String(item.buttonToggleValueFalse) ? item.buttonToggleValueTrue : item.buttonToggleValueFalse));
         else if (item.listType === 'buttonNav') this.props.context?.changeView?.(item.buttonNavView);
         else if (item.listType === 'buttonLink') { const href = safeWidgetUrl(item.buttonLink); if (href) window.open(href, '_blank', 'noopener,noreferrer'); }
     }

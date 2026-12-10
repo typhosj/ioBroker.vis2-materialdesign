@@ -55,6 +55,20 @@ describe('shared button actions', () => {
         expect(setValue).toHaveBeenCalledWith('test.0.value', 12.5);
     });
 
+    // The vis-2 browser ID of a tablet, 1.2e4567, was parsed to Infinity and arrived as null.
+    it('writes a numeric-looking text unchanged to a string data point', async () => {
+        const setValue = vi.fn();
+        const getObject = vi.fn(() => Promise.resolve({ common: { type: 'string' } }));
+        const Button = createButtonClass(definition('state'));
+        const instance = fixture<{ activate: (data: Record<string, unknown>, current: ioBroker.StateValue | undefined) => void }>(
+            new Button(fixture<ConstructorParameters<typeof Button>[0]>({ context: { setValue, socket: { getObject } } })),
+        );
+        instance.activate({ oid: 'google-calendar.0.draft.request', value: '1.2e4567' }, undefined);
+        await new Promise(resolve => window.setTimeout(resolve, 0));
+        expect(getObject).toHaveBeenCalledWith('google-calendar.0.draft.request');
+        expect(setValue).toHaveBeenCalledWith('google-calendar.0.draft.request', '1.2e4567');
+    });
+
     it('clamps additions to configured min/max values', () => {
         const { instance, setValue } = widget('addition');
         instance.activate({ oid: 'test.0.value', value: 8, minmax: '0;10' }, 5);

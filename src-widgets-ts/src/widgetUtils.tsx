@@ -474,10 +474,35 @@ export function parseActionValue(value: string): ioBroker.StateValue {
     if (value === 'false') {
         return false;
     }
-    if (value !== '' && !Number.isNaN(Number(value))) {
+    // Finite only: `1.2e4567` would become Infinity, which JSON sends as null.
+    if (value !== '' && Number.isFinite(Number(value))) {
         return Number(value);
     }
     return value;
+}
+
+/**
+ * Writes a value typed into a widget field. A data point of type `string` gets the text unchanged:
+ * parsing would turn every text that looks like a number into one, among them about 7 % of the
+ * vis-2 browser IDs `{instance}` resolves to (`3.141592`, `1.2e4567`). Any other data point, and one
+ * whose object cannot be read, gets `parseActionValue` as before.
+ * Known limit: with a socket the write waits for one `getObject` round trip.
+ *
+ * @param props Widget props with the vis-2 context
+ * @param oid Data point to write; empty writes nothing
+ * @param raw Value as configured, after vis-2 bindings
+ */
+export function writeActionValue(props: VisRxWidgetProps, oid: string, raw: string): void {
+    if (!oid) return;
+    const socket = (props as unknown as { context?: { socket?: { getObject?: (id: string) => Promise<ioBroker.Object | null | undefined> } } }).context?.socket;
+    if (!socket?.getObject) {
+        setStateValue(props, oid, parseActionValue(raw));
+        return;
+    }
+    void socket
+        .getObject(oid)
+        .catch(() => null)
+        .then(obj => setStateValue(props, oid, obj?.common && (obj.common as { type?: string }).type === 'string' ? raw : parseActionValue(raw)));
 }
 
 // An overlay (drawer, dialog) can never beat a sibling widget with its own z-index: as soon as the

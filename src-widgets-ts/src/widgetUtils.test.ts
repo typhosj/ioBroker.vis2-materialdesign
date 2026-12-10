@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { VisRxWidgetProps, VisRxWidgetState, WidgetData } from '@iobroker/types-vis-2';
 import { pickerValueName } from './IconFilePicker';
-import { boolValue, numberValue, textValue, DEFAULT_DARK_THEME_OID, M3_FONT_OID, M3_SCHEME_OID, M3_TOKEN_ROLES, MAX_DYNAMIC_ITEMS, VisWidget, accessibleText, applyM3SeedVariables, applyThemeVariables, resolveThemeVars, boundedCount, createInfo, itemCount, darkThemeOid, designStyle, resolveDarkTheme, designStyleClasses, editorDialogPalette, formatDurationTokens, formatMoment, humanizeDuration, iconFieldDataKey, m3SeedOids, parseActionValue, parseM3Scheme, safeWidgetUrl, sanitizeHtml, setProjectDesignStyle, setStateValue, SliderWriter, sliderKeyValue, stateValue, stringValue, visibleBy } from './widgetUtils';
+import { boolValue, numberValue, textValue, DEFAULT_DARK_THEME_OID, M3_FONT_OID, M3_SCHEME_OID, M3_TOKEN_ROLES, MAX_DYNAMIC_ITEMS, VisWidget, accessibleText, applyM3SeedVariables, applyThemeVariables, resolveThemeVars, boundedCount, createInfo, itemCount, darkThemeOid, designStyle, resolveDarkTheme, designStyleClasses, editorDialogPalette, formatDurationTokens, formatMoment, humanizeDuration, iconFieldDataKey, m3SeedOids, parseActionValue, parseM3Scheme, safeWidgetUrl, sanitizeHtml, setProjectDesignStyle, setStateValue, SliderWriter, writeActionValue, sliderKeyValue, stateValue, stringValue, visibleBy } from './widgetUtils';
 
 function fixture<T>(value: unknown): T { return value as T; }
 
@@ -25,6 +25,62 @@ describe('widget utilities', () => {
         setStateValue(props, 'test.0.value', true);
         setStateValue(props, '', false);
         expect(writes).toEqual([['test.0.value', true]]);
+    });
+
+    it('keeps action values that only look numeric as text, Infinity included', () => {
+        expect(parseActionValue('1.2e4567')).toBe('1.2e4567');
+        expect(parseActionValue('-1e400')).toBe('-1e400');
+        expect(parseActionValue('1e308')).toBe(1e308);
+        expect(parseActionValue('3.141592')).toBe(3.141592);
+    });
+
+    describe('writeActionValue', () => {
+        function target(type: string | null, fail = false) {
+            const writes: Array<[string, ioBroker.StateValue]> = [];
+            const getObject = vi.fn((id: string) => (fail ? Promise.reject(new Error('no access')) : Promise.resolve(type === null ? null : { _id: id, type: 'state', common: { type }, native: {} })));
+            const props = fixture<Parameters<typeof writeActionValue>[0]>({ context: { socket: { getObject }, setValue: (id: string, value: ioBroker.StateValue): void => { writes.push([id, value]); } } });
+            return { getObject, props, writes };
+        }
+        const flush = (): Promise<void> => new Promise(resolve => window.setTimeout(resolve, 0));
+
+        // A vis-2 browser ID written through {instance}: 1.2e4567 became Infinity and arrived as null.
+        it('writes the text unchanged to a string data point', async () => {
+            const { props, writes } = target('string');
+            for (const raw of ['1.2e4567', '3.141592', '5.1e12ab', 'true', '']) writeActionValue(props, 'cal.0.draft.request', raw);
+            await flush();
+            expect(writes).toEqual([
+                ['cal.0.draft.request', '1.2e4567'],
+                ['cal.0.draft.request', '3.141592'],
+                ['cal.0.draft.request', '5.1e12ab'],
+                ['cal.0.draft.request', 'true'],
+                ['cal.0.draft.request', ''],
+            ]);
+        });
+
+        it('parses for other data points and when the object cannot be read', async () => {
+            const number = target('number');
+            const missing = target(null);
+            const denied = target('string', true);
+            writeActionValue(number.props, 'a.0.n', '12.5');
+            writeActionValue(missing.props, 'a.0.m', 'false');
+            writeActionValue(denied.props, 'a.0.d', '7');
+            await flush();
+            expect([...number.writes, ...missing.writes, ...denied.writes]).toEqual([
+                ['a.0.n', 12.5],
+                ['a.0.m', false],
+                ['a.0.d', 7],
+            ]);
+        });
+
+        it('writes nothing for an empty ID and parses at once without a socket', () => {
+            const { getObject, props, writes } = target('string');
+            writeActionValue(props, '', 'x');
+            expect(getObject).not.toHaveBeenCalled();
+            const plain: Array<[string, ioBroker.StateValue]> = [];
+            writeActionValue(fixture<Parameters<typeof writeActionValue>[0]>({ context: { setValue: (id: string, value: ioBroker.StateValue): void => { plain.push([id, value]); } } }), 'a.0.v', '1');
+            expect(plain).toEqual([['a.0.v', 1]]);
+            expect(writes).toEqual([]);
+        });
     });
 
     it('adds calendar theme selectors and applies light/dark values', () => {

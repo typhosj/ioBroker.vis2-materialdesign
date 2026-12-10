@@ -5,7 +5,7 @@ import { symbolName } from './IconFilePicker';
 import { fill, withAutoFill, type FillMap } from './deviceFill';
 import { WidgetLock, lockPinField, type LockData } from './widgetLock';
 
-import { ariaLabelField, ariaName, accessibleText, isReadOnly, squarePreview, PressState, RenderProps, SliderWriter, VisWidget, createInfo, indexedFields, itemCount, designStyle, designStyleClasses, inkOn, iconField, numberValue, parseActionValue, safeWidgetUrl, setStateValue, sizeCss, stateValue, sanitizeHtml, stringValue, textValue } from './widgetUtils';
+import { ariaLabelField, ariaName, accessibleText, isReadOnly, squarePreview, PressState, RenderProps, SliderWriter, VisWidget, createInfo, indexedFields, itemCount, designStyle, designStyleClasses, inkOn, iconField, numberValue, parseActionValue, safeWidgetUrl, setStateValue, sizeCss, stateValue, sanitizeHtml, stringValue, textValue, writeActionValue } from './widgetUtils';
 
 type ButtonKind = 'navigation' | 'link' | 'state' | 'multiState' | 'addition' | 'toggle' | 'slider';
 type ButtonLayout = 'default' | 'vertical' | 'icon';
@@ -437,15 +437,15 @@ function writeMultiState(props: VisRxWidgetProps, data: ButtonData, schedule: (c
     const count = itemCount(data.countOids);
     for (let index = 0; index < count; index++) {
         const oid = stringValue(indexedValue(data, 'oid', index));
-        const value = parseActionValue(stringValue(indexedValue(data, 'value', index)));
+        const value = stringValue(indexedValue(data, 'value', index));
         const delay = Math.min(2_147_483_647, Math.max(0, numeric(indexedValue(data, 'delayInMs', index), 0)));
         if (!oid) {
             continue;
         }
         if (delay) {
-            schedule(() => setStateValue(props, oid, value), delay);
+            schedule(() => writeActionValue(props, oid, value), delay);
         } else {
-            setStateValue(props, oid, value);
+            writeActionValue(props, oid, value);
         }
     }
 }
@@ -491,7 +491,7 @@ function execute(def: ButtonDefinition, props: VisRxWidgetProps, data: ButtonDat
             window.location.href = href;
         }
     } else if (def.kind === 'state') {
-        setStateValue(props, data.oid || '', parseActionValue(String(data.value ?? '')));
+        writeActionValue(props, data.oid || '', String(data.value ?? ''));
     } else if (def.kind === 'multiState') {
         writeMultiState(props, data, schedule);
     } else if (def.kind === 'addition') {
