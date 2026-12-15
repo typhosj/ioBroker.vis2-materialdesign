@@ -125,6 +125,17 @@ export function WidgetFrame({ name, query, runtime }: { name: string; query: Gal
         window.addEventListener('message', onMessage);
         return () => { window.removeEventListener('storage', read); window.removeEventListener('message', onMessage); };
     }, [info, entry, query.variant]);
+    const autoFocus = !!(entry && pickVariant(entry, query.variant).companion?.data.autoFocus);
+    useEffect(() => {
+        if (!autoFocus || window.parent === window) return;
+        // A frame may not take the focus from the page, where a variant chip keeps it after a click:
+        // the companion's own autoFocus fails and a keyboard stays closed. The page hands the focus
+        // over; a companion already mounted is focused here, a later one focuses itself.
+        const take = (): void => document.querySelector<HTMLElement>('.g-frame-group input')?.focus();
+        window.addEventListener('focus', take, { once: true });
+        window.parent.postMessage({ type: 'gallery-focus' }, location.origin);
+        return () => window.removeEventListener('focus', take);
+    }, [autoFocus, query.variant]);
     if (loaded.failed) return <EntryError state={loaded} />;
     if (!info || !entry || !data) return null;
     const variant = pickVariant(entry, query.variant);
@@ -150,6 +161,8 @@ export function WidgetPage({ name, query, runtime }: { name: string; query: Gall
     useEffect(() => {
         const onMessage = (e: MessageEvent): void => {
             if (e.origin !== location.origin || e.source !== document.querySelector<HTMLIFrameElement>('.g-frame')?.contentWindow) return;
+            // Not while a chip was reached by keyboard: the arrow keys would end up in the field.
+            if ((e.data as { type?: unknown } | null)?.type === 'gallery-focus' && !document.activeElement?.matches(':focus-visible')) (e.source as Window).focus();
             const dragged = sizeFromMessage(e.data);
             if (dragged) setSize(prev => (prev?.width === dragged.width && prev.height === dragged.height ? prev : dragged));
         };

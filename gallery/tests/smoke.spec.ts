@@ -177,6 +177,24 @@ test('the variant chips are a radiogroup that switches the stage', async ({ page
     await expect.poll(() => stage.innerHTML()).not.toBe(before);
 });
 
+// The chip keeps the focus after a click, and a frame may not take it from the page, so the
+// companion field stayed unfocused and the keyboard closed: an empty stage.
+test('a keyboard variant chosen by a chip still opens below its focused field', async ({ page }) => {
+    await visit(page, '#/widget/On-screen%20Keyboard');
+    for (const id of ['german', 'numbers', 'as-inserted', 'typical']) {
+        await page.locator(`[role="radio"][data-id="${id}"]`).click();
+        await expect.poll(() => page.url()).toContain(`variant=${id}`);
+        await expect(frame(page).locator('[data-key="enter"]')).toBeVisible();
+    }
+    // Arrowing through the chips keeps the focus there.
+    await page.locator('[role="radio"][data-id="typical"]').focus();
+    await page.keyboard.press('ArrowRight');
+    await expect.poll(() => page.url()).toContain('variant=german');
+    await frame(page).locator('.g-frame-group input').first().waitFor();
+    await page.waitForTimeout(500);
+    await expect(page.locator('[role="radio"][data-id="german"]')).toBeFocused();
+});
+
 test('a fixed-size widget is centred in the stage', async ({ page }) => {
     await visit(page, '#/widget/Switch?vp=desktop');
     const box = await frame(page).locator('.vis-widget').first().boundingBox();
