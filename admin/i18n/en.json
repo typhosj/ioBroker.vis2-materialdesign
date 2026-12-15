@@ -370,6 +370,8 @@
     "keyboardAutoCapitalize": "capital letter at the start",
     "keyboardBackground": "background",
     "keyboardEnter": "Enter key",
+    "keyboardEnterKeyColor": "Enter key color",
+    "keyboardEnterKeyTextColor": "Enter key text color",
     "keyboardEnter_close": "commit and close",
     "keyboardEnter_next": "next field",
     "keyboardEnter_stay": "commit only",

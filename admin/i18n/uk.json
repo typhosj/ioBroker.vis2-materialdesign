@@ -369,6 +369,8 @@
     "keyboardAutoCapitalize": "велика літера на початку",
     "keyboardBackground": "тло",
     "keyboardEnter": "клавіша Enter",
+    "keyboardEnterKeyColor": "колір клавіші Enter",
+    "keyboardEnterKeyTextColor": "колір тексту клавіші Enter",
     "keyboardEnter_close": "прийняти й закрити",
     "keyboardEnter_next": "наступне поле",
     "keyboardEnter_stay": "лише прийняти",

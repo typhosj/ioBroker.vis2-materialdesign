@@ -369,6 +369,8 @@
     "keyboardAutoCapitalize": "maiuscola all'inizio",
     "keyboardBackground": "sfondo",
     "keyboardEnter": "tasto Invio",
+    "keyboardEnterKeyColor": "colore del tasto Invio",
+    "keyboardEnterKeyTextColor": "colore del testo del tasto Invio",
     "keyboardEnter_close": "conferma e chiudi",
     "keyboardEnter_next": "campo successivo",
     "keyboardEnter_stay": "solo conferma",

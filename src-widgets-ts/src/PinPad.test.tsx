@@ -162,4 +162,25 @@ describe('keyLook', () => {
         expect(keyLook({}, false, true).background).toBe('#121212');
         expect(keyLook({ keyboardFontSize: 500, keyboardKeyGap: -3 }, false, false)).toMatchObject({ fontSize: 64, gap: 0 });
     });
+
+    it('paints Enter in the accent color, with text that stays readable on it in light and dark', () => {
+        expect(keyLook({}, true, false)).toMatchObject({ enter: 'var(--md-sys-color-primary)', enterText: 'var(--md-sys-color-on-primary)' });
+        expect(keyLook({}, false, false)).toMatchObject({ enter: '#44739e', enterText: '#fff' });
+        expect(keyLook({}, false, true)).toMatchObject({ enter: '#8ab4e8', enterText: '#000' });
+        expect(keyLook({ keyboardEnterKeyColor: '#123456', keyboardEnterKeyTextColor: '#abcdef' }, false, false)).toMatchObject({ enter: '#123456', enterText: '#abcdef' });
+    });
+
+    it('draws Enter inverted in the own palette when keyboard colors are set but Enter has none', () => {
+        const own = { keyboardBackground: '#182634', keyboardKeyColor: '#344e61', keyboardKeyTextColor: '#eef6fb', keyboardSpecialKeyColor: '#47667b' };
+        for (const isM3 of [true, false]) {
+            for (const isDark of [true, false]) expect(keyLook(own, isM3, isDark)).toMatchObject({ enter: '#eef6fb', enterText: '#182634' });
+        }
+        expect(keyLook({ ...own, keyboardEnterKeyColor: '#55b8d8' }, true, true)).toMatchObject({ enter: '#55b8d8', enterText: 'var(--md-sys-color-on-primary)' });
+        expect(keyLook({ ...own, keyboardEnterKeyColor: '#55b8d8', keyboardEnterKeyTextColor: '#003643' }, true, true)).toMatchObject({ enter: '#55b8d8', enterText: '#003643' });
+        expect(keyLook({ ...own, keyboardEnterKeyTextColor: '#003643' }, true, true)).toMatchObject({ enter: '#eef6fb', enterText: '#003643' });
+        // One own color is enough; the unset side keeps its default.
+        expect(keyLook({ keyboardSpecialKeyColor: '#47667b' }, true, false)).toMatchObject({ enter: 'var(--md-sys-color-on-surface)', enterText: 'var(--md-sys-color-surface-container-high)' });
+        expect(keyLook({ keyboardKeyColor: '' }, true, false).enter).toBe('var(--md-sys-color-primary)');
+        expect(keyLook({ keyboardKeyColor: '#mdwTheme:vis-materialdesign.0.colors.x' }, true, false).enter).toBe('var(--md-sys-color-primary)');
+    });
 });

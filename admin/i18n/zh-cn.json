@@ -369,6 +369,8 @@
     "keyboardAutoCapitalize": "开头大写",
     "keyboardBackground": "背景",
     "keyboardEnter": "回车键",
+    "keyboardEnterKeyColor": "Enter 键颜色",
+    "keyboardEnterKeyTextColor": "Enter 键文字颜色",
     "keyboardEnter_close": "确认并关闭",
     "keyboardEnter_next": "下一个字段",
     "keyboardEnter_stay": "仅确认",

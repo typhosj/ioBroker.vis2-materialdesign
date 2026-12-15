@@ -369,6 +369,8 @@
     "keyboardAutoCapitalize": "hoofdletter aan het begin",
     "keyboardBackground": "achtergrond",
     "keyboardEnter": "Enter-toets",
+    "keyboardEnterKeyColor": "kleur van de Enter-toets",
+    "keyboardEnterKeyTextColor": "tekstkleur van de Enter-toets",
     "keyboardEnter_close": "bevestigen en sluiten",
     "keyboardEnter_next": "volgend veld",
     "keyboardEnter_stay": "alleen bevestigen",

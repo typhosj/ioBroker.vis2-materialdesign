@@ -369,6 +369,8 @@
     "keyboardAutoCapitalize": "заглавная буква в начале",
     "keyboardBackground": "фон",
     "keyboardEnter": "клавиша Enter",
+    "keyboardEnterKeyColor": "цвет клавиши Enter",
+    "keyboardEnterKeyTextColor": "цвет текста клавиши Enter",
     "keyboardEnter_close": "принять и закрыть",
     "keyboardEnter_next": "следующее поле",
     "keyboardEnter_stay": "только принять",

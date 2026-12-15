@@ -17,6 +17,7 @@ import {
     parseWords,
     replaceWord,
     suggest,
+    suggestionBar,
     suggestionOrder,
     textRows,
     wordsIn,
@@ -140,7 +141,7 @@ describe('key rows', () => {
         expect(de[0]).toEqual([...'qwertzuiopü']);
         expect(de[1]).toEqual([...'asdfghjklöä']);
         expect(de[2]).toEqual([{ special: 'shift' }, ...'yxcvbnmß', { special: 'backspace' }]);
-        expect(de[3]).toEqual([{ special: 'symbols' }, ',', { special: 'space' }, '.', { special: 'enter' }, { special: 'close' }]);
+        expect(de[3]).toEqual([{ special: 'symbols' }, { special: 'close' }, ',', { special: 'space' }, '.', { special: 'enter' }]);
         const en = textRows('en', false);
         expect(en[0]).toEqual([...'qwertyuiop']);
         expect(en.flat()).not.toContain('ß');
@@ -151,7 +152,8 @@ describe('key rows', () => {
         expect(symbols[0]).toEqual([...'1234567890']);
         expect(symbols.flat()).toContain('€');
         expect(symbols.flat()).not.toContainEqual({ special: 'shift' });
-        expect(symbols[3][0]).toEqual({ special: 'letters' });
+        expect(symbols[3].slice(0, 2)).toEqual([{ special: 'letters' }, { special: 'close' }]);
+        expect(symbols[3].at(-1)).toEqual({ special: 'enter' });
     });
 
     it('has four equally long number rows', () => {
@@ -165,9 +167,9 @@ describe('key rows', () => {
         const off = textRows('de', false);
         expect(textRows('de', false, false)).toEqual(off);
         expect(textRows('de', false, true)[3]).toEqual([
-            { special: 'symbols' }, ',', { special: 'space' }, '.',
+            { special: 'symbols' }, { special: 'close' }, ',', { special: 'space' }, '.',
             { special: 'left' }, { special: 'up' }, { special: 'down' }, { special: 'right' },
-            { special: 'enter' }, { special: 'close' },
+            { special: 'enter' },
         ]);
         expect(textRows('de', true, true)[3].slice(0, 1)).toEqual([{ special: 'letters' }]);
         expect(textRows('de', true, true)[3]).toContainEqual({ special: 'left' });
@@ -386,6 +388,56 @@ describe('suggest', () => {
         const many: Words = {};
         for (let i = 0; i < 20; i++) many[`wort${i}`] = { w: `wort${i}`, n: 1, t: i };
         expect(suggest(many, '', 50)).toHaveLength(10);
+    });
+});
+
+describe('suggestionBar', () => {
+    const words: Words = {
+        arzt: { w: 'Arzt', n: 5, t: 1 },
+        arzttermin: { w: 'Arzttermin', n: 4, t: 1 },
+        arbeit: { w: 'Arbeit', n: 2, t: 1 },
+    };
+
+    it('puts the started word first, marked as new while it is not learned', () => {
+        expect(suggestionBar(words, 'Hafer', 3)).toEqual([{ word: 'Hafer', typed: true, known: false }]);
+        expect(suggestionBar({}, 'x', 3)).toEqual([{ word: 'x', typed: true, known: false }]);
+        expect(suggestionBar(words, 'ar', 3)).toEqual([
+            { word: 'ar', typed: true, known: false },
+            { word: 'Arzt', typed: false, known: true },
+            { word: 'Arzttermin', typed: false, known: true },
+        ]);
+    });
+
+    it('shows a learned word as typed, ignoring case, and still offers the longer ones', () => {
+        expect(suggestionBar(words, 'ARZT', 3)).toEqual([
+            { word: 'ARZT', typed: true, known: true },
+            { word: 'Arzttermin', typed: false, known: true },
+        ]);
+    });
+
+    it('fills the count together with the started word', () => {
+        expect(suggestionBar(words, 'a', 2).map(entry => entry.word)).toEqual(['a', 'Arzt']);
+        expect(suggestionBar(words, 'a', 10)).toHaveLength(4);
+        expect(suggestionBar(words, 'a', Number.NaN)).toHaveLength(3);
+    });
+
+    it('gives a single place to a suggestion, and to the started word only when nothing matches', () => {
+        expect(suggestionBar(words, 'ar', 1)).toEqual([{ word: 'Arzt', typed: false, known: true }]);
+        expect(suggestionBar(words, 'ar', 0)).toEqual([{ word: 'Arzt', typed: false, known: true }]);
+        expect(suggestionBar(words, 'xy', 1)).toEqual([{ word: 'xy', typed: true, known: false }]);
+    });
+
+    it('shows only suggestions while no word is started', () => {
+        expect(suggestionBar(words, '', 2)).toEqual([
+            { word: 'Arzt', typed: false, known: true },
+            { word: 'Arzttermin', typed: false, known: true },
+        ]);
+        expect(suggestionBar({}, '', 3)).toEqual([]);
+    });
+
+    it('does not take a word from the prototype chain for a learned one', () => {
+        expect(suggestionBar({}, '__proto__', 3)).toEqual([{ word: '__proto__', typed: true, known: false }]);
+        expect(suggestionBar({}, 'constructor', 3)).toEqual([{ word: 'constructor', typed: true, known: false }]);
     });
 });
 

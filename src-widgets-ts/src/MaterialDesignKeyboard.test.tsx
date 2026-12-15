@@ -1009,11 +1009,51 @@ describe('word suggestions', () => {
         expect(shown()).toEqual(['Müll', 'Arzt']);
         tap('a', 'r');
         expect(field('title').value).toBe('Ar');
-        expect(suggestion('Arzt')).not.toBeNull();
+        expect(shown()).toEqual(['„Ar“', 'Arzt']);
         act(() => { suggestion('Arzt').dispatchEvent(new MouseEvent('pointerdown', { bubbles: true, cancelable: true })); });
         act(() => { suggestion('Arzt').dispatchEvent(new MouseEvent('pointerup', { bubbles: true })); });
         rerender();
         expect(field('title').value).toBe('Arzt ');
+    });
+
+    const pick = (word: string): void => {
+        act(() => { suggestion(word).dispatchEvent(new MouseEvent('pointerdown', { bubbles: true, cancelable: true })); });
+        act(() => { suggestion(word).dispatchEvent(new MouseEvent('pointerup', { bubbles: true })); });
+        rerender();
+    };
+
+    it('shows a new word as typed and learns it on a tap', () => {
+        start(keyboard({ keyboardSuggestions: true }));
+        typeInto('title', 'Hafer');
+        expect(shown()).toEqual(['„Hafer“']);
+        pick('Hafer');
+        expect(field('title').value).toBe('Hafer ');
+        expect(stored().hafer).toMatchObject({ w: 'Hafer', n: 1 });
+        typeInto('title', 'Hafer');
+        expect(shown()).toEqual(['Hafer']);
+    });
+
+    it('fills in a word under three characters but does not learn it', () => {
+        start(keyboard({ keyboardSuggestions: true }));
+        typeInto('title', 'Ab');
+        pick('Ab');
+        expect(field('title').value).toBe('Ab ');
+        expect(stored()).toEqual({});
+    });
+
+    it('marks a new word with the quotation marks of the key map', () => {
+        start(keyboard({ keyboardSuggestions: true, keyboardLanguage: 'en' }));
+        typeInto('title', 'Oats');
+        expect(shown()).toEqual(['“Oats”']);
+    });
+
+    it('shows nothing in the bar for a password field, neither the typed text nor learned words', () => {
+        window.localStorage.setItem('vis2-materialdesign-keyboard-words', JSON.stringify({ geheim: { w: 'Geheim', n: 3, t: 1 } }));
+        start(keyboard({ keyboardSuggestions: true }), <input aria-label="secret" type="password" />);
+        focus(field('secret'));
+        expect(shown()).toEqual([]);
+        typeInto('secret', 'Geh');
+        expect(shown()).toEqual([]);
     });
 
     it('removes a word on a long press without filling it in', () => {
@@ -1095,10 +1135,10 @@ describe('word suggestions', () => {
         focus(field('title'));
         tap('w', 'o', 'r');
         expect(parsedStored()).toBe(1);
-        expect(shown()).toEqual(['Worta', 'Wortb', 'Wortc']);
+        expect(shown()).toEqual(['„wor“', 'Worta', 'Wortb']);
         window.localStorage.setItem('vis2-materialdesign-keyboard-words', JSON.stringify({ wolke: { w: 'Wolke', n: 1, t: 1 } }));
         tap('backspace');
-        expect(shown()).toEqual(['Wolke']);
+        expect(shown()).toEqual(['„wo“', 'Wolke']);
         parse.mockRestore();
     });
 
@@ -1512,13 +1552,32 @@ describe('look', () => {
     it('paints only the function keys in the special key color', () => {
         start(keyboard({ keyboardKeyColor: 'rgb(1, 1, 1)', keyboardSpecialKeyColor: 'rgb(2, 2, 2)', keyboardArrows: true }));
         focus(field('title'));
-        for (const name of ['shift', 'backspace', 'enter', 'close', 'symbols', 'left', 'right', 'up', 'down']) expect(key(name).style.background).toBe('rgb(2, 2, 2)');
+        for (const name of ['shift', 'backspace', 'close', 'symbols', 'left', 'right', 'up', 'down']) expect(key(name).style.background).toBe('rgb(2, 2, 2)');
         for (const name of ['q', 'space', ',']) expect(key(name).style.background).toBe('rgb(1, 1, 1)');
         tap('symbols');
         expect(key('letters').style.background).toBe('rgb(2, 2, 2)');
         focus(field('amount'));
         expect(key('decimal').style.background).toBe('rgb(1, 1, 1)');
         expect(key('1').style.background).toBe('rgb(1, 1, 1)');
+    });
+
+    it('paints Enter in its own colors on the letters and on the number pad', () => {
+        start(keyboard({ keyboardSpecialKeyColor: 'rgb(2, 2, 2)', keyboardKeyTextColor: 'rgb(5, 5, 5)', keyboardEnterKeyColor: 'rgb(3, 3, 3)', keyboardEnterKeyTextColor: 'rgb(4, 4, 4)' }));
+        focus(field('title'));
+        expect(key('enter').style.background).toBe('rgb(3, 3, 3)');
+        expect(key('enter').style.color).toBe('rgb(4, 4, 4)');
+        expect(key('enter').querySelector<HTMLElement>('.mdi-keyboard-return')?.style.color).toBe('rgb(4, 4, 4)');
+        expect(key('close').style.color).toBe('rgb(5, 5, 5)');
+        focus(field('amount'));
+        expect(key('enter').style.background).toBe('rgb(3, 3, 3)');
+    });
+
+    it('makes Enter on the letters the widest key after space', () => {
+        start(keyboard());
+        focus(field('title'));
+        const flex = (name: string): number => Number.parseFloat(key(name).style.flex);
+        expect(flex('enter')).toBeGreaterThan(flex('backspace'));
+        expect(flex('enter')).toBeLessThan(flex('space'));
     });
 
     // ⌫ and ↵ were 1.5 wide and ⌄ was not, so the digits of the lower rows sat off the column grid.

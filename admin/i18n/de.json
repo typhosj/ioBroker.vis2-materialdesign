@@ -369,6 +369,8 @@
     "keyboardAutoCapitalize": "Großbuchstabe am Anfang",
     "keyboardBackground": "Hintergrund",
     "keyboardEnter": "Enter-Taste",
+    "keyboardEnterKeyColor": "Farbe der Enter-Taste",
+    "keyboardEnterKeyTextColor": "Schrift der Enter-Taste",
     "keyboardEnter_close": "übernehmen und schließen",
     "keyboardEnter_next": "zum nächsten Feld",
     "keyboardEnter_stay": "nur übernehmen",

@@ -5,7 +5,7 @@ import type { RxWidgetInfo } from '@iobroker/types-vis-2';
 
 import { renderIcon } from './MaterialDesignButtons';
 import { clampTo, keyLook, type KeyLook as Look } from './keyLook';
-import { applyKey, autoShift, chooseLayout, currentWord, decimalChar, forget, keyMapFor, learn, moveCaret, numberRows, panOffset, parseWords, replaceWord, suggest, suggestionOrder, textRows, wordsIn, type EditResult, type KeyDef, type KeyMap, type Layout, type Special, type Words } from './keyboard';
+import { applyKey, autoShift, chooseLayout, currentWord, decimalChar, forget, keyMapFor, learn, moveCaret, numberRows, panOffset, parseWords, replaceWord, suggestionBar, suggestionOrder, textRows, wordsIn, type EditResult, type KeyDef, type KeyMap, type Layout, type Special, type Words } from './keyboard';
 import { createInfo, designStyle, designStyleClasses, ownCssVariables, passWrapperClicks, setStateValue, squarePreview, stateValue, visLocale, VisWidget, boolValue as b, numberValue as n, textValue as s, type RenderProps } from './widgetUtils';
 
 export type Field = HTMLInputElement | HTMLTextAreaElement;
@@ -31,7 +31,7 @@ const SKIP_TYPES = new Set(['hidden', 'checkbox', 'radio', 'range', 'file', 'col
 const KEYS: Record<Special, KeyInfo> = {
     shift: { aria: 'ariaKeyShift', icon: 'apple-keyboard-shift', flex: 1.5 },
     backspace: { aria: 'ariaKeyBackspace', icon: 'backspace-outline', flex: 1.5 },
-    enter: { aria: 'ariaKeyEnter', icon: 'keyboard-return', flex: 1.5 },
+    enter: { aria: 'ariaKeyEnter', icon: 'keyboard-return', flex: 2 },
     close: { aria: 'ariaKeyClose', icon: 'keyboard-close' },
     symbols: { aria: 'ariaKeySymbols', label: '?123', flex: 1.5 },
     letters: { aria: 'ariaKeyLetters', label: 'ABC', flex: 1.5 },
@@ -163,7 +163,7 @@ const attrs: RxWidgetInfo['visAttrs'] = [
         name: 'keyboardLook',
         label: 'group_keyboardLook',
         fields: [
-            ...['keyboardBackground', 'keyboardKeyColor', 'keyboardKeyTextColor', 'keyboardSpecialKeyColor'].map(name => ({ name, label: name, type: 'color' as const })),
+            ...['keyboardBackground', 'keyboardKeyColor', 'keyboardKeyTextColor', 'keyboardSpecialKeyColor', 'keyboardEnterKeyColor', 'keyboardEnterKeyTextColor'].map(name => ({ name, label: name, type: 'color' as const })),
             { name: 'keyboardFontSize', label: 'keyboardFontSize', type: 'number', default: 18, min: 8, max: 64 },
             { name: 'keyboardKeyGap', label: 'keyboardKeyGap', type: 'number', default: 6, min: 0, max: 32 },
             { name: 'keyboardKeyRadius', label: 'keyboardKeyRadius', type: 'number', default: 8, min: 0, max: 64 },
@@ -706,12 +706,13 @@ export default class MaterialDesignKeyboard extends VisWidget {
         }, 600);
     }
 
-    private endSuggestionPress(word: string): void {
+    private endSuggestionPress(word: string, typed: boolean): void {
         const forgotten = this.suggestionForgotten;
         this.cancelSuggestionPress();
         const el = this.target;
         if (forgotten || !el) return;
         const value = this.currentValue(el);
+        if (typed) this.saveWords(learn(this.readWords(), word, Date.now()));
         this.write(el, replaceWord(value, this.selection(el)[0] ?? value.length, word));
         this.refreshShift();
         this.forceUpdate();
@@ -730,10 +731,12 @@ export default class MaterialDesignKeyboard extends VisWidget {
         if (!b(data.keyboardSuggestions, true) || this.layoutFor(el) === 'number') return null;
         const value = el ? this.currentValue(el) : '';
         const prefix = el ? currentWord(value, this.selection(el)[0] ?? value.length).word : '';
-        const list = el ? suggest(this.readWords(), prefix, n(data.keyboardSuggestionCount, 3), suggestionOrder(data.keyboardSuggestionOrder)) : [];
+        // A password must not appear in clear text, and its first letters must not pick words.
+        const list = el && originalType(el) !== 'password' ? suggestionBar(this.readWords(), prefix, n(data.keyboardSuggestionCount, 3), suggestionOrder(data.keyboardSuggestionOrder)) : [];
+        const [open, close] = this.keyMap() === 'de' ? ['„', '“'] : ['“', '”'];
         return (
             <div data-suggestions="" style={{ display: 'flex', flex: 1, gap: look.gap, minHeight: 0 }}>
-                {list.map(word => (
+                {list.map(({ word, typed, known }) => (
                     <button
                         data-suggestion={word}
                         key={word}
@@ -743,12 +746,12 @@ export default class MaterialDesignKeyboard extends VisWidget {
                             this.startSuggestionPress(word);
                         }}
                         onPointerLeave={this.cancelSuggestionPress}
-                        onPointerUp={() => this.endSuggestionPress(word)}
+                        onPointerUp={() => this.endSuggestionPress(word, typed)}
                         style={{ background: 'transparent', border: 0, borderRadius: look.radius, color: look.text, flex: 1, fontSize: look.fontSize, minWidth: 0, overflow: 'hidden', padding: '0 4px', textOverflow: 'ellipsis', touchAction: 'manipulation', userSelect: 'none', whiteSpace: 'nowrap' }}
                         tabIndex={-1}
                         type="button"
                     >
-                        {word}
+                        {typed && !known ? `${open}${word}${close}` : word}
                     </button>
                 ))}
             </div>
@@ -762,6 +765,7 @@ export default class MaterialDesignKeyboard extends VisWidget {
         const label = typeof key !== 'string' ? this.keyLabel(key.special) : this.shift === 'off' ? key : upper(key);
         const active = special === 'shift' && this.shift !== 'off';
         const icon = special === 'shift' && this.shift === 'lock' ? 'apple-keyboard-caps' : info?.icon;
+        const ink = special === 'enter' ? look.enterText : look.text;
         return (
             <button
                 aria-label={info ? VisWidget.t(info.aria) : undefined}
@@ -781,11 +785,11 @@ export default class MaterialDesignKeyboard extends VisWidget {
                 onPointerLeave={this.stopRepeat}
                 onPointerUp={this.stopRepeat}
                 style={{
-                    background: info && !info.charLook ? look.special : look.key,
+                    background: special === 'enter' ? look.enter : info && !info.charLook ? look.special : look.key,
                     border: 0,
                     borderRadius: look.radius,
                     boxShadow: active ? 'inset 0 -3px 0 currentColor' : undefined,
-                    color: look.text,
+                    color: ink,
                     filter: this.pressed === id ? 'brightness(0.85)' : undefined,
                     // The number pad is a grid: a wider key would shift the columns of its row.
                     flex: pad ? 1 : (info?.flex ?? 1),
@@ -798,7 +802,7 @@ export default class MaterialDesignKeyboard extends VisWidget {
                 tabIndex={-1}
                 type="button"
             >
-                {icon ? <span aria-hidden="true" style={{ display: 'inline-flex' }}>{renderIcon(icon, look.text, look.fontSize * 1.2)}</span> : label}
+                {icon ? <span aria-hidden="true" style={{ display: 'inline-flex' }}>{renderIcon(icon, ink, look.fontSize * 1.2)}</span> : label}
             </button>
         );
     }

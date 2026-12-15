@@ -369,6 +369,8 @@
     "keyboardAutoCapitalize": "maiúscula no início",
     "keyboardBackground": "fundo",
     "keyboardEnter": "tecla Enter",
+    "keyboardEnterKeyColor": "cor da tecla Enter",
+    "keyboardEnterKeyTextColor": "cor do texto da tecla Enter",
     "keyboardEnter_close": "confirmar e fechar",
     "keyboardEnter_next": "campo seguinte",
     "keyboardEnter_stay": "apenas confirmar",

@@ -369,6 +369,8 @@
     "keyboardAutoCapitalize": "wielka litera na początku",
     "keyboardBackground": "tło",
     "keyboardEnter": "klawisz Enter",
+    "keyboardEnterKeyColor": "kolor klawisza Enter",
+    "keyboardEnterKeyTextColor": "kolor tekstu klawisza Enter",
     "keyboardEnter_close": "zatwierdź i zamknij",
     "keyboardEnter_next": "następne pole",
     "keyboardEnter_stay": "tylko zatwierdź",

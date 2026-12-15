@@ -102,7 +102,7 @@ export function textRows(map: KeyMap, symbols: boolean, arrows = false): KeyDef[
         first,
         second,
         [...(symbols ? [] : [{ special: 'shift' as const }]), ...third, { special: 'backspace' }],
-        [{ special: symbols ? 'letters' : 'symbols' }, ',', { special: 'space' }, '.', ...(arrows ? ARROWS : []), { special: 'enter' }, { special: 'close' }],
+        [{ special: symbols ? 'letters' : 'symbols' }, { special: 'close' }, ',', { special: 'space' }, '.', ...(arrows ? ARROWS : []), { special: 'enter' }],
     ];
 }
 
@@ -200,9 +200,11 @@ export function suggestionOrder(value: unknown): SuggestionOrder {
     return value === 'frequent' || value === 'recent' ? value : 'frecency';
 }
 
+const suggestionLimit = (count: number): number => Math.max(1, Math.min(10, Math.trunc(Number.isFinite(count) ? count : 3)));
+
 export function suggest(words: Words, prefix: string, count: number, order: SuggestionOrder = 'frecency', now = Date.now()): string[] {
     const wanted = prefix.toLowerCase();
-    const limit = Math.max(1, Math.min(10, Math.trunc(Number.isFinite(count) ? count : 3)));
+    const limit = suggestionLimit(count);
     const capital = prefix !== '' && prefix.charAt(0) !== prefix.charAt(0).toLowerCase();
     // In log2, so decades of disuse still rank instead of rounding to zero; a last use in the future
     // (another device's clock) counts as now.
@@ -217,6 +219,21 @@ export function suggest(words: Words, prefix: string, count: number, order: Sugg
         .sort(([, a], [, b]) => compare(a, b))
         .slice(0, limit)
         .map(([, entry]) => (capital ? entry.w.charAt(0).toUpperCase() + entry.w.slice(1) : entry.w));
+}
+
+export interface BarEntry {
+    word: string;
+    /** The started word as typed. */
+    typed: boolean;
+    /** In the word list. */
+    known: boolean;
+}
+
+export function suggestionBar(words: Words, prefix: string, count: number, order: SuggestionOrder = 'frecency', now = Date.now()): BarEntry[] {
+    const limit = suggestionLimit(count);
+    const list = suggest(words, prefix, limit, order, now).map(word => ({ word, typed: false, known: true }));
+    if (prefix === '' || (limit === 1 && list.length)) return list;
+    return [{ word: prefix, typed: true, known: Object.hasOwn(words, prefix.toLowerCase()) }, ...list].slice(0, limit);
 }
 
 export function panOffset(fieldBottom: number, keyboardTop: number, gap = 8): number {

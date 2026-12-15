@@ -369,6 +369,8 @@
     "keyboardAutoCapitalize": "majuscule au début",
     "keyboardBackground": "arrière-plan",
     "keyboardEnter": "touche Entrée",
+    "keyboardEnterKeyColor": "couleur de la touche Entrée",
+    "keyboardEnterKeyTextColor": "couleur du texte de la touche Entrée",
     "keyboardEnter_close": "valider et fermer",
     "keyboardEnter_next": "champ suivant",
     "keyboardEnter_stay": "valider seulement",
