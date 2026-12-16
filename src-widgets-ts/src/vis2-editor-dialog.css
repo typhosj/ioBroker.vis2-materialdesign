@@ -25,6 +25,18 @@
     padding: 3px 9px;
 }
 
+.mdw-editor-button--field {
+    display: block;
+    letter-spacing: normal;
+    min-width: 0;
+    overflow: hidden;
+    padding: 1px 8px;
+    text-overflow: ellipsis;
+    text-transform: none;
+    white-space: nowrap;
+    width: 100%;
+}
+
 .mdw-editor-button--outlined:hover,
 .mdw-editor-button--text:hover {
     background: rgba(51, 153, 204, .08);

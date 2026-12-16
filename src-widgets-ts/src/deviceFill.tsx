@@ -657,6 +657,7 @@ function refillField(
         type: 'custom',
         name: `${base}AutoFillAgain`,
         label: 'autoFillAgain',
+        noBinding: true,
         // In a counted group the trigger only exists for the rows that count; the button follows it,
         // so the add bar does not offer to refill a row that is not there.
         hidden,
@@ -689,20 +690,12 @@ function refillField(
             };
             return (
                 <button
+                    className="mdw-editor-button mdw-editor-button--outlined mdw-editor-button--field"
                     onClick={() => void refill()}
-                    style={{
-                        width: '100%',
-                        padding: '6px 10px',
-                        cursor: 'pointer',
-                        color: 'inherit',
-                        background: 'transparent',
-                        border: '1px solid currentColor',
-                        borderRadius: 4,
-                        font: 'inherit',
-                    }}
+                    title={VisWidget.t('autoFillAgain')}
                     type="button"
                 >
-                    {VisWidget.t('autoFillAgain')}
+                    {VisWidget.t('autoFillAgainButton')}
                 </button>
             );
         },

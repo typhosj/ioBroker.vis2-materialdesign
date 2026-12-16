@@ -1,4 +1,5 @@
 import { readFileSync } from 'node:fs';
+import { renderToStaticMarkup } from 'react-dom/server';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { VisRxWidgetProps, VisRxWidgetState, WidgetData } from '@iobroker/types-vis-2';
 import { pickerValueName } from './IconFilePicker';
@@ -81,6 +82,17 @@ describe('widget utilities', () => {
             expect(plain).toEqual([['a.0.v', 1]]);
             expect(writes).toEqual([]);
         });
+    });
+
+    it('draws the use-theme button as one short line without a binding toggle', () => {
+        const info = createInfo('test-calendar', 'Calendar', []);
+        const field = info.visAttrs?.find(group => group.name === 'common')?.fields?.find(entry => entry.name === 'useTheme') as unknown as {
+            noBinding?: boolean;
+            component: (field: unknown, data: unknown, onDataChange: unknown, props: unknown) => Parameters<typeof renderToStaticMarkup>[0];
+        };
+        expect(field.noBinding).toBe(true);
+        const html = renderToStaticMarkup(field.component(field, {}, () => undefined, {}));
+        expect(html).toContain(`<button class="mdw-editor-button mdw-editor-button--outlined mdw-editor-button--field" title="${VisWidget.t('useTheme')}" type="button">${VisWidget.t('useThemeButton')}</button>`);
     });
 
     it('adds calendar theme selectors and applies light/dark values', () => {

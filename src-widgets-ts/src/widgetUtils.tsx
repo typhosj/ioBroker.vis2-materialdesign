@@ -882,7 +882,7 @@ function UseThemeButton(props: { entries: Array<{ type: ThemeType; entry: ThemeE
         close();
     };
     return <>
-        <button className="mdw-editor-button mdw-editor-button--outlined" onClick={open} type="button">{VisWidget.t('useTheme')}</button>
+        <button className="mdw-editor-button mdw-editor-button--outlined mdw-editor-button--field" onClick={open} title={VisWidget.t('useTheme')} type="button">{VisWidget.t('useThemeButton')}</button>
         <dialog aria-describedby={descriptionId} aria-labelledby={titleId} className="mdw-editor-dialog" onClick={event => { if (event.target === event.currentTarget) close(); }} ref={dialogRef}>
             <div className="mdw-editor-dialog__paper">
                 <h2 className="mdw-editor-dialog__title" id={titleId}>{VisWidget.t('useTheme')}</h2>
@@ -903,6 +903,7 @@ function themeFields(widgetName: string): RxWidgetInfo['visAttrs'][number]['fiel
             type: 'custom',
             name: 'useTheme',
             label: 'useTheme',
+            noBinding: true,
             component: (_field, data, onDataChange) => <UseThemeButton entries={entries} data={data} onDataChange={onDataChange} />,
         },
         ...Object.entries(themeKeyDefaults(widgetName)).map(([name, value]) => ({ name, type: 'id' as const, default: value, hidden: () => true })),

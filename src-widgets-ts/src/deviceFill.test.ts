@@ -1,3 +1,4 @@
+import { renderToStaticMarkup } from 'react-dom/server';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import type { WidgetData } from '@iobroker/types-vis-2';
@@ -23,6 +24,7 @@ import {
     type FillSocket,
     type FillSource,
 } from './deviceFill';
+import { VisWidget } from './widgetUtils';
 import { changedKeys, markTouchedIn } from './autoFillKeys';
 
 function stateObj(common: Record<string, unknown>): ioBroker.Object {
@@ -366,7 +368,18 @@ describe('wiring', () => {
     it('adds the refill button to the group that carries the trigger', () => {
         const fields = withAutoFill(attrs, map)[0].fields as unknown as Array<{ name: string; type: string; label?: string }>;
         const button = fields[fields.length - 1];
-        expect(button).toMatchObject({ name: 'oidAutoFillAgain', type: 'custom', label: 'autoFillAgain' });
+        expect(button).toMatchObject({ name: 'oidAutoFillAgain', type: 'custom', label: 'autoFillAgain', noBinding: true });
+    });
+
+    it('draws the refill button like the use-theme button: one short line, the full text as its title', () => {
+        const fields = withAutoFill(attrs, map)[0].fields as unknown as Array<{
+            component: (field: unknown, data: unknown, onDataChange: unknown, props: unknown) => Parameters<typeof renderToStaticMarkup>[0];
+        }>;
+        const html = renderToStaticMarkup(fields[fields.length - 1].component({ name: 'oidAutoFillAgain' }, {}, () => undefined, {}));
+        expect(html).toContain('class="mdw-editor-button mdw-editor-button--outlined mdw-editor-button--field"');
+        expect(html).toContain(`title="${VisWidget.t('autoFillAgain')}"`);
+        expect(html).toContain(`>${VisWidget.t('autoFillAgainButton')}</button>`);
+        expect(html).not.toContain('style=');
     });
 
     it('fills from the object in exactly one changeData call', async () => {
