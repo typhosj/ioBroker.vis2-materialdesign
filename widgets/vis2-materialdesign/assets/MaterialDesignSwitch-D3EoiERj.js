@@ -1,1 +1,0 @@
-import{t as e}from"./MaterialDesignToggleControls-RoM9yGPU.js";var t=e({id:`tplVis2-materialdesign-Switch`,name:`Switch`,kind:`switch`});export{t as default};
