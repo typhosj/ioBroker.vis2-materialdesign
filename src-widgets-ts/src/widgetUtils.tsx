@@ -7,6 +7,7 @@ import type { RxRenderWidgetProps, RxWidgetInfo, RxWidgetInfoAttributesField, Vi
 import { changedKeys, markTouchedIn } from './autoFillKeys';
 import { IconFilePicker, type PickerSocket, type PickerTexts, type PickerTheme } from './IconFilePicker';
 import type VisRxWidget from '@iobroker/types-vis-2/visRxWidget';
+import { previewSources, type PresetValues } from './previewRegistry';
 import { DEFAULT_DARK_THEME_OID, cssVariable, decodeThemeId, themeEntries, themeKeyDefaults, type ThemeEntry, type ThemeType } from './themeKeys';
 // Only the `group_*` headers: the full dictionary is fetched per language by vis-2 from
 // `widgets/<name>/i18n/`, but group headers go through the legacy dictionary bridged below.
@@ -552,7 +553,7 @@ export function squarePreview(glyph: string): string {
 
 // A field counts as "set" only when it deviates from what a fresh insert would have written, so a
 // checkbox VIS2 materialises as `false` without a default does not count as the user's doing.
-function fieldIsSet(field: RxWidgetInfoAttributesField, data: WidgetData): boolean {
+export function fieldIsSet(field: RxWidgetInfoAttributesField, data: WidgetData): boolean {
     const { name, default: def } = field as { name?: string; default?: string | number | boolean };
     if (!name) {
         return false;
@@ -1117,6 +1118,8 @@ export function applyM3SeedVariables(values: Record<string, ioBroker.StateValue 
 const BaseVisWidget: typeof VisRxWidget<BaseRxData, WidgetState> = window.visRxWidget;
 
 export class VisWidget extends BaseVisWidget {
+    renderPreview?(values: PresetValues): React.JSX.Element;
+
     // VIS2's own subscription discovery only looks at keys present in saved data (see darkThemeOid).
     private darkThemeSubscribed: string[] = [];
     private darkThemeSetting: ioBroker.StateValue | undefined;
@@ -1223,6 +1226,12 @@ export class VisWidget extends BaseVisWidget {
             this.subscribeM3Seeds();
         }
         this.applyTheme();
+        if (this.renderPreview) {
+            previewSources.set(this.props.id, {
+                renderPreview: values => this.renderPreview!(values),
+                element: () => this.refService?.current ?? null,
+            });
+        }
     }
 
     // Writing CSS variables is a DOM side effect, so it runs after the commit — not from render(),
@@ -1253,6 +1262,7 @@ export class VisWidget extends BaseVisWidget {
     }
 
     componentWillUnmount(): void {
+        previewSources.delete(this.props.id);
         // A widget can be unmounted without ever having reached componentDidMount.
         if (this.projectStyleSubscribed) {
             this.props.context.socket.unsubscribeState(DEFAULT_DESIGN_STYLE_OID, this.onProjectDesignStyleChanged);
