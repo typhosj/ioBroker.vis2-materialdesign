@@ -718,8 +718,9 @@ export function withAutoFill(attrs: RxWidgetInfo['visAttrs'], map: FillMap): RxW
             if (name && map[name]) {
                 return { ...field, onChange: autoFill(map[name], defaults) };
             }
-            if (name && targets.has(name) && !(field as { onChange?: unknown }).onChange) {
-                return { ...field, onChange: markTouched(name) };
+            if (name && targets.has(name)) {
+                // `autoFillTarget` lets the presets rules test keep presets off these keys
+                return (field as { onChange?: unknown }).onChange ? { ...field, autoFillTarget: true } : { ...field, autoFillTarget: true, onChange: markTouched(name) };
             }
             return field;
         });

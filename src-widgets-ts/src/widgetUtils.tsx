@@ -7,7 +7,7 @@ import type { RxRenderWidgetProps, RxWidgetInfo, RxWidgetInfoAttributesField, Vi
 import { changedKeys, markTouchedIn } from './autoFillKeys';
 import { IconFilePicker, type PickerSocket, type PickerTexts, type PickerTheme } from './IconFilePicker';
 import type VisRxWidget from '@iobroker/types-vis-2/visRxWidget';
-import { previewSources, type PresetValues } from './previewRegistry';
+import { previewSources, type PresetValues, type PreviewSource } from './previewRegistry';
 import { DEFAULT_DARK_THEME_OID, cssVariable, decodeThemeId, themeEntries, themeKeyDefaults, type ThemeEntry, type ThemeType } from './themeKeys';
 // Only the `group_*` headers: the full dictionary is fetched per language by vis-2 from
 // `widgets/<name>/i18n/`, but group headers go through the legacy dictionary bridged below.
@@ -1132,6 +1132,7 @@ export class VisWidget extends BaseVisWidget {
 
     private resolvedStyle: DesignStyle = 'legacy';
     private projectStyleSubscribed = false;
+    private previewSource?: PreviewSource;
 
     // The one write path of a widget with a widget-wide `readOnly`: a handler that forgot its own
     // check, or one still open when read only switched on, writes nothing.
@@ -1227,10 +1228,11 @@ export class VisWidget extends BaseVisWidget {
         }
         this.applyTheme();
         if (this.renderPreview) {
-            previewSources.set(this.props.id, {
+            this.previewSource = {
                 renderPreview: values => this.renderPreview!(values),
                 element: () => this.refService?.current ?? null,
-            });
+            };
+            previewSources.set(this.props.id, this.previewSource);
         }
     }
 
@@ -1262,7 +1264,8 @@ export class VisWidget extends BaseVisWidget {
     }
 
     componentWillUnmount(): void {
-        previewSources.delete(this.props.id);
+        // a newer widget with the same id may have registered since
+        if (previewSources.get(this.props.id) === this.previewSource) previewSources.delete(this.props.id);
         // A widget can be unmounted without ever having reached componentDidMount.
         if (this.projectStyleSubscribed) {
             this.props.context.socket.unsubscribeState(DEFAULT_DESIGN_STYLE_OID, this.onProjectDesignStyleChanged);

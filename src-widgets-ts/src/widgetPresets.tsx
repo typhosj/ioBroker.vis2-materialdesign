@@ -111,7 +111,7 @@ function Preview(props: { source: PreviewSource; values: PresetValues }): React.
         <span style={{ alignItems: 'center', background: editorDialogPalette(live).surface, borderRadius: 4, display: 'flex', height: TILE_HEIGHT, justifyContent: 'center', overflow: 'hidden', pointerEvents: 'none' }}>
             <span style={{ flex: 'none', height: height * scale, width: width * scale }}>
                 <span style={{ display: 'block', height, transform: `scale(${scale})`, transformOrigin: '0 0', width }}>
-                    <div ref={look}>{props.source.renderPreview(props.values)}</div>
+                    <div inert ref={look}>{props.source.renderPreview(props.values)}</div>
                 </span>
             </span>
         </span>
@@ -185,10 +185,10 @@ function PresetButton(props: { presets: readonly WidgetPreset[]; fields: readonl
     );
 }
 
-function presetField(presets: readonly WidgetPreset[], sample: PreviewSample, fields: readonly RxWidgetInfoAttributesField[]): RxWidgetInfoAttributesField {
+function presetField(presets: readonly WidgetPreset[], sample: PreviewSample, listId: string, fields: readonly RxWidgetInfoAttributesField[]): RxWidgetInfoAttributesField {
     const field = {
         type: 'custom',
-        name: 'presets',
+        name: `presets_${listId}`,
         label: 'presetLabel',
         noBinding: true,
         presets,
@@ -200,10 +200,10 @@ function presetField(presets: readonly WidgetPreset[], sample: PreviewSample, fi
     return field;
 }
 
-export function withPresets(info: RxWidgetInfo, presets: readonly WidgetPreset[], sample: PreviewSample): RxWidgetInfo {
+export function withPresets(info: RxWidgetInfo, presets: readonly WidgetPreset[], sample: PreviewSample, listId: string): RxWidgetInfo {
     const fields = info.visAttrs.flatMap(group => [...group.fields]);
     return {
         ...info,
-        visAttrs: info.visAttrs.map(group => (group.name === 'common' ? { ...group, fields: [presetField(presets, sample, fields), ...group.fields] } : group)),
+        visAttrs: info.visAttrs.map(group => (group.name === 'common' ? { ...group, fields: [presetField(presets, sample, listId, fields), ...group.fields] } : group)),
     };
 }

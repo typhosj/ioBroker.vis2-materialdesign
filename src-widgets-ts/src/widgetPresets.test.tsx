@@ -23,6 +23,13 @@ describe('preset helpers', () => {
         expect(applyPreset({ a: 1, b: 2, c: 3 }, { a: 9, b: null })).toEqual({ a: 9, c: 3 });
     });
 
+    it('leaves the input of applyPreset and withSamples unchanged', () => {
+        const data = { a: 1, b: 2 };
+        applyPreset(data, { a: 9, b: null });
+        withSamples(data, { data: { c: 'x', a: 'y' } });
+        expect(data).toEqual({ a: 1, b: 2 });
+    });
+
     it('fills only empty fields with samples and translates the marked ones', () => {
         const sample = { data: { prepandText: 'presetSampleRoom', valueLabelUnit: '°C', image: 'thermometer' }, translated: ['prepandText'] };
         expect(withSamples({ prepandText: '', valueLabelUnit: 'kW' }, sample)).toEqual({
@@ -60,7 +67,7 @@ const presets: WidgetPreset[] = [
     { id: 'big', label: 'presetValueProminent', description: 'presetValueProminentDesc', values: { textAlign: 'end', valuesFontSize: 22 } },
 ];
 const sample = { data: { prepandText: 'presetSampleRoom' }, translated: ['prepandText'], value: 21.5 };
-const info = (): RxWidgetInfo => withPresets(createInfo('test-value', 'Value', [{ name: 'common', fields }]), presets, sample);
+const info = (): RxWidgetInfo => withPresets(createInfo('test-value', 'Value', [{ name: 'common', fields }]), presets, sample, 'test');
 type CustomField = { name: string; noBinding?: boolean; component: (field: unknown, data: unknown, onDataChange: unknown, props: unknown) => React.ReactNode };
 const presetFieldOf = (): CustomField => info().visAttrs[0].fields[0] as unknown as CustomField;
 
@@ -104,10 +111,24 @@ describe('preset field', () => {
 
     it('comes first in common, as one short button without binding', () => {
         const field = presetFieldOf();
-        expect(field.name).toBe('presets');
+        expect(field.name).toBe('presets_test');
         expect(field.noBinding).toBe(true);
         mount(editor(['w1']));
         expect(container.innerHTML).toContain(`<button class="mdw-editor-button mdw-editor-button--outlined mdw-editor-button--field" title="${VisWidget.t('presetTitle')}" type="button">${VisWidget.t('presetButton')}</button>`);
+    });
+
+    it('names the field per list, so vis-2 drops it from a mixed selection', () => {
+        const name = (list: string): string => (withPresets(createInfo('t', 'T', [{ name: 'common', fields }]), presets, sample, list).visAttrs[0].fields[0] as { name: string }).name;
+        expect(name('value')).not.toBe(name('icon'));
+        expect(name('value')).toBe(name('value'));
+    });
+
+    it('keeps the live render out of reach of keyboard and screen readers', () => {
+        previewSources.set('w1', { renderPreview: values => <i className="probe">{JSON.stringify(values)}</i>, element: () => null });
+        mount(editor(['w1']));
+        const probe = openDialog().querySelector('i.probe')!;
+        expect(probe.closest('[inert]')).not.toBeNull();
+        expect(probe.closest('[inert]')!.closest('button')).not.toBeNull();
     });
 
     it('previews every preset with the first selected widget and notes the samples', () => {

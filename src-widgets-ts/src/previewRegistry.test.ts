@@ -24,6 +24,19 @@ describe('preview registry', () => {
         expect(previewSources.has('w000001')).toBe(false);
     });
 
+    it('keeps the entry of a newer widget with the same id when the older one unmounts', () => {
+        const older = new WithPreview(props('w000003'));
+        older.state = fixture<typeof older.state>({ rxData: {} });
+        older.componentDidMount();
+        const newer = new WithPreview(props('w000003'));
+        newer.state = fixture<typeof newer.state>({ rxData: {} });
+        newer.componentDidMount();
+        older.componentWillUnmount();
+        expect(previewSources.has('w000003')).toBe(true);
+        newer.componentWillUnmount();
+        expect(previewSources.has('w000003')).toBe(false);
+    });
+
     it('leaves a widget without renderPreview out', () => {
         const widget = new VisWidget(props('w000002'));
         widget.state = fixture<typeof widget.state>({ rxData: {} });

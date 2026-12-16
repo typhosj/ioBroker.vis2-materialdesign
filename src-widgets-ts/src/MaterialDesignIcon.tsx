@@ -39,7 +39,7 @@ export default class MaterialDesignIcon extends VisWidget {
 
     static getWidgetInfo(): RxWidgetInfo {
         return {
-            ...withPresets(createInfo('tplVis2-materialdesign-Icon', 'Icon', attrs), iconPresets, iconSample),
+            ...withPresets(createInfo('tplVis2-materialdesign-Icon', 'Icon', attrs), iconPresets, iconSample, 'icon'),
             visPrev: squarePreview('F0976'),
             visDefaultStyle: {
                 width: 50,

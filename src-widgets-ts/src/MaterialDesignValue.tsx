@@ -296,7 +296,7 @@ export default class MaterialDesignValue extends VisWidget {
 
     static getWidgetInfo(): RxWidgetInfo {
         return {
-            ...withPresets(createInfo('tplVis2-materialdesign-value', 'Value', withAutoFill(attrs, autoFillMap), ['layout', 'formatBoolean', 'formatLinked', 'changeEffect']), valuePresets, valueSample),
+            ...withPresets(createInfo('tplVis2-materialdesign-value', 'Value', withAutoFill(attrs, autoFillMap), ['layout', 'formatBoolean', 'formatLinked', 'changeEffect']), valuePresets, valueSample, 'value'),
             visPrev: squarePreview('F0199'),
             visDefaultStyle: {
                 width: 100,
@@ -357,6 +357,7 @@ export default class MaterialDesignValue extends VisWidget {
     renderPreview(values: PresetValues): React.JSX.Element {
         const data = applyPreset(this.state.rxData as ValueData, values);
         const live = attributeValue(this.state, data);
+        // Known limit: inEffect=false, so the change effect (animation) does not move in the still preview.
         return this.renderBody(withSamples(data, valueSample), isSetValue(live) ? live : valueSample.value, false);
     }
 

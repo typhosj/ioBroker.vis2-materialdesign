@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 
 import type { PresetFieldInfo } from './widgetPresets';
 
-type Field = { name?: string; type?: string; options?: Array<string | { value?: unknown }>; min?: number; max?: number } & Partial<PresetFieldInfo>;
+type Field = { name?: string; autoFillTarget?: boolean; type?: string; options?: Array<string | { value?: unknown }>; min?: number; max?: number } & Partial<PresetFieldInfo>;
 type WidgetModule = { default?: { getWidgetInfo?: () => { visAttrs?: Array<{ fields?: Field[] }> } } };
 
 // The negative pattern keeps the widget test files out of the glob (see widgetAttrs.test.ts).
@@ -15,10 +15,15 @@ const UI_KEYS = ['presetLabel', 'presetButton', 'presetTitle', 'presetConfirm', 
 
 const widgets = Object.entries(modules).flatMap(([file, module]) => {
     const fields = (module.default?.getWidgetInfo?.().visAttrs ?? []).flatMap(group => group.fields ?? []);
-    const field = fields.find(entry => entry.name === 'presets' && entry.presets);
+    const field = fields.find(entry => entry.presets);
     return field?.presets && field.sample ? [{ file, fields, presets: field.presets, sample: field.sample }] : [];
 });
 const cases = widgets.map(widget => [widget.file, widget] as const);
+
+// Keys the autofill of the widget owns: a preset that sets one fights the autofill (spec rule 3).
+export function autoFillHits(presets: readonly { id: string; values: Record<string, unknown> }[], fields: readonly Field[]): string[] {
+    return presets.flatMap(preset => Object.keys(preset.values).filter(key => fields.some(field => field.name === key && field.autoFillTarget)).map(key => `${preset.id}.${key}`));
+}
 
 function fits(field: Field, value: unknown): boolean {
     if (value === null) return true;
@@ -36,6 +41,10 @@ function fits(field: Field, value: unknown): boolean {
 }
 
 describe('widget presets keep the rules of WIDGET_PRESETS_SPEC.md', () => {
+    it('has exactly 11 language files', () => {
+        expect(languages).toHaveLength(11);
+    });
+
     it('finds the widgets with presets', () => {
         expect(widgets.map(widget => widget.file)).toEqual(expect.arrayContaining(['./MaterialDesignValue.tsx', './MaterialDesignIcon.tsx']));
     });
@@ -62,6 +71,27 @@ describe('widget presets keep the rules of WIDGET_PRESETS_SPEC.md', () => {
             return fits(field, value) ? [] : [`${preset.id}.${key}: ${JSON.stringify(value)} does not fit ${field.type}`];
         }));
         expect(wrong).toEqual([]);
+    });
+
+    it.each(cases)('%s names its field presets_<list>', (_file, widget) => {
+        expect(widget.fields.find(entry => entry.presets)?.name).toMatch(/^presets_\w+$/);
+    });
+
+    it.each(cases)('%s keeps presets off autofill-owned keys', (_file, widget) => {
+        expect(autoFillHits(widget.presets, widget.fields)).toEqual([]);
+    });
+
+    it('flags a preset on an autofill target', () => {
+        const fields = [{ name: 'maxDecimals', autoFillTarget: true }, { name: 'textAlign' }];
+        const presets = [{ id: 'p', values: { maxDecimals: 2, textAlign: 'end' } }];
+        expect(autoFillHits(presets, fields)).toEqual(['p.maxDecimals']);
+    });
+
+    it.each(cases)('%s labels its presets presetXxx with a matching Desc', (_file, widget) => {
+        widget.presets.forEach(preset => {
+            expect(preset.label).toMatch(/^preset[A-Z]\w*$/);
+            expect(preset.description).toBe(`${preset.label}Desc`);
+        });
     });
 
     it.each(cases)('%s samples existing fields only', (_file, widget) => {
