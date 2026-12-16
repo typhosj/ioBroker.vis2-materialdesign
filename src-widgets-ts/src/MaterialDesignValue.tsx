@@ -262,7 +262,7 @@ export function formatNumber(value: unknown, data: ValueData): string {
         minimumFractionDigits: min,
         maximumFractionDigits: max,
     }).format(numeric);
-    return `${formatted}${data.valueLabelUnit ? ` ${data.valueLabelUnit}` : ''}`;
+    return `${formatted}${data.valueLabelUnit ? `\u00a0${data.valueLabelUnit}` : ''}`;
 }
 
 export function formatBoolean(value: unknown, data: ValueData): string {
@@ -357,8 +357,11 @@ export default class MaterialDesignValue extends VisWidget {
     renderPreview(values: PresetValues): React.JSX.Element {
         const data = applyPreset(this.state.rxData as ValueData, values);
         const live = attributeValue(this.state, data);
+        const sampled = withSamples(data, valueSample);
+        // older widgets store the classic blue without an icon; it must not color the sample icon
+        if (!isSetValue(data.image)) delete sampled.imageColor;
         // Known limit: inEffect=false, so the change effect (animation) does not move in the still preview.
-        return this.renderBody(withSamples(data, valueSample), isSetValue(live) ? live : valueSample.value, false);
+        return this.renderBody(sampled, isSetValue(live) ? live : valueSample.value, false);
     }
 
     private renderBody(data: ValueData, value: unknown, inEffect: boolean): React.JSX.Element {

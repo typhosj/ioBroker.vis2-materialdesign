@@ -39,8 +39,12 @@ describe('MaterialDesignValue formatting', () => {
     });
 
     describe('formatNumber', () => {
-        it('appends the unit with a separating space', () => {
-            expect(formatNumber(42, data({ valueLabelUnit: 'W' }))).toBe('42 W');
+        // a no-break space: in a narrow widget the unit used to wrap onto a line of its own
+        it('appends the unit with a no-break space', () => {
+            expect(formatNumber(42, data({ valueLabelUnit: 'W' }))).toBe('42\u00a0W');
+        });
+        it('adds no space without a unit', () => {
+            expect(formatNumber(42, data({}))).toBe('42');
         });
         it('passes non-numeric values through as text', () => {
             expect(formatNumber('n/a', data({}))).toBe('n/a');
@@ -198,5 +202,18 @@ describe('preset preview', () => {
 
     it('drops a key the preset sets to null', () => {
         expect(preview({ valuesFontSize: 30 }, { valuesFontSize: null })).not.toContain('font-size:30px');
+    });
+
+    // Widgets from older versions store the classic icon blue even without an icon; on the sample
+    // icon it hid the Material 3 primary color.
+    it('colors the sample icon with the theme, not with a color stored for no icon', () => {
+        const html = preview({ designStyle: 'material3', image: '', imageColor: '#44739e' } as Partial<ValueData>);
+        expect(html).toContain('var(--md-sys-color-primary)');
+        expect(html).not.toContain('#44739e');
+    });
+
+    it('keeps the icon color the user set for their own icon', () => {
+        const html = preview({ designStyle: 'material3', image: 'lamp', imageColor: '#ff0000' } as Partial<ValueData>);
+        expect(html).toContain('#ff0000');
     });
 });
