@@ -1381,5 +1381,11 @@
     "presetConfirm": "The preset overwrites these settings:",
     "presetNoPreview": "The widget is not on the page, so there is no preview.",
     "presetSampleNote": "Empty fields show sample values.",
-    "presetSampleRoom": "Living room"
+    "presetSampleRoom": "Living room",
+    "presetValueStandard": "Standard",
+    "presetValueStandardDesc": "Back to the defaults: name on the left, value right behind it.",
+    "presetValueCompact": "Compact",
+    "presetValueCompactDesc": "Small icon, small text, value at the end. For long lists.",
+    "presetValueProminent": "Prominent",
+    "presetValueProminentDesc": "Large value and icon, flashes on a change. Needs about 40 px of height."
 }

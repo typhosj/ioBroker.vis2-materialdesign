@@ -1381,5 +1381,11 @@
     "presetConfirm": "Шаблон перезапишет эти настройки:",
     "presetNoPreview": "Виджета нет на странице, поэтому предпросмотра нет.",
     "presetSampleNote": "Пустые поля показывают примерные значения.",
-    "presetSampleRoom": "Гостиная"
+    "presetSampleRoom": "Гостиная",
+    "presetValueStandard": "Стандартный",
+    "presetValueStandardDesc": "Возврат к значениям по умолчанию: имя слева, значение сразу за ним.",
+    "presetValueCompact": "Компактный",
+    "presetValueCompactDesc": "Маленькая иконка, мелкий текст, значение в конце. Для длинных списков.",
+    "presetValueProminent": "Выделенный",
+    "presetValueProminentDesc": "Крупное значение и крупная иконка, мигает при изменении. Нужна высота около 40 px."
 }

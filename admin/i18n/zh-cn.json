@@ -1381,5 +1381,11 @@
     "presetConfirm": "该预设将覆盖以下设置：",
     "presetNoPreview": "小部件不在页面上，因此没有预览。",
     "presetSampleNote": "空字段显示示例值。",
-    "presetSampleRoom": "客厅"
+    "presetSampleRoom": "客厅",
+    "presetValueStandard": "标准",
+    "presetValueStandardDesc": "恢复默认：名称在左，数值紧随其后。",
+    "presetValueCompact": "紧凑",
+    "presetValueCompactDesc": "小图标、小字体，数值在末尾。适合长列表。",
+    "presetValueProminent": "突出",
+    "presetValueProminentDesc": "大数值和大图标，变化时闪烁。需要约 40 px 的高度。"
 }

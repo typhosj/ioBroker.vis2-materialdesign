@@ -1381,5 +1381,11 @@
     "presetConfirm": "Szablon nadpisuje te ustawienia:",
     "presetNoPreview": "Widżetu nie ma na stronie, więc nie ma podglądu.",
     "presetSampleNote": "Puste pola pokazują wartości przykładowe.",
-    "presetSampleRoom": "Salon"
+    "presetSampleRoom": "Salon",
+    "presetValueStandard": "Standardowy",
+    "presetValueStandardDesc": "Powrót do ustawień domyślnych: nazwa po lewej, wartość zaraz za nią.",
+    "presetValueCompact": "Kompaktowy",
+    "presetValueCompactDesc": "Mała ikona, mały tekst, wartość na końcu. Do długich list.",
+    "presetValueProminent": "Wyróżniony",
+    "presetValueProminentDesc": "Duża wartość i duża ikona, miga przy zmianie. Wymaga około 40 px wysokości."
 }

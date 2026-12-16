@@ -1381,5 +1381,11 @@
     "presetConfirm": "A predefinição substitui estas configurações:",
     "presetNoPreview": "O widget não está na página, por isso não há pré-visualização.",
     "presetSampleNote": "Os campos vazios mostram valores de exemplo.",
-    "presetSampleRoom": "Sala de estar"
+    "presetSampleRoom": "Sala de estar",
+    "presetValueStandard": "Padrão",
+    "presetValueStandardDesc": "De volta aos valores padrão: nome à esquerda, valor logo atrás.",
+    "presetValueCompact": "Compacto",
+    "presetValueCompactDesc": "Ícone pequeno, texto pequeno, valor no fim. Para listas longas.",
+    "presetValueProminent": "Destacado",
+    "presetValueProminentDesc": "Valor e ícone grandes, pisca ao mudar. Precisa de cerca de 40 px de altura."
 }

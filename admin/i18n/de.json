@@ -1381,5 +1381,11 @@
     "presetConfirm": "Die Vorlage überschreibt diese Einstellungen:",
     "presetNoPreview": "Das Widget ist nicht auf der Seite, daher gibt es keine Vorschau.",
     "presetSampleNote": "Leere Felder zeigen Beispielwerte.",
-    "presetSampleRoom": "Wohnzimmer"
+    "presetSampleRoom": "Wohnzimmer",
+    "presetValueStandard": "Standard",
+    "presetValueStandardDesc": "Zurück zu den Vorgaben: Name links, Wert direkt dahinter.",
+    "presetValueCompact": "Kompakt",
+    "presetValueCompactDesc": "Kleines Icon, kleine Schrift, Wert rechtsbündig. Für lange Listen.",
+    "presetValueProminent": "Hervorgehoben",
+    "presetValueProminentDesc": "Großer Wert und großes Icon, blinkt bei Änderung. Braucht etwa 40 px Höhe."
 }

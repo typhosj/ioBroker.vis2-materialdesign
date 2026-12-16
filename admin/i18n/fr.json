@@ -1381,5 +1381,11 @@
     "presetConfirm": "Le modèle écrase ces réglages :",
     "presetNoPreview": "Le widget n’est pas sur la page, il n’y a donc pas d’aperçu.",
     "presetSampleNote": "Les champs vides affichent des valeurs d’exemple.",
-    "presetSampleRoom": "Salon"
+    "presetSampleRoom": "Salon",
+    "presetValueStandard": "Standard",
+    "presetValueStandardDesc": "Retour aux valeurs par défaut : nom à gauche, valeur juste derrière.",
+    "presetValueCompact": "Compact",
+    "presetValueCompactDesc": "Petite icône, petit texte, valeur à la fin. Pour les longues listes.",
+    "presetValueProminent": "Mis en avant",
+    "presetValueProminentDesc": "Grande valeur et grande icône, clignote lors d'un changement. Nécessite environ 40 px de hauteur."
 }

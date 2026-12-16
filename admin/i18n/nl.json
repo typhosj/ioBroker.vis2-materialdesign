@@ -1381,5 +1381,11 @@
     "presetConfirm": "Het sjabloon overschrijft deze instellingen:",
     "presetNoPreview": "De widget staat niet op de pagina, dus er is geen voorbeeld.",
     "presetSampleNote": "Lege velden tonen voorbeeldwaarden.",
-    "presetSampleRoom": "Woonkamer"
+    "presetSampleRoom": "Woonkamer",
+    "presetValueStandard": "Standaard",
+    "presetValueStandardDesc": "Terug naar de standaardwaarden: naam links, waarde er direct achter.",
+    "presetValueCompact": "Compact",
+    "presetValueCompactDesc": "Klein pictogram, kleine tekst, waarde aan het einde. Voor lange lijsten.",
+    "presetValueProminent": "Opvallend",
+    "presetValueProminentDesc": "Grote waarde en groot pictogram, knippert bij een wijziging. Heeft ongeveer 40 px hoogte nodig."
 }

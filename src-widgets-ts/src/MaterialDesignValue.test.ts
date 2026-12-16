@@ -2,8 +2,8 @@ import { describe, expect, it } from 'vitest';
 
 import { renderToStaticMarkup } from 'react-dom/server';
 
-import MaterialDesignValue, { attributeValue, formatBoolean, formatNumber, formattedValue, type ValueData } from './MaterialDesignValue';
-import { visLocale } from './widgetUtils';
+import MaterialDesignValue, { attributeValue, formatBoolean, formatNumber, formattedValue, valueSample, type ValueData } from './MaterialDesignValue';
+import { VisWidget, visLocale } from './widgetUtils';
 
 const data = (overrides: Partial<ValueData>): ValueData => overrides as unknown as ValueData;
 
@@ -165,5 +165,38 @@ describe('MaterialDesignValue state attribute', () => {
     it('offers the field as a select in the editor', () => {
         const field = MaterialDesignValue.getWidgetInfo().visAttrs.flatMap(group => group.fields as Array<{ name: string; options?: string[] }>).find(entry => entry.name === 'valueAttribute');
         expect(field?.options).toEqual(['val', 'lc', 'ts', 'ack', 'q', 'from']);
+    });
+});
+
+describe('preset preview', () => {
+    const fixture = <T>(value: unknown): T => value as T;
+    const preview = (rxData: Partial<ValueData>, values: Record<string, string | number | boolean | null> = {}, stateValue?: unknown): string => {
+        const instance = new MaterialDesignValue(fixture<ConstructorParameters<typeof MaterialDesignValue>[0]>({ context: {} }));
+        instance.state = fixture<typeof instance.state>({ rxData, values: stateValue === undefined ? {} : { 'test.0.v.val': stateValue } });
+        return renderToStaticMarkup(instance.renderPreview(values));
+    };
+
+    it('shows sample content in an empty widget', () => {
+        const html = preview({});
+        expect(html).toMatch(/21[.,]5/);
+        expect(html).toContain('°C');
+        expect(html).toContain(VisWidget.t(String(valueSample.data.prepandText)));
+        expect(html).toContain('thermometer');
+    });
+
+    it('keeps what the user set and the real value', () => {
+        const html = preview({ oid: 'test.0.v', prepandText: 'Küche', valueLabelUnit: 'kW' }, {}, 3.2);
+        expect(html).toContain('Küche');
+        expect(html).toContain('kW');
+        expect(html).toMatch(/3[.,]2/);
+        expect(html).not.toContain(VisWidget.t(String(valueSample.data.prepandText)));
+    });
+
+    it('draws the preset values over the widget data', () => {
+        expect(preview({ textAlign: 'start' }, { textAlign: 'end', valuesFontSize: 22 })).toMatch(/text-align:end[^"]*font-size:22px|font-size:22px[^"]*text-align:end/);
+    });
+
+    it('drops a key the preset sets to null', () => {
+        expect(preview({ valuesFontSize: 30 }, { valuesFontSize: null })).not.toContain('font-size:30px');
     });
 });

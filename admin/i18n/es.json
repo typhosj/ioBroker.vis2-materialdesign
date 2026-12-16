@@ -1381,5 +1381,11 @@
     "presetConfirm": "La plantilla sobrescribe estos ajustes:",
     "presetNoPreview": "El widget no está en la página, por eso no hay vista previa.",
     "presetSampleNote": "Los campos vacíos muestran valores de ejemplo.",
-    "presetSampleRoom": "Salón"
+    "presetSampleRoom": "Salón",
+    "presetValueStandard": "Estándar",
+    "presetValueStandardDesc": "De vuelta a lo predeterminado: nombre a la izquierda, valor justo detrás.",
+    "presetValueCompact": "Compacto",
+    "presetValueCompactDesc": "Icono pequeño, texto pequeño, valor al final. Para listas largas.",
+    "presetValueProminent": "Destacado",
+    "presetValueProminentDesc": "Valor e icono grandes, parpadea al cambiar. Necesita unos 40 px de alto."
 }

@@ -1381,5 +1381,11 @@
     "presetConfirm": "Шаблон перезапише ці налаштування:",
     "presetNoPreview": "Віджета немає на сторінці, тому попереднього перегляду немає.",
     "presetSampleNote": "Порожні поля показують приклади значень.",
-    "presetSampleRoom": "Вітальня"
+    "presetSampleRoom": "Вітальня",
+    "presetValueStandard": "Стандартний",
+    "presetValueStandardDesc": "Повернення до значень за замовчуванням: назва ліворуч, значення одразу за нею.",
+    "presetValueCompact": "Компактний",
+    "presetValueCompactDesc": "Маленька іконка, дрібний текст, значення в кінці. Для довгих списків.",
+    "presetValueProminent": "Виділений",
+    "presetValueProminentDesc": "Велике значення й велика іконка, блимає під час зміни. Потрібна висота близько 40 px."
 }

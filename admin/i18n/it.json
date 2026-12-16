@@ -1381,5 +1381,11 @@
     "presetConfirm": "La preimpostazione sovrascrive queste impostazioni:",
     "presetNoPreview": "Il widget non è nella pagina, quindi non c’è nessuna anteprima.",
     "presetSampleNote": "I campi vuoti mostrano valori di esempio.",
-    "presetSampleRoom": "Soggiorno"
+    "presetSampleRoom": "Soggiorno",
+    "presetValueStandard": "Standard",
+    "presetValueStandardDesc": "Torna ai valori predefiniti: nome a sinistra, valore subito dopo.",
+    "presetValueCompact": "Compatto",
+    "presetValueCompactDesc": "Icona piccola, testo piccolo, valore alla fine. Per elenchi lunghi.",
+    "presetValueProminent": "In evidenza",
+    "presetValueProminentDesc": "Valore e icona grandi, lampeggia a ogni modifica. Richiede circa 40 px di altezza."
 }
