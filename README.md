@@ -86,7 +86,7 @@ Admin adapter list. No separate adapter process is needed for widget delivery.
 5. Save the project and test the view in runtime mode.
 
 Theme use is optional. Configure colors and fonts in the adapter's **Theme
-Editor**, save them, then use **Theme → use theme** on a selected widget. This
+Editor**, save them, then use **Common → use theme → Apply…** on a selected widget. This
 copies the matching theme references into that widget; explicit widget settings
 can still be changed afterwards.
 

@@ -32,7 +32,7 @@ Theme-Nutzung ist optional:
 2. Im **Theme Editor** helle und dunkle Farben, Schriften und Schriftgrößen
    konfigurieren und speichern.
 3. Im VIS-2-Editor ein Widget auswählen.
-4. Unter **Theme** auf **Thema verwenden** klicken und bestätigen.
+4. In der Gruppe **Allgemein** neben **Thema verwenden** auf **Anwenden…** klicken und bestätigen.
 
 Dabei werden die passenden Theme-Referenzen in das ausgewählte Widget übernommen.
 Danach gesetzte Widget-Werte bleiben individuelle Überschreibungen. Das globale
@@ -270,7 +270,7 @@ Umrechnung, Bedingungen).
 - **Widget-Gruppe fehlt:** Installation von `vis2-materialdesign` und VIS 2
   prüfen, VIS-2-Editor neu laden.
 - **Theme bleibt unverändert:** Adapterkonfiguration speichern, beim Widget
-  **Theme → Thema verwenden** erneut ausführen, Runtime neu laden.
+  **Allgemein → Thema verwenden → Anwenden…** erneut ausführen, Runtime neu laden.
 - **Änderung trotz Neuinstallation unsichtbar:** Browser-Cache mit hartem
   Neuladen umgehen.
 - **Widget schreibt nicht:** Schreibbarkeit des Datenpunkts, Read-only-Option

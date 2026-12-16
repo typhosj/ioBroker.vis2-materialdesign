@@ -32,7 +32,7 @@ Theme use is optional:
 2. Configure light and dark colors, fonts and font sizes in the **Theme Editor**,
    then save.
 3. Select a widget in the VIS 2 editor.
-4. Choose **Theme → use theme** and confirm.
+4. In the **Common** group, click **Apply…** next to **use theme** and confirm.
 
 This places the matching theme references in the selected widget. Widget values
 changed afterwards remain individual overrides. The global JavaScript script in
@@ -255,7 +255,7 @@ binding editor, which helps with formatting (decimals, conversion, conditions).
 - **Widget set is missing:** verify that `vis2-materialdesign` and VIS 2 are
   installed, then reload the VIS 2 editor.
 - **Theme remains unchanged:** save the adapter configuration, run
-  **Theme → use theme** again and reload runtime mode.
+  **Common → use theme → Apply…** again and reload runtime mode.
 - **Changes are hidden after reinstalling the same version:** perform a hard
   browser reload.
 - **Widget does not write:** check whether the object is writable and whether
