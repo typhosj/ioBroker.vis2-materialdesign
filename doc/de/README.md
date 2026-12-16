@@ -54,7 +54,7 @@ kommen vom Theme) oder Inhalte (Name, Einheit und Symbol kommen vom Datenpunkt).
    der Editor sie auf und fragt vorher nach.
 
 Das Widget bleibt ein gewöhnliches Widget: Jede Einstellung lässt sich danach
-ändern, und **Rückgängig** im Editor nimmt die Vorlage zurück. **Standard** setzt
+ändern, und **Undo** im Editor nimmt die Vorlage zurück. **Standard** setzt
 die Einstellungen, die die Vorlagen verwenden, auf ihre Vorgaben zurück. Eine
 Vorlage ändert nicht die Größe des Widgets.
 
