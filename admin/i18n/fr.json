@@ -1381,7 +1381,7 @@
     "presetConfirm": "Le modèle écrase ces réglages :",
     "presetNoPreview": "Le widget n'est pas sur la page, il n'y a donc pas d'aperçu.",
     "presetSampleNote": "Les champs vides affichent des valeurs d'exemple.",
-    "presetSampleRoom": "Salon",
+    "presetSampleRoom": "Bureau",
     "presetValueStandard": "Standard",
     "presetValueStandardDesc": "Retour aux valeurs par défaut : nom à gauche, valeur juste derrière.",
     "presetValueCompact": "Compact",

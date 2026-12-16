@@ -1381,7 +1381,7 @@
     "presetConfirm": "The preset overwrites these settings:",
     "presetNoPreview": "The widget is not on the page, so there is no preview.",
     "presetSampleNote": "Empty fields show sample values.",
-    "presetSampleRoom": "Living room",
+    "presetSampleRoom": "Office",
     "presetValueStandard": "Standard",
     "presetValueStandardDesc": "Back to the defaults: name on the left, value right behind it.",
     "presetValueCompact": "Compact",
