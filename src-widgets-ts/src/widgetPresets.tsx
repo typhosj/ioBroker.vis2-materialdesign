@@ -49,6 +49,12 @@ export function withSamples<T extends object>(data: T, sample: PreviewSample): T
     return next as T;
 }
 
+// Known limit: the state value counts as a sample only while `oid` is empty; a datapoint that has
+// no value yet still shows the sample value without the note.
+export function usesSamples(data: Record<string, unknown>, sample: PreviewSample): boolean {
+    return Object.keys(sample.data).some(key => !isSetValue(data[key])) || (sample.value !== undefined && !isSetValue(data.oid));
+}
+
 export function overwrittenKeys(values: PresetValues, widgets: ReadonlyArray<Record<string, unknown>>, fields: readonly RxWidgetInfoAttributesField[]): string[] {
     return Object.keys(values).filter(key => {
         const field = fields.find(entry => (entry as { name?: string }).name === key);
@@ -118,7 +124,7 @@ function Preview(props: { source: PreviewSource; values: PresetValues }): React.
     );
 }
 
-function PresetButton(props: { presets: readonly WidgetPreset[]; fields: readonly RxWidgetInfoAttributesField[]; data: Record<string, unknown>; editor: EditorProps; onDataChange: (data: Record<string, unknown>) => void }): React.JSX.Element {
+function PresetButton(props: { presets: readonly WidgetPreset[]; sample: PreviewSample; fields: readonly RxWidgetInfoAttributesField[]; data: Record<string, unknown>; editor: EditorProps; onDataChange: (data: Record<string, unknown>) => void }): React.JSX.Element {
     const dialogRef = React.useRef<HTMLDialogElement>(null);
     const titleId = React.useId();
     const [open, setOpen] = React.useState(false);
@@ -174,7 +180,7 @@ function PresetButton(props: { presets: readonly WidgetPreset[]; fields: readonl
                                 ))
                                 : null}
                         </div>
-                        {open ? <p>{VisWidget.t(source ? 'presetSampleNote' : 'presetNoPreview')}</p> : null}
+                        {open && (!source || usesSamples(props.data, props.sample)) ? <p>{VisWidget.t(source ? 'presetSampleNote' : 'presetNoPreview')}</p> : null}
                     </div>
                     <div className="mdw-editor-dialog__actions">
                         <button className="mdw-editor-button mdw-editor-button--text" onClick={close} type="button">{VisWidget.t('pickerCancel')}</button>
@@ -194,7 +200,7 @@ function presetField(presets: readonly WidgetPreset[], sample: PreviewSample, li
         presets,
         sample,
         component: (_field: unknown, data: Record<string, unknown>, onDataChange: (data: Record<string, unknown>) => void, editor: unknown) => (
-            <PresetButton data={data} editor={(editor ?? {})} fields={fields} onDataChange={onDataChange} presets={presets} />
+            <PresetButton data={data} editor={(editor ?? {})} fields={fields} onDataChange={onDataChange} presets={presets} sample={sample} />
         ),
     };
     return field;

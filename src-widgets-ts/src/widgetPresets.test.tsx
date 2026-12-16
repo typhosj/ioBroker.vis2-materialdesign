@@ -80,9 +80,9 @@ describe('preset field', () => {
         selectedWidgets: selected,
         context: { views: { v1: { widgets: Object.fromEntries(Object.entries(widgets).map(([id, data]) => [id, { data }])) } } },
     });
-    const mount = (props: unknown): void => {
+    const mount = (props: unknown, data: Record<string, unknown> = {}): void => {
         const field = presetFieldOf();
-        act(() => root.render(<>{field.component(field, {}, onDataChange, props)}</>));
+        act(() => root.render(<>{field.component(field, data, onDataChange, props)}</>));
     };
     const openDialog = (): HTMLDialogElement => {
         act(() => { container.querySelector('button')!.dispatchEvent(new MouseEvent('click', { bubbles: true })); });
@@ -140,6 +140,18 @@ describe('preset field', () => {
             JSON.stringify(presets[1].values),
         ]);
         expect(dialog.textContent).toContain(VisWidget.t('presetSampleNote'));
+    });
+
+    it('drops the sample note when the preview uses no sample', () => {
+        previewSources.set('w1', { renderPreview: () => <i />, element: () => null });
+        mount(editor(['w1']), { prepandText: 'Küche', oid: 'test.0.v' });
+        expect(openDialog().textContent).not.toContain(VisWidget.t('presetSampleNote'));
+    });
+
+    it('keeps the sample note while the value is a sample', () => {
+        previewSources.set('w1', { renderPreview: () => <i />, element: () => null });
+        mount(editor(['w1']), { prepandText: 'Küche' });
+        expect(openDialog().textContent).toContain(VisWidget.t('presetSampleNote'));
     });
 
     it('applies the preset keys, null included, and closes', () => {
