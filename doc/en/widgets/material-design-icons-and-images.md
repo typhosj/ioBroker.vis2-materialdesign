@@ -29,7 +29,11 @@ That is every field: the icon widget reads no state and has no object id. When a
 icon has to react to a value, the [value widget](value.md) or a
 [button](buttons.md) is the right one.
 
-**Presets** (see [Use a preset](../README.md#use-a-preset)): **Standard** (50 px), **Small** (24 px), **Medium** (36 px).
+**Presets** (see [Use a preset](../README.md#use-a-preset))
+
+- **Standard** – back to the default size of 50 px.
+- **Small** – 24 px, as next to a text.
+- **Medium** – 36 px, for the corner of a tile.
 
 The **Color Scheme Preview** widget shows the available Material Design palettes,
 and **Installed Version** shows the packaged widget version. Neither has settings
