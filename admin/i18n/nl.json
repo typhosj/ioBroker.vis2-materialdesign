@@ -1387,5 +1387,11 @@
     "presetValueCompact": "Compact",
     "presetValueCompactDesc": "Klein pictogram, kleine tekst, waarde aan het einde. Voor lange lijsten.",
     "presetValueProminent": "Opvallend",
-    "presetValueProminentDesc": "Grote waarde en groot pictogram, knippert bij een wijziging. Heeft ongeveer 40 px hoogte nodig."
+    "presetValueProminentDesc": "Grote waarde en groot pictogram, knippert bij een wijziging. Heeft ongeveer 40 px hoogte nodig.",
+    "presetIconStandard": "Standaard",
+    "presetIconStandardDesc": "Terug naar de standaardgrootte van 50 px.",
+    "presetIconSmall": "Klein",
+    "presetIconSmallDesc": "24 px, zoals naast een tekst.",
+    "presetIconMedium": "Middel",
+    "presetIconMediumDesc": "36 px, voor de hoek van een tegel."
 }

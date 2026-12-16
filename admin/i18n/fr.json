@@ -1387,5 +1387,11 @@
     "presetValueCompact": "Compact",
     "presetValueCompactDesc": "Petite icône, petit texte, valeur à la fin. Pour les longues listes.",
     "presetValueProminent": "Mis en avant",
-    "presetValueProminentDesc": "Grande valeur et grande icône, clignote lors d'un changement. Nécessite environ 40 px de hauteur."
+    "presetValueProminentDesc": "Grande valeur et grande icône, clignote lors d'un changement. Nécessite environ 40 px de hauteur.",
+    "presetIconStandard": "Standard",
+    "presetIconStandardDesc": "Retour à la taille par défaut de 50 px.",
+    "presetIconSmall": "Petit",
+    "presetIconSmallDesc": "24 px, comme à côté d'un texte.",
+    "presetIconMedium": "Moyen",
+    "presetIconMediumDesc": "36 px, pour le coin d'une tuile."
 }

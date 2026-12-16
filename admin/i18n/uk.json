@@ -1387,5 +1387,11 @@
     "presetValueCompact": "Компактний",
     "presetValueCompactDesc": "Маленька іконка, дрібний текст, значення в кінці. Для довгих списків.",
     "presetValueProminent": "Виділений",
-    "presetValueProminentDesc": "Велике значення й велика іконка, блимає під час зміни. Потрібна висота близько 40 px."
+    "presetValueProminentDesc": "Велике значення й велика іконка, блимає під час зміни. Потрібна висота близько 40 px.",
+    "presetIconStandard": "Стандартний",
+    "presetIconStandardDesc": "Повернення до розміру за замовчуванням: 50 px.",
+    "presetIconSmall": "Малий",
+    "presetIconSmallDesc": "24 px, як поруч із текстом.",
+    "presetIconMedium": "Середній",
+    "presetIconMediumDesc": "36 px, для кута плитки."
 }

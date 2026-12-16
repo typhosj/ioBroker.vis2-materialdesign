@@ -1387,5 +1387,11 @@
     "presetValueCompact": "Компактный",
     "presetValueCompactDesc": "Маленькая иконка, мелкий текст, значение в конце. Для длинных списков.",
     "presetValueProminent": "Выделенный",
-    "presetValueProminentDesc": "Крупное значение и крупная иконка, мигает при изменении. Нужна высота около 40 px."
+    "presetValueProminentDesc": "Крупное значение и крупная иконка, мигает при изменении. Нужна высота около 40 px.",
+    "presetIconStandard": "Стандартный",
+    "presetIconStandardDesc": "Возврат к размеру по умолчанию: 50 px.",
+    "presetIconSmall": "Маленький",
+    "presetIconSmallDesc": "24 px, как рядом с текстом.",
+    "presetIconMedium": "Средний",
+    "presetIconMediumDesc": "36 px, для угла плитки."
 }

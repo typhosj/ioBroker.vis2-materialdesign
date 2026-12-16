@@ -1387,5 +1387,11 @@
     "presetValueCompact": "紧凑",
     "presetValueCompactDesc": "小图标、小字体，数值在末尾。适合长列表。",
     "presetValueProminent": "突出",
-    "presetValueProminentDesc": "大数值和大图标，变化时闪烁。需要约 40 px 的高度。"
+    "presetValueProminentDesc": "大数值和大图标，变化时闪烁。需要约 40 px 的高度。",
+    "presetIconStandard": "标准",
+    "presetIconStandardDesc": "恢复默认大小 50 px。",
+    "presetIconSmall": "小",
+    "presetIconSmallDesc": "24 px，适合放在文字旁边。",
+    "presetIconMedium": "中",
+    "presetIconMediumDesc": "36 px，适合放在卡片的角落。"
 }

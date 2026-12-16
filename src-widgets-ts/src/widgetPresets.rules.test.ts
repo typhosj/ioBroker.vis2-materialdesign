@@ -37,7 +37,7 @@ function fits(field: Field, value: unknown): boolean {
 
 describe('widget presets keep the rules of WIDGET_PRESETS_SPEC.md', () => {
     it('finds the widgets with presets', () => {
-        expect(widgets.map(widget => widget.file)).toEqual(expect.arrayContaining(['./MaterialDesignValue.tsx']));
+        expect(widgets.map(widget => widget.file)).toEqual(expect.arrayContaining(['./MaterialDesignValue.tsx', './MaterialDesignIcon.tsx']));
     });
 
     it.each(cases)('%s starts with Standard, which resets every key the others set', (_file, widget) => {

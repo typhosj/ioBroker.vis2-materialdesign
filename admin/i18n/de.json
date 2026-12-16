@@ -1387,5 +1387,11 @@
     "presetValueCompact": "Kompakt",
     "presetValueCompactDesc": "Kleines Icon, kleine Schrift, Wert rechtsbündig. Für lange Listen.",
     "presetValueProminent": "Hervorgehoben",
-    "presetValueProminentDesc": "Großer Wert und großes Icon, blinkt bei Änderung. Braucht etwa 40 px Höhe."
+    "presetValueProminentDesc": "Großer Wert und großes Icon, blinkt bei Änderung. Braucht etwa 40 px Höhe.",
+    "presetIconStandard": "Standard",
+    "presetIconStandardDesc": "Zurück zur Vorgabe von 50 px.",
+    "presetIconSmall": "Klein",
+    "presetIconSmallDesc": "24 px, wie neben einem Text.",
+    "presetIconMedium": "Mittel",
+    "presetIconMediumDesc": "36 px, für die Ecke einer Kachel."
 }

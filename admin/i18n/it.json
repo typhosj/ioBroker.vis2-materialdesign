@@ -1387,5 +1387,11 @@
     "presetValueCompact": "Compatto",
     "presetValueCompactDesc": "Icona piccola, testo piccolo, valore alla fine. Per elenchi lunghi.",
     "presetValueProminent": "In evidenza",
-    "presetValueProminentDesc": "Valore e icona grandi, lampeggia a ogni modifica. Richiede circa 40 px di altezza."
+    "presetValueProminentDesc": "Valore e icona grandi, lampeggia a ogni modifica. Richiede circa 40 px di altezza.",
+    "presetIconStandard": "Standard",
+    "presetIconStandardDesc": "Torna alla dimensione predefinita di 50 px.",
+    "presetIconSmall": "Piccolo",
+    "presetIconSmallDesc": "24 px, come accanto a un testo.",
+    "presetIconMedium": "Medio",
+    "presetIconMediumDesc": "36 px, per l'angolo di un riquadro."
 }

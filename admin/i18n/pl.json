@@ -1387,5 +1387,11 @@
     "presetValueCompact": "Kompaktowy",
     "presetValueCompactDesc": "Mała ikona, mały tekst, wartość na końcu. Do długich list.",
     "presetValueProminent": "Wyróżniony",
-    "presetValueProminentDesc": "Duża wartość i duża ikona, miga przy zmianie. Wymaga około 40 px wysokości."
+    "presetValueProminentDesc": "Duża wartość i duża ikona, miga przy zmianie. Wymaga około 40 px wysokości.",
+    "presetIconStandard": "Standardowy",
+    "presetIconStandardDesc": "Powrót do domyślnego rozmiaru 50 px.",
+    "presetIconSmall": "Mały",
+    "presetIconSmallDesc": "24 px, jak obok tekstu.",
+    "presetIconMedium": "Średni",
+    "presetIconMediumDesc": "36 px, do rogu kafelka."
 }

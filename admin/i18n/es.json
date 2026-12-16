@@ -1387,5 +1387,11 @@
     "presetValueCompact": "Compacto",
     "presetValueCompactDesc": "Icono pequeño, texto pequeño, valor al final. Para listas largas.",
     "presetValueProminent": "Destacado",
-    "presetValueProminentDesc": "Valor e icono grandes, parpadea al cambiar. Necesita unos 40 px de alto."
+    "presetValueProminentDesc": "Valor e icono grandes, parpadea al cambiar. Necesita unos 40 px de alto.",
+    "presetIconStandard": "Estándar",
+    "presetIconStandardDesc": "De vuelta al tamaño predeterminado de 50 px.",
+    "presetIconSmall": "Pequeño",
+    "presetIconSmallDesc": "24 px, como junto a un texto.",
+    "presetIconMedium": "Mediano",
+    "presetIconMediumDesc": "36 px, para la esquina de un mosaico."
 }

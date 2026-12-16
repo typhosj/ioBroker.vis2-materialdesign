@@ -1387,5 +1387,11 @@
     "presetValueCompact": "Compact",
     "presetValueCompactDesc": "Small icon, small text, value at the end. For long lists.",
     "presetValueProminent": "Prominent",
-    "presetValueProminentDesc": "Large value and icon, flashes on a change. Needs about 40 px of height."
+    "presetValueProminentDesc": "Large value and icon, flashes on a change. Needs about 40 px of height.",
+    "presetIconStandard": "Standard",
+    "presetIconStandardDesc": "Back to the default size of 50 px.",
+    "presetIconSmall": "Small",
+    "presetIconSmallDesc": "24 px, as next to a text.",
+    "presetIconMedium": "Medium",
+    "presetIconMediumDesc": "36 px, for the corner of a tile."
 }
