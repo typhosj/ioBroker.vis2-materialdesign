@@ -119,7 +119,7 @@ full per-widget option and is not deprecated, so nothing you report is a reason
 to wait with an upgrade.
 
 ## Changelog
-### **WORK IN PROGRESS**
+### 2.1.0 (2026-12-16)
 
 - (typhosj) Fixed State buttons, State icon buttons, the Card and the button entries of the List and the Icon List writing a number, or nothing usable, into a **string** object when the configured value only looked like a number. A value such as `{instance}` resolves to the vis browser ID, and about one in fourteen of these IDs looks like a number (`3.141592`, `1.2e4567`); the second one even arrived as `null`. Such a value is now written unchanged as text into an object of type string; other objects are written as before. A value that would be infinite is no longer turned into a number at all (found on a wall tablet)
 - (typhosj) Changed the **On-screen Keyboard** to show the typed word in its suggestion bar: it used to stay empty as soon as the word was not learned yet. The word now comes first, in quotation marks while it is new; a tap fills it in with a space and learns it at once. The number of suggestions includes this place. In password fields the bar now stays empty, where it used to offer learned words
@@ -251,10 +251,6 @@ to wait with an upgrade.
 - (typhosj) Changed every chart without a saved **position** in **tooltip layout** to anchor its tooltip at the nearest point ("nearest"), which is what the editor already showed. The Bar, Pie and Line History charts used the Chart.js "average" position before. A position you saved is kept
 - (typhosj) Fixed the legend of a Pie chart without a saved **legend position**: with the legend shown it is now placed to the right of the chart, as the editor shows; before, it was drawn on the left
 - (typhosj) Added the same card, legend, tooltip and value label options to every chart: Bar, Pie, Line History and JSON chart now offer the full set, so a setting you know from one chart is available in the others
-
-### 1.1.1 (2026-10-13)
-
-- (typhosj) Fixed the widget set failing to load in the upcoming vis-2 release that runs on React 19: the editor dropped the whole set with "Cannot read properties of undefined (reading 'ReactCurrentOwner')" and every placed widget showed as an unknown widget type. The bundle evaluated its own React 18 copy of the JSX runtime before asking vis-2 for the shared one, and that copy cannot run next to React 19. It is now only loaded when vis-2 does not provide the runtime itself, so the same build keeps working on the current vis-2 releases as well (ioBroker/ioBroker.vis-2#689)
 
 [Older changelog entries](CHANGELOG_OLD.md)
 
