@@ -1,1 +1,0 @@
-import{t as e}from"./MaterialDesignButtons-CCkh-2oh.js";var t=e({id:`tplVis2-materialdesign-Button-State`,name:`Button State`,kind:`state`,layout:`default`,label:`&nbsp;State`,icon:`pencil`});export{t as default};
