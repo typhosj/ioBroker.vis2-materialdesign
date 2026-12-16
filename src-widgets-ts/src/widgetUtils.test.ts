@@ -3,7 +3,7 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { VisRxWidgetProps, VisRxWidgetState, WidgetData } from '@iobroker/types-vis-2';
 import { pickerValueName } from './IconFilePicker';
-import { boolValue, numberValue, textValue, DEFAULT_DARK_THEME_OID, M3_FONT_OID, M3_SCHEME_OID, M3_TOKEN_ROLES, MAX_DYNAMIC_ITEMS, VisWidget, accessibleText, applyM3SeedVariables, applyThemeVariables, resolveThemeVars, boundedCount, createInfo, itemCount, darkThemeOid, designStyle, resolveDarkTheme, designStyleClasses, editorDialogPalette, formatDurationTokens, formatMoment, humanizeDuration, iconFieldDataKey, m3SeedOids, parseActionValue, parseM3Scheme, safeWidgetUrl, sanitizeHtml, setProjectDesignStyle, setStateValue, SliderWriter, writeActionValue, sliderKeyValue, stateValue, stringValue, visibleBy } from './widgetUtils';
+import { boolValue, numberValue, textValue, DEFAULT_DARK_THEME_OID, M3_FONT_OID, M3_SCHEME_OID, M3_TOKEN_ROLES, MAX_DYNAMIC_ITEMS, VisWidget, accessibleText, applyM3SeedVariables, applyThemeVariables, resolveThemeVars, boundedCount, createInfo, itemCount, darkThemeOid, designStyle, resolveDarkTheme, designStyleClasses, editorDialogPalette, formatDurationTokens, formatMoment, humanizeDuration, iconField, iconFieldDataKey, m3SeedOids, parseActionValue, parseM3Scheme, safeWidgetUrl, sanitizeHtml, setProjectDesignStyle, setStateValue, SliderWriter, writeActionValue, sliderKeyValue, stateValue, stringValue, visibleBy } from './widgetUtils';
 
 function fixture<T>(value: unknown): T { return value as T; }
 
@@ -396,6 +396,16 @@ describe('widget utilities', () => {
     it('supports both VIS2 counted-field name shapes', () => {
         expect(iconFieldDataKey('listImage', { name: 'listImage2', index: 2 })).toBe('listImage2');
         expect(iconFieldDataKey('listImage', { name: 'listImage', index: 2 })).toBe('listImage2');
+    });
+
+    it('keeps the icon picker button close to the row height without shrinking the icon', () => {
+        const field = iconField('image', 'image', 'information') as unknown as {
+            component: (field: unknown, data: unknown, onDataChange: unknown, props: unknown) => Parameters<typeof renderToStaticMarkup>[0];
+        };
+        const html = renderToStaticMarkup(field.component({ name: 'image' }, { image: 'thermometer' }, () => undefined, {}));
+        expect(html).toContain('padding:3px 10px');
+        expect(html).toContain('min-width:32px;padding:3px 8px');
+        expect(html).toContain('font-size:22px');
     });
 
     it('shows icon names and file names in picker buttons', () => {

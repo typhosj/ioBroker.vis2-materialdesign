@@ -239,11 +239,11 @@ export function IconFilePicker({ value, onChange, socket, label, texts, theme }:
 
     return (
         <div className="mdw-iconpicker" style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-            <button className="mdw-editor-button mdw-editor-button--outlined" onClick={showPicker} style={{ display: 'flex', alignItems: 'center', gap: 8, minWidth: 0, padding: '6px 10px', textTransform: 'none' }} type="button">
+            <button className="mdw-editor-button mdw-editor-button--outlined" onClick={showPicker} style={{ display: 'flex', alignItems: 'center', gap: 8, minWidth: 0, padding: '3px 10px', textTransform: 'none' }} type="button">
                 <Preview value={value} />
                 <span style={{ maxWidth: 150, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }} title={valueName || texts.chooseEllipsis}>{valueName || texts.chooseEllipsis}</span>
             </button>
-            {value ? <button aria-label={texts.clear} className="mdw-editor-button mdw-editor-button--text" onClick={() => onChange('')} style={{ minWidth: 32 }} title={texts.clear} type="button">✕</button> : null}
+            {value ? <button aria-label={texts.clear} className="mdw-editor-button mdw-editor-button--text" onClick={() => onChange('')} style={{ minWidth: 32, padding: '3px 8px' }} title={texts.clear} type="button">✕</button> : null}
             <dialog className="mdw-editor-dialog" onClick={e => { if (e.target === e.currentTarget) { setOpen(false); } }} onClose={() => setOpen(false)} ref={dialogRef} style={{ ['--mdw-editor-dialog-surface' as string]: surface, ['--mdw-editor-dialog-text' as string]: text, maxWidth: 620 }}>
                 <div className="mdw-editor-dialog__paper" style={{ background: surface, color: text }}>
                     {/* header: title + tabs */}
