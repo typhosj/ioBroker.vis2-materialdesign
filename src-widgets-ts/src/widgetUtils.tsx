@@ -606,6 +606,7 @@ export function createInfo(id: string, name: string, attrs: RxWidgetInfo['visAtt
         visSetLabel: 'Material Design',
         visSetColor: setColor,
         visName: name,
+        visHelp: `widgetHelp_${id.replace('tplVis2-materialdesign-', '')}`,
         visPrev: '',
         visAttrs: common ? groups : [{ name: 'common', fields: shared }, ...groups],
     };

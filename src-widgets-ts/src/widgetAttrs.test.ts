@@ -25,7 +25,7 @@ type Group = {
     label?: string;
     fields?: Array<{ name?: string; label?: string; type?: string; indexFrom?: unknown; hidden?: unknown }>;
 };
-type WidgetModule = { default?: { getWidgetInfo?: () => { visAttrs?: Group[]; id?: string; visName?: string } } };
+type WidgetModule = { default?: { getWidgetInfo?: () => { visAttrs?: Group[]; id?: string; visName?: string; visHelp?: string } } };
 
 // The negative pattern matters: a `MaterialDesign*.test.tsx` sitting next to the widgets is picked
 // up by this glob too, and its describes then run inside THIS file — without the module mocks that
@@ -201,6 +201,30 @@ describe('every editor label resolves', () => {
             .map(group => group.label || `group_${group.name}`)
             .filter(key => !(key in groupWords));
         expect(missing, `not in groupLabels.json: ${missing.join(', ')}`).toEqual([]);
+    });
+});
+
+// The palette shows `visHelp` in the tooltip of every widget. A widget that builds its info from
+// another one (Autocomplete from Select) inherits that key, and the palette then describes the wrong
+// widget; a key missing from a language shows up raw.
+describe('every widget describes itself in the palette', () => {
+    const widgets = Object.entries(modules)
+        .map(([file, module]) => ({ file, info: module.default?.getWidgetInfo?.() }))
+        .filter((entry): entry is { file: string; info: { id?: string; visHelp?: string } } => !!entry.info);
+
+    it.each(widgets.map(w => [w.file, w] as const))('%s has its own help text', (_file, widget) => {
+        expect(widget.info.visHelp).toBe(`widgetHelp_${String(widget.info.id).replace('tplVis2-materialdesign-', '')}`);
+    });
+
+    it.each(languages)('%s translates every widget help text', (_lang, words) => {
+        const missing = widgets.map(w => String(w.info.visHelp)).filter(key => !words[key]?.trim() || words[key] === key);
+        expect(missing, `untranslated: ${missing.join(', ')}`).toEqual([]);
+    });
+
+    it('keeps no help text for a widget that does not exist', () => {
+        const used = new Set(widgets.map(w => w.info.visHelp));
+        const orphans = Object.keys(widgetWords).filter(key => key.startsWith('widgetHelp_') && !used.has(key));
+        expect(orphans).toEqual([]);
     });
 });
 

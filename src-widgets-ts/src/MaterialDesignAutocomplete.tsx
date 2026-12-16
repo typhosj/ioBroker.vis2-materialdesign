@@ -15,7 +15,7 @@ export default class MaterialDesignAutocomplete extends MaterialDesignSelect {
             { name: 'autocompleteMinChars', label: 'autocompleteMinChars', type: 'number' as const, default: 0, min: 0 },
         ];
         const attrs = select.visAttrs?.map(group => group.name === 'common' ? { ...group, fields: [...ownFields, ...group.fields] } : group);
-        return { ...select, id: 'tplVis2-materialdesign-Autocomplete', visName: 'Autocomplete', visAttrs: attrs, visPrev: squarePreview('F13B8') };
+        return { ...select, id: 'tplVis2-materialdesign-Autocomplete', visName: 'Autocomplete', visHelp: 'widgetHelp_Autocomplete', visAttrs: attrs, visPrev: squarePreview('F13B8') };
     }
 
     getWidgetInfo(): RxWidgetInfo { return MaterialDesignAutocomplete.getWidgetInfo(); }
