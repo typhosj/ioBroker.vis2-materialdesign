@@ -1374,5 +1374,12 @@
     "subMenuMode_slide": "al posto dell'elenco",
     "ariaSubMenuBack": "Indietro",
     "navMore": "Altro",
-    "ariaNavigation": "Navigazione"
+    "ariaNavigation": "Navigazione",
+    "presetLabel": "Preimpostazione",
+    "presetButton": "Scegli…",
+    "presetTitle": "Scegli una preimpostazione",
+    "presetConfirm": "La preimpostazione sovrascrive queste impostazioni:",
+    "presetNoPreview": "Il widget non è nella pagina, quindi non c’è nessuna anteprima.",
+    "presetSampleNote": "I campi vuoti mostrano valori di esempio.",
+    "presetSampleRoom": "Soggiorno"
 }

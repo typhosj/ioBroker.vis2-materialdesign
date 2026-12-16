@@ -1374,5 +1374,12 @@
     "subMenuMode_slide": "in place of the list",
     "ariaSubMenuBack": "Back",
     "navMore": "More",
-    "ariaNavigation": "Navigation"
+    "ariaNavigation": "Navigation",
+    "presetLabel": "Preset",
+    "presetButton": "Choose…",
+    "presetTitle": "Choose a preset",
+    "presetConfirm": "The preset overwrites these settings:",
+    "presetNoPreview": "The widget is not on the page, so there is no preview.",
+    "presetSampleNote": "Empty fields show sample values.",
+    "presetSampleRoom": "Living room"
 }

@@ -1374,5 +1374,12 @@
     "subMenuMode_slide": "anstelle der Liste",
     "ariaSubMenuBack": "Zurück",
     "navMore": "Mehr",
-    "ariaNavigation": "Navigation"
+    "ariaNavigation": "Navigation",
+    "presetLabel": "Vorlage",
+    "presetButton": "Wählen…",
+    "presetTitle": "Vorlage wählen",
+    "presetConfirm": "Die Vorlage überschreibt diese Einstellungen:",
+    "presetNoPreview": "Das Widget ist nicht auf der Seite, daher gibt es keine Vorschau.",
+    "presetSampleNote": "Leere Felder zeigen Beispielwerte.",
+    "presetSampleRoom": "Wohnzimmer"
 }

@@ -1374,5 +1374,12 @@
     "subMenuMode_slide": "in plaats van de lijst",
     "ariaSubMenuBack": "Terug",
     "navMore": "Meer",
-    "ariaNavigation": "Navigatie"
+    "ariaNavigation": "Navigatie",
+    "presetLabel": "Sjabloon",
+    "presetButton": "Kiezen…",
+    "presetTitle": "Kies een sjabloon",
+    "presetConfirm": "Het sjabloon overschrijft deze instellingen:",
+    "presetNoPreview": "De widget staat niet op de pagina, dus er is geen voorbeeld.",
+    "presetSampleNote": "Lege velden tonen voorbeeldwaarden.",
+    "presetSampleRoom": "Woonkamer"
 }

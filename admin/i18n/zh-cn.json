@@ -1374,5 +1374,12 @@
     "subMenuMode_slide": "替换列表",
     "ariaSubMenuBack": "返回",
     "navMore": "更多",
-    "ariaNavigation": "导航"
+    "ariaNavigation": "导航",
+    "presetLabel": "预设",
+    "presetButton": "选择…",
+    "presetTitle": "选择预设",
+    "presetConfirm": "该预设将覆盖以下设置：",
+    "presetNoPreview": "小部件不在页面上，因此没有预览。",
+    "presetSampleNote": "空字段显示示例值。",
+    "presetSampleRoom": "客厅"
 }

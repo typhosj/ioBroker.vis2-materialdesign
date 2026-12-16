@@ -1374,5 +1374,12 @@
     "subMenuMode_slide": "замість списку",
     "ariaSubMenuBack": "Назад",
     "navMore": "Ще",
-    "ariaNavigation": "Навігація"
+    "ariaNavigation": "Навігація",
+    "presetLabel": "Шаблон",
+    "presetButton": "Вибрати…",
+    "presetTitle": "Виберіть шаблон",
+    "presetConfirm": "Шаблон перезапише ці налаштування:",
+    "presetNoPreview": "Віджета немає на сторінці, тому попереднього перегляду немає.",
+    "presetSampleNote": "Порожні поля показують приклади значень.",
+    "presetSampleRoom": "Вітальня"
 }

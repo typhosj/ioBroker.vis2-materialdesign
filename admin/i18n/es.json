@@ -1374,5 +1374,12 @@
     "subMenuMode_slide": "en lugar de la lista",
     "ariaSubMenuBack": "Atrás",
     "navMore": "Más",
-    "ariaNavigation": "Navegación"
+    "ariaNavigation": "Navegación",
+    "presetLabel": "Plantilla",
+    "presetButton": "Elegir…",
+    "presetTitle": "Elegir una plantilla",
+    "presetConfirm": "La plantilla sobrescribe estos ajustes:",
+    "presetNoPreview": "El widget no está en la página, por eso no hay vista previa.",
+    "presetSampleNote": "Los campos vacíos muestran valores de ejemplo.",
+    "presetSampleRoom": "Salón"
 }

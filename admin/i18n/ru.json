@@ -1374,5 +1374,12 @@
     "subMenuMode_slide": "вместо списка",
     "ariaSubMenuBack": "Назад",
     "navMore": "Ещё",
-    "ariaNavigation": "Навигация"
+    "ariaNavigation": "Навигация",
+    "presetLabel": "Шаблон",
+    "presetButton": "Выбрать…",
+    "presetTitle": "Выберите шаблон",
+    "presetConfirm": "Шаблон перезапишет эти настройки:",
+    "presetNoPreview": "Виджета нет на странице, поэтому предпросмотра нет.",
+    "presetSampleNote": "Пустые поля показывают примерные значения.",
+    "presetSampleRoom": "Гостиная"
 }

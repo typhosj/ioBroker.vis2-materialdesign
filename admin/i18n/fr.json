@@ -1374,5 +1374,12 @@
     "subMenuMode_slide": "à la place de la liste",
     "ariaSubMenuBack": "Retour",
     "navMore": "Plus",
-    "ariaNavigation": "Navigation"
+    "ariaNavigation": "Navigation",
+    "presetLabel": "Modèle",
+    "presetButton": "Choisir…",
+    "presetTitle": "Choisir un modèle",
+    "presetConfirm": "Le modèle écrase ces réglages :",
+    "presetNoPreview": "Le widget n’est pas sur la page, il n’y a donc pas d’aperçu.",
+    "presetSampleNote": "Les champs vides affichent des valeurs d’exemple.",
+    "presetSampleRoom": "Salon"
 }

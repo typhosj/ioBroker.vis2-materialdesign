@@ -1,8 +1,11 @@
-import { describe, expect, it } from 'vitest';
-import type { RxWidgetInfoAttributesField } from '@iobroker/types-vis-2';
+import React, { act } from 'react';
+import { createRoot, type Root } from 'react-dom/client';
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
+import type { RxWidgetInfo, RxWidgetInfoAttributesField } from '@iobroker/types-vis-2';
 
-import { applyPreset, isSetValue, overwrittenKeys, withSamples } from './widgetPresets';
-import { VisWidget } from './widgetUtils';
+import { previewSources } from './previewRegistry';
+import { applyPreset, isSetValue, overwrittenKeys, withPresets, withSamples, type WidgetPreset } from './widgetPresets';
+import { VisWidget, createInfo } from './widgetUtils';
 
 const fields = [
     { name: 'textAlign', type: 'select', options: ['start', 'center', 'end'], default: 'start' },
@@ -49,5 +52,101 @@ describe('preset helpers', () => {
     // vis-2 hands number fields back as strings.
     it('compares as text', () => {
         expect(overwrittenKeys({ valuesFontSize: 22 }, [{ valuesFontSize: '22' }], fields)).toEqual([]);
+    });
+});
+
+const presets: WidgetPreset[] = [
+    { id: 'standard', label: 'presetValueStandard', description: 'presetValueStandardDesc', values: { textAlign: null, valuesFontSize: null } },
+    { id: 'big', label: 'presetValueProminent', description: 'presetValueProminentDesc', values: { textAlign: 'end', valuesFontSize: 22 } },
+];
+const sample = { data: { prepandText: 'presetSampleRoom' }, translated: ['prepandText'], value: 21.5 };
+const info = (): RxWidgetInfo => withPresets(createInfo('test-value', 'Value', [{ name: 'common', fields }]), presets, sample);
+type CustomField = { name: string; noBinding?: boolean; component: (field: unknown, data: unknown, onDataChange: unknown, props: unknown) => React.ReactNode };
+const presetFieldOf = (): CustomField => info().visAttrs[0].fields[0] as unknown as CustomField;
+
+describe('preset field', () => {
+    let container: HTMLDivElement;
+    let root: Root;
+    const onDataChange = vi.fn();
+    const editor = (selected: string[], widgets: Record<string, Record<string, unknown>> = {}) => ({
+        selectedView: 'v1',
+        selectedWidgets: selected,
+        context: { views: { v1: { widgets: Object.fromEntries(Object.entries(widgets).map(([id, data]) => [id, { data }])) } } },
+    });
+    const mount = (props: unknown): void => {
+        const field = presetFieldOf();
+        act(() => root.render(<>{field.component(field, {}, onDataChange, props)}</>));
+    };
+    const openDialog = (): HTMLDialogElement => {
+        act(() => { container.querySelector('button')!.dispatchEvent(new MouseEvent('click', { bubbles: true })); });
+        return container.querySelector('dialog')!;
+    };
+    const tile = (dialog: HTMLDialogElement, label: string): HTMLButtonElement =>
+        [...dialog.querySelectorAll('button')].find(button => button.textContent?.includes(VisWidget.t(label)))!;
+
+    beforeAll(() => {
+        // jsdom has no modal dialog
+        HTMLDialogElement.prototype.showModal ??= function (this: HTMLDialogElement) { this.open = true; };
+        HTMLDialogElement.prototype.close ??= function (this: HTMLDialogElement) { this.open = false; };
+    });
+    beforeEach(() => {
+        onDataChange.mockReset();
+        container = document.createElement('div');
+        document.body.appendChild(container);
+        root = createRoot(container);
+    });
+    afterEach(() => {
+        act(() => root.unmount());
+        container.remove();
+        previewSources.clear();
+        vi.unstubAllGlobals();
+    });
+
+    it('comes first in common, as one short button without binding', () => {
+        const field = presetFieldOf();
+        expect(field.name).toBe('presets');
+        expect(field.noBinding).toBe(true);
+        mount(editor(['w1']));
+        expect(container.innerHTML).toContain(`<button class="mdw-editor-button mdw-editor-button--outlined mdw-editor-button--field" title="${VisWidget.t('presetTitle')}" type="button">${VisWidget.t('presetButton')}</button>`);
+    });
+
+    it('previews every preset with the first selected widget and notes the samples', () => {
+        previewSources.set('w1', { renderPreview: values => <i className="probe">{JSON.stringify(values)}</i>, element: () => null });
+        mount(editor(['w1', 'w2']));
+        const dialog = openDialog();
+        expect([...dialog.querySelectorAll('i.probe')].map(node => node.textContent)).toEqual([
+            JSON.stringify(presets[0].values),
+            JSON.stringify(presets[1].values),
+        ]);
+        expect(dialog.textContent).toContain(VisWidget.t('presetSampleNote'));
+    });
+
+    it('applies the preset keys, null included, and closes', () => {
+        const confirm = vi.fn(() => true);
+        vi.stubGlobal('confirm', confirm);
+        mount(editor(['w1'], { w1: {} }));
+        const dialog = openDialog();
+        act(() => { tile(dialog, 'presetValueStandard').dispatchEvent(new MouseEvent('click', { bubbles: true })); });
+        expect(confirm).not.toHaveBeenCalled();
+        expect(onDataChange).toHaveBeenCalledWith({ textAlign: null, valuesFontSize: null });
+        expect(dialog.open).toBe(false);
+    });
+
+    it('asks before overwriting a value of any selected widget, and stops on cancel', () => {
+        const confirm = vi.fn(() => false);
+        vi.stubGlobal('confirm', confirm);
+        mount(editor(['w1', 'w2'], { w1: {}, w2: { valuesFontSize: 30 } }));
+        const dialog = openDialog();
+        act(() => { tile(dialog, 'presetValueProminent').dispatchEvent(new MouseEvent('click', { bubbles: true })); });
+        expect(confirm).toHaveBeenCalledWith(`${VisWidget.t('presetConfirm')}\n\nvaluesFontSize`);
+        expect(onDataChange).not.toHaveBeenCalled();
+    });
+
+    it('keeps the tiles usable without a preview', () => {
+        mount(editor(['w1'], { w1: {} }));
+        const dialog = openDialog();
+        expect(dialog.textContent).toContain(VisWidget.t('presetNoPreview'));
+        act(() => { tile(dialog, 'presetValueProminent').dispatchEvent(new MouseEvent('click', { bubbles: true })); });
+        expect(onDataChange).toHaveBeenCalledWith({ textAlign: 'end', valuesFontSize: 22 });
     });
 });

@@ -1374,5 +1374,12 @@
     "subMenuMode_slide": "zamiast listy",
     "ariaSubMenuBack": "Wstecz",
     "navMore": "Więcej",
-    "ariaNavigation": "Nawigacja"
+    "ariaNavigation": "Nawigacja",
+    "presetLabel": "Szablon",
+    "presetButton": "Wybierz…",
+    "presetTitle": "Wybierz szablon",
+    "presetConfirm": "Szablon nadpisuje te ustawienia:",
+    "presetNoPreview": "Widżetu nie ma na stronie, więc nie ma podglądu.",
+    "presetSampleNote": "Puste pola pokazują wartości przykładowe.",
+    "presetSampleRoom": "Salon"
 }
