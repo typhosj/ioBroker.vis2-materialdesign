@@ -39,6 +39,27 @@ Danach gesetzte Widget-Werte bleiben individuelle Überschreibungen. Das globale
 JavaScript-Skript in der Adapterkonfiguration ist nur nötig, wenn Skripte direkt
 auf Theme-Werte zugreifen sollen.
 
+## Vorlage verwenden
+
+Eine Vorlage setzt das Aussehen eines Widgets in einem Schritt: Layout,
+Schriftgrößen, Symbolgröße und ähnliche Einstellungen. Sie ändert nie Farben (die
+kommen vom Theme) oder Inhalte (Name, Einheit und Symbol kommen vom Datenpunkt).
+
+1. Im VIS-2-Editor ein oder mehrere Widgets derselben Art auswählen.
+2. In der Gruppe **Allgemein** neben **Vorlage** auf **Wählen…** klicken.
+3. Der Dialog zeigt jede Vorlage als Vorschau des ausgewählten Widgets. Leere Felder
+   zeigen Beispielwerte, so ist der Unterschied schon vor dem Setzen eines
+   Datenpunkts sichtbar.
+4. Auf eine Vorlage klicken. Würde sie selbst gesetzte Werte überschreiben, listet
+   der Editor sie auf und fragt vorher nach.
+
+Das Widget bleibt ein gewöhnliches Widget: Jede Einstellung lässt sich danach
+ändern, und **Rückgängig** im Editor nimmt die Vorlage zurück. **Standard** setzt
+die Einstellungen, die die Vorlagen verwenden, auf ihre Vorgaben zurück. Eine
+Vorlage ändert nicht die Größe des Widgets.
+
+<img src="../media/vis2_presets_dialog.png" width="640" alt="Vorlagen-Dialog eines Wert-Widgets">
+
 ## Von vis-materialdesign migrieren
 
 Wurden vis-2-Projekte mit den Widgets des Adapters vis-materialdesign von

@@ -39,6 +39,25 @@ changed afterwards remain individual overrides. The global JavaScript script in
 the adapter configuration is only needed when scripts must access theme values
 directly.
 
+## Use a preset
+
+A preset sets the look of a widget in one step: layout, font sizes, icon size and
+similar options. It never changes colors (they come from the theme) or content
+(name, unit and icon come from the datapoint).
+
+1. Select one or more widgets of the same kind in the VIS 2 editor.
+2. In the **Common** group, click **Choose…** next to **Preset**.
+3. The dialog shows every preset as a preview of the selected widget. Empty fields
+   show sample values, so the difference is visible before a datapoint is set.
+4. Click a preset. If it would overwrite values you set yourself, the editor lists
+   them and asks first.
+
+The widget stays an ordinary widget: every option can be changed afterwards, and
+**Undo** in the editor takes the preset back. **Standard** returns the options the
+presets use to their defaults. A preset does not change the widget's size.
+
+<img src="../media/vis2_presets_dialog.png" width="640" alt="Preset dialog of a Value widget">
+
 ## Migrate from vis-materialdesign
 
 If your vis-2 projects were built with the widgets of Scrounger's

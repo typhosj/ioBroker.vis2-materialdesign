@@ -28,6 +28,8 @@ Das sind alle Felder: das Icon-Widget liest keinen State und hat keine
 Objekt-ID. Soll ein Icon auf einen Wert reagieren, ist das [Wert-Widget](value.md)
 oder ein [Button](buttons.md) das richtige.
 
+**Vorlagen** (siehe [Vorlage verwenden](../README.md#vorlage-verwenden)): **Standard** (50 px), **Klein** (24 px), **Mittel** (36 px).
+
 Das Widget **Farbschema-Vorschau** zeigt die verfügbaren Material-Design-Paletten,
 **Installierte Version** die paketierte Widget-Version. Beide haben außer
 **Gestaltungsstil** und den Theme-Feldern keine Einstellungen.
