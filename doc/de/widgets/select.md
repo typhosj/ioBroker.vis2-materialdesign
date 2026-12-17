@@ -103,6 +103,16 @@ Symbol** lässt sich je ein Icon oder ein Bild samt Größe und Farbe wählen.
 
 <img src="../../media/vis2_select_editor_icons.png" width="340" alt="Select-Symbolfelder">
 
+**Vorlagen** (siehe [Vorlage verwenden](../README.md#vorlage-verwenden))
+
+- **Standard** – zurück zu den Vorgaben: eine Linie unter dem Feld.
+- **Umrandet** – Rahmen um das Feld, Beschriftung im Rahmen.
+- **Gefüllt** – Feld auf getönter Fläche mit Linie darunter.
+- **Suchfeld** – abgerundetes Feld auf eigener Fläche, wie eine Suchleiste.
+- **Kompakt** – kleinere Schrift und Beschriftung; für enge Stellen.
+
+Die [Eingabe](input.md) hat dieselben Vorlagen; eine gemischte Auswahl der drei nimmt eine davon an.
+
 ## Tastatur (Autocomplete)
 
 Der Fokus bleibt im Eingabefeld; die Liste wird mit einer Markierung bedient.

@@ -50,6 +50,13 @@ lässt sich ein Icon oder ein Bild auswählen, seine Position setzen
 
 <img src="../../media/vis2_checkbox_editor_lock.png" width="340" alt="Symbolfeld der Gruppe Verriegeln">
 
+**Vorlagen** (siehe [Vorlage verwenden](../README.md#vorlage-verwenden))
+
+- **Standard** – zurück zu den Vorgaben: Text rechts neben dem Schalter.
+- **Einstellungszeile** – Text links, Schalter am rechten Rand; für eine Liste von Einstellungen.
+- **Nur Schalter** – ohne Text; das Widget darf schmal sein.
+- **Großer Text** – Text in 20 px.
+
 ## Nur lesen, Verriegeln und PIN
 
 **Nur lesen** lässt sich an einen State binden: Das Kontrollkästchen daneben und das Bindungssymbol von VIS 2 schalten das Feld auf eine Bindung um. `{0_userdata.0.automatik}` sperrt das Widget, solange der State an ist; `{a:0_userdata.0.automatik;!a}` kehrt das um und sperrt es, solange der State aus ist. Ein gebundener Text `true` oder `1` zählt als an. Nur lesen gewinnt immer über die Verriegelung: Ein schreibgeschütztes Widget reagiert auf nichts und öffnet keine PIN-Tafel. Ein schreibgeschütztes Widget zeigt kein Schloss. Die Auto-Füllung setzt den Haken nur bei einem nicht beschreibbaren Objekt und überschreibt nie eine Bindung.
