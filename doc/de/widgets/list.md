@@ -73,6 +73,16 @@ Nicht gesetzte Schlüssel bleiben leer; ohne `text` steht `Item n` in der Zeile.
 Über 100 Einträge werden abgeschnitten, und ein ungültiges JSON zeigt statt der
 Liste eine rote Fehlerzeile.
 
+**Vorlagen** (siehe [Vorlage verwenden](../README.md#vorlage-verwenden))
+
+- **Standard** – zurück zu den Vorgaben: Zeilen ohne Rahmen.
+- **Karte** – die Zeilen auf einer erhabenen Karte.
+- **Umrandet** – die Zeilen in einem dünnen Rahmen.
+- **Kompakt** – Zeilen 40 px hoch, für lange Listen.
+- **Luftig** – Zeilen 64 px hoch, leicht zu tippen.
+
+Solange keine Zeile eine eigene Beschriftung hat, zeigt die Vorschau drei Beispielzeilen. Eine Liste aus JSON zeigt, was im Datenpunkt steht.
+
 ## Gestaltungsstil
 
 Die Stile **Klassisch** (links) und **Material 3** (rechts) nebeneinander, siehe
