@@ -36,16 +36,16 @@ export function rangeValue(state: ioBroker.StateValue | undefined, min: number, 
 }
 
 /**
- * List widgets count their rows with `countListItems` (default 1, so always set): the sample rows
+ * List widgets count their rows with a count field (default 1, so always set): the sample rows
  * replace a list read from the editor as a whole while none of its rows has a label.
  */
-export function withSampleRows<T extends object>(data: T, sample: PreviewSample): T {
+export function withSampleRows<T extends object>(data: T, sample: PreviewSample, keys = { method: 'listItemDataMethod', count: 'countListItems', label: 'label' }): T {
     const record = data as Record<string, unknown>;
-    if (record.listItemDataMethod === 'jsonStringObject') return data;
-    for (let index = 0; index < boundedCount(record.countListItems, 1); index++) {
-        if (isSetValue(record[`label${index}`])) return data;
+    if (record[keys.method] === 'jsonStringObject') return data;
+    for (let index = 0; index < boundedCount(record[keys.count], 1); index++) {
+        if (isSetValue(record[`${keys.label}${index}`])) return data;
     }
-    return withSamples({ ...record, countListItems: undefined } as T, sample);
+    return withSamples({ ...record, [keys.count]: undefined } as T, sample);
 }
 
 export function applyPreset<T extends object>(data: T, values: PresetValues): T {

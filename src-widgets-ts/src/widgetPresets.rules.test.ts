@@ -11,6 +11,12 @@ const modules = import.meta.glob<WidgetModule>(['./MaterialDesign*.tsx', '!./Mat
 const dictionaries = import.meta.glob<Record<string, string>>('../../admin/i18n/*.json', { eager: true, import: 'default' });
 const languages = Object.entries(dictionaries).map(([file, words]) => [file.split('/').pop(), words] as const);
 
+// WIDGET_PRESETS_SPEC.md, "No presets": containers whose look is the content of other views, and two info widgets.
+const WITHOUT_PRESETS = [
+    './MaterialDesignMasonryViews.tsx', './MaterialDesignGridViews.tsx', './MaterialDesignAdvancedViewInWidget.tsx', './MaterialDesignAdvancedViewInWidget8.tsx',
+    './MaterialDesignDialogView.tsx', './MaterialDesignDialogIFrame.tsx', './MaterialDesignInstalledVersion.tsx', './MaterialDesignColorScheme.tsx',
+];
+
 const UI_KEYS = ['presetLabel', 'presetButton', 'presetTitle', 'presetConfirm', 'presetNoPreview', 'presetSampleNote'];
 
 const widgets = Object.entries(modules).flatMap(([file, module]) => {
@@ -55,7 +61,15 @@ describe('widget presets keep the rules of WIDGET_PRESETS_SPEC.md', () => {
             './MaterialDesignSlider.tsx', './MaterialDesignRoundSlider.tsx', './MaterialDesignProgress.tsx', './MaterialDesignProgressCircular.tsx',
             './MaterialDesignList.tsx', './MaterialDesignIconList.tsx', './MaterialDesignTable.tsx', './MaterialDesignCard.tsx', './MaterialDesignAlerts.tsx',
             './MaterialDesignChartBar.tsx', './MaterialDesignChartPie.tsx', './MaterialDesignChartJson.tsx', './MaterialDesignChartLineHistory.tsx',
+            './MaterialDesignCalendar.tsx', './MaterialDesignTopAppBar.tsx',
         ]));
+    });
+
+    it('gives every widget presets, except the eight the spec names', () => {
+        const without = Object.entries(modules)
+            .filter(([file, module]) => typeof module.default?.getWidgetInfo === 'function' && !widgets.some(widget => widget.file === file))
+            .map(([file]) => file);
+        expect(without.sort()).toEqual([...WITHOUT_PRESETS].sort());
     });
 
     it.each(cases)('%s starts with Standard, which resets every key the others set', (_file, widget) => {
