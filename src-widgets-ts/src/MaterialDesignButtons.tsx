@@ -534,6 +534,36 @@ export const buttonVerticalPresets: readonly WidgetPreset[] = [
     { id: 'large', label: 'presetButtonVerticalLarge', description: 'presetButtonVerticalLargeDesc', values: { iconHeight: 36, textFontSize: 16 } },
 ];
 
+// The icon layout has no Classic style field, so the variant presets change the look in Material 3 only.
+export const iconButtonPresets: readonly WidgetPreset[] = [
+    { id: 'standard', label: 'presetIconButtonStandard', description: 'presetIconButtonStandardDesc', values: { md3IconButtonVariant: null, iconHeight: null } },
+    { id: 'filled', label: 'presetIconButtonFilled', description: 'presetIconButtonFilledDesc', values: { md3IconButtonVariant: 'filled' } },
+    { id: 'tonal', label: 'presetIconButtonTonal', description: 'presetIconButtonTonalDesc', values: { md3IconButtonVariant: 'tonal' } },
+    { id: 'outlined', label: 'presetIconButtonOutlined', description: 'presetIconButtonOutlinedDesc', values: { md3IconButtonVariant: 'outlined' } },
+    { id: 'large', label: 'presetIconButtonLarge', description: 'presetIconButtonLargeDesc', values: { iconHeight: 32 } },
+];
+
+// No diameter: the widget is resize-locked to 48 px and vis-2 clips a larger ring.
+export const iconButtonSliderPresets: readonly WidgetPreset[] = [
+    { id: 'standard', label: 'presetIconButtonSliderStandard', description: 'presetIconButtonSliderStandardDesc', values: { showAlways: null, angleArc: null, angleOffset: null, sliderThikness: null, colorize: null } },
+    { id: 'ring', label: 'presetIconButtonSliderRing', description: 'presetIconButtonSliderRingDesc', values: { showAlways: true } },
+    { id: 'gauge', label: 'presetIconButtonSliderGauge', description: 'presetIconButtonSliderGaugeDesc', values: { showAlways: true, angleArc: 270, angleOffset: 225 } },
+    { id: 'bold', label: 'presetIconButtonSliderBold', description: 'presetIconButtonSliderBoldDesc', values: { showAlways: true, sliderThikness: 6 } },
+    { id: 'dimming', label: 'presetIconButtonSliderDimming', description: 'presetIconButtonSliderDimmingDesc', values: { colorize: true } },
+];
+
+// An icon button always shows an icon (an emptied field falls back to the variant's) and no text.
+export const iconButtonSample: PreviewSample = { data: {} };
+// `value` is the share of the slider's own range shown while the widget has no value.
+export const iconButtonSliderSample: PreviewSample = { data: {}, value: 0.6 };
+
+function presetList(def: ButtonDefinition): [readonly WidgetPreset[], PreviewSample, string] {
+    if (def.layout === 'icon') {
+        return def.kind === 'slider' ? [iconButtonSliderPresets, iconButtonSliderSample, 'iconButtonSlider'] : [iconButtonPresets, iconButtonSample, 'iconButton'];
+    }
+    return def.layout === 'vertical' ? [buttonVerticalPresets, buttonSample, 'buttonVertical'] : [buttonPresets, buttonSample, 'button'];
+}
+
 export function createButtonClass(def: ButtonDefinition): typeof VisWidget {
     return class MaterialDesignButtonVariant extends VisWidget {
         private readonly lock = new WidgetLock(this);
@@ -553,7 +583,7 @@ export function createButtonClass(def: ButtonDefinition): typeof VisWidget {
         static getWidgetInfo(): RxWidgetInfo {
             const info = createInfo(def.id, def.name, withAutoFill(attrs(def), autoFillMap(def)), ['color', 'lock']);
             return {
-                ...(def.layout === 'icon' ? info : def.layout === 'vertical' ? withPresets(info, buttonVerticalPresets, buttonSample, 'buttonVertical') : withPresets(info, buttonPresets, buttonSample, 'button')),
+                ...withPresets(info, ...presetList(def)),
                 visWidgetLabel: widgetLabel(def),
                 visPrev: preview(def),
                 visDefaultStyle: {
@@ -769,12 +799,17 @@ export function createButtonClass(def: ButtonDefinition): typeof VisWidget {
         }
 
         renderPreview(values: PresetValues): React.JSX.Element {
-            return this.renderBody(withSamples(applyPreset(this.state.rxData as unknown as ButtonData, values), buttonSample));
+            const [, sample] = presetList(def);
+            const data = withSamples(applyPreset(this.state.rxData as unknown as ButtonData, values), sample);
+            const min = numeric(data.valueOff, 0);
+            const fallback = typeof sample.value === 'number' ? min + (numeric(data.valueOn, 100) - min) * sample.value : undefined;
+            return this.renderBody(data, fallback);
         }
 
-        private renderBody(data: ButtonData): React.JSX.Element {
+        /** `fallback` stands in for the state value while the widget has none (preview only). */
+        private renderBody(data: ButtonData, fallback?: ioBroker.StateValue): React.JSX.Element {
             const pressState = this.state as PressState;
-            const current = stateValue(this.state, data.oid || '');
+            const current = stateValue(this.state, data.oid || '') ?? fallback;
             const on = isActive(def, current, data, this.props.context?.activeView, oid => stateValue(this.state, oid));
             const locked = this.isLocked(data);
             const primary = color(on ? data.colorBgTrue : data.mdwButtonPrimaryColor || data.colorBgFalse, def.layout === 'icon' ? 'transparent' : '#44739e');

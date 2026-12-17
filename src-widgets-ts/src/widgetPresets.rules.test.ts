@@ -48,7 +48,8 @@ describe('widget presets keep the rules of WIDGET_PRESETS_SPEC.md', () => {
     it('finds the widgets with presets', () => {
         expect(widgets.map(widget => widget.file)).toEqual(expect.arrayContaining([
             './MaterialDesignValue.tsx', './MaterialDesignIcon.tsx',
-            ...['State', 'Toggle', 'Link', 'Navigation', 'Adition', 'StateMulti'].flatMap(kind => [`./MaterialDesignButton${kind}.tsx`, `./MaterialDesignButton${kind}Vertical.tsx`]),
+            ...['State', 'Toggle', 'Link', 'Navigation', 'Adition', 'StateMulti'].flatMap(kind => [`./MaterialDesignButton${kind}.tsx`, `./MaterialDesignButton${kind}Vertical.tsx`, `./MaterialDesignIconButton${kind}.tsx`]),
+            './MaterialDesignIconButtonSlider.tsx',
         ]));
     });
 
