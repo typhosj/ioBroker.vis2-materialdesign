@@ -1,6 +1,8 @@
 import React from 'react';
 import type { RxWidgetInfo } from '@iobroker/types-vis-2';
 import { fill, withAutoFill } from './deviceFill';
+import type { PresetValues } from './previewRegistry';
+import { applyPreset, withPresets, withSamples, type PreviewSample, type WidgetPreset } from './widgetPresets';
 import { squarePreview, RenderProps, VisWidget, createInfo, indexedFields, itemCount, designStyle, designStyleClasses, legacyInk, legacyOutline, legacySurface, stateValue, sanitizeHtml, boolValue as b, numberValue as n, textValue as s } from './widgetUtils';
 
 type Data = Record<string, unknown> & { oid?: string; dataJson?: string; countCols?: number };
@@ -42,13 +44,41 @@ const attrs: RxWidgetInfo['visAttrs'] = [
     { name: 'columnLayout', label: 'group_columnLayout', indexFrom: 0, indexTo: 'countCols', fields: indexedFields([{ name: 'showColumn', label: 'showColumn', type: 'checkbox', default: true }, { name: 'colType', label: 'colType', type: 'select', options: ['text', 'image'], default: 'text' }, { name: 'columnWidth', label: 'columnWidth', type: 'number' }, { name: 'colNoWrap', label: 'colNoWrap', type: 'checkbox' }, { name: 'label', label: 'label', type: 'html' }, { name: 'textAlign', label: 'textAlign', type: 'select', options: ['left', 'right', 'center'], default: 'center' }, { name: 'colTextSize', label: 'colTextSize', type: 'text' }, { name: 'padding_left', label: 'padding_left', type: 'number' }, { name: 'padding_right', label: 'padding_right', type: 'number' }, { name: 'fontFamily', label: 'fontFamily', type: 'fontname' }, { name: 'colTextColor', label: 'colTextColor', type: 'color' }, { name: 'prefix', label: 'prefix', type: 'html' }, { name: 'suffix', label: 'suffix', type: 'html' }, { name: 'imageSize', label: 'imageSize', type: 'number' }, { name: 'sortKey', label: 'sortKey', type: 'text' }], data => itemCount(data.countCols)) },
 ];
 
+export const tablePresets: readonly WidgetPreset[] = [
+    { id: 'standard', label: 'presetTableStandard', description: 'presetTableStandardDesc', values: { tableLayout: null, showHeader: null, rowHeight: null, headerRowHeight: null } },
+    { id: 'card', label: 'presetTableCard', description: 'presetTableCardDesc', values: { tableLayout: 'card' } },
+    { id: 'outlined', label: 'presetTableOutlined', description: 'presetTableOutlinedDesc', values: { tableLayout: 'cardOutlined' } },
+    { id: 'compact', label: 'presetTableCompact', description: 'presetTableCompactDesc', values: { rowHeight: 32, headerRowHeight: 40 } },
+    { id: 'noHeader', label: 'presetTableNoHeader', description: 'presetTableNoHeaderDesc', values: { showHeader: false } },
+];
+
+// `presetSampleTableRows` translates to the JSON text of three rows.
+export const tableSample: PreviewSample = { data: { dataJson: 'presetSampleTableRows', label0: 'presetSampleRoom', label1: 'presetSampleTemperature' }, translated: ['dataJson', 'label0', 'label1'] };
+
+function tableSource(state: VisWidget['state'], data: Data): unknown {
+    return s(data.oid) && s(data.oid) !== 'nothing_selected' ? stateValue(state, s(data.oid)) : data.dataJson;
+}
+
 export default class MaterialDesignTable extends VisWidget {
     private sortKey = ''; private sortAsc = true; private hoverRow = -1;
-    static getWidgetInfo(): RxWidgetInfo { return { ...createInfo('tplVis2-materialdesign-Table', 'Table', withAutoFill(attrs, autoFillMap), ['color']), visPrev: squarePreview('F04EB'), visDefaultStyle: { width: 400, height: 250 } }; }
+    static getWidgetInfo(): RxWidgetInfo { return { ...withPresets(createInfo('tplVis2-materialdesign-Table', 'Table', withAutoFill(attrs, autoFillMap), ['color']), tablePresets, tableSample, 'table'), visPrev: squarePreview('F04EB'), visDefaultStyle: { width: 400, height: 250 } }; }
     getWidgetInfo(): RxWidgetInfo { return MaterialDesignTable.getWidgetInfo(); }
     renderWidgetBody(props: RenderProps): React.JSX.Element {
         super.renderWidgetBody(props);
         const data = this.state.rxData as unknown as Data;
+        return this.renderBody(data, tableSource(this.state, data));
+    }
+
+    // The sample rows stand in only while neither the datapoint nor `dataJson` gives a row.
+    renderPreview(values: PresetValues): React.JSX.Element {
+        const data = applyPreset(this.state.rxData as unknown as Data, values);
+        const own = tableSource(this.state, data);
+        if (rows(own).length) return this.renderBody(data, own);
+        const sampled = withSamples({ ...data, dataJson: undefined }, tableSample);
+        return this.renderBody(sampled, sampled.dataJson);
+    }
+
+    private renderBody(data: Data, source: unknown): React.JSX.Element {
         const isM3 = designStyle(data) === 'material3';
         const m3 = (v: unknown, token: string): string | undefined => s(v) || (isM3 ? token : undefined);
         const m3f = (v: unknown, token: string, fb: string): string => s(v) || (isM3 ? token : fb);
@@ -58,7 +88,6 @@ export default class MaterialDesignTable extends VisWidget {
         const isDark = this.isDarkTheme();
         const rowText = m3f(data.colorRowText, 'var(--md-sys-color-on-surface)', legacyInk(isDark));
         const headerText = m3f(data.colorHeaderRowText, 'var(--md-sys-color-on-surface)', legacyInk(isDark));
-        const source = s(data.oid) && s(data.oid) !== 'nothing_selected' ? stateValue(this.state, s(data.oid)) : data.dataJson;
         let content = rows(source);
         const cols = Array.from({ length: itemCount(data.countCols) }, (_, index) => index).filter(index => b(data[`showColumn${index}`], true));
         // The table's columns are the FIRST row's keys, read once — `Object.keys(row)[index]` per row

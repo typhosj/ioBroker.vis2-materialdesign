@@ -2,7 +2,7 @@ import React from 'react';
 import type { RxWidgetInfo, RxWidgetInfoAttributesField } from '@iobroker/types-vis-2';
 
 import { previewSources, type PresetValues, type PreviewSource } from './previewRegistry';
-import { VisWidget, editorDialogPalette, fieldIsSet } from './widgetUtils';
+import { VisWidget, boundedCount, editorDialogPalette, fieldIsSet } from './widgetUtils';
 
 export interface WidgetPreset {
     id: string;
@@ -33,6 +33,19 @@ export const rangeSample: PreviewSample = { data: {}, value: 0.4 };
 /** The state while it has a value, otherwise the range sample. */
 export function rangeValue(state: ioBroker.StateValue | undefined, min: number, max: number): ioBroker.StateValue {
     return isSetValue(state) ? (state as ioBroker.StateValue) : min + (max - min) * Number(rangeSample.value);
+}
+
+/**
+ * List widgets count their rows with `countListItems` (default 1, so always set): the sample rows
+ * replace a list read from the editor as a whole while none of its rows has a label.
+ */
+export function withSampleRows<T extends object>(data: T, sample: PreviewSample): T {
+    const record = data as Record<string, unknown>;
+    if (record.listItemDataMethod === 'jsonStringObject') return data;
+    for (let index = 0; index < boundedCount(record.countListItems, 1); index++) {
+        if (isSetValue(record[`label${index}`])) return data;
+    }
+    return withSamples({ ...record, countListItems: undefined } as T, sample);
 }
 
 export function applyPreset<T extends object>(data: T, values: PresetValues): T {

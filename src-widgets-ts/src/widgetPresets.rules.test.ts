@@ -53,6 +53,7 @@ describe('widget presets keep the rules of WIDGET_PRESETS_SPEC.md', () => {
             './MaterialDesignSwitch.tsx', './MaterialDesignCheckbox.tsx',
             './MaterialDesignInput.tsx', './MaterialDesignSelect.tsx', './MaterialDesignAutocomplete.tsx', './MaterialDesignKeyboard.tsx',
             './MaterialDesignSlider.tsx', './MaterialDesignRoundSlider.tsx', './MaterialDesignProgress.tsx', './MaterialDesignProgressCircular.tsx',
+            './MaterialDesignList.tsx', './MaterialDesignIconList.tsx', './MaterialDesignTable.tsx', './MaterialDesignCard.tsx', './MaterialDesignAlerts.tsx',
         ]));
     });
 
@@ -102,7 +103,8 @@ describe('widget presets keep the rules of WIDGET_PRESETS_SPEC.md', () => {
     });
 
     it.each(cases)('%s samples existing fields only', (_file, widget) => {
-        expect(Object.keys(widget.sample.data).filter(key => !widget.fields.some(field => field.name === key))).toEqual([]);
+        // `label0` names entry 0 of the indexed field `label`.
+        expect(Object.keys(widget.sample.data).filter(key => !widget.fields.some(field => field.name === key || field.name === key.replace(/\d+$/, '')))).toEqual([]);
     });
 
     it.each(languages)('%s translates every preset text', (_lang, words) => {
