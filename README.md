@@ -121,7 +121,7 @@ to wait with an upgrade.
 ## Changelog
 ### **WORK IN PROGRESS**
 
-- (typhosj) Added **presets** to the editor for the Value and the Icon widget: **Choose…** next to **Preset** in the Common group opens a dialog that shows each preset as a preview of the selected widget, in its theme, and applies it to every selected widget; the editor asks before it overwrites values you have set. A preset sets only the look (layout, font and icon sizes), never colors or content; empty fields show sample values in the preview. Before, the same look took several options set one by one on every widget
+- (typhosj) Added **presets** to the editor for the Value, the Icon and the twelve button widgets (horizontal and vertical): **Choose…** next to **Preset** in the Common group opens a dialog that shows each preset as a preview of the selected widget, in its theme, and applies it to every selected widget; the editor asks before it overwrites values you have set. A preset sets only the look (layout, font and icon sizes), never colors or content; empty fields show sample values in the preview. Before, the same look took several options set one by one on every widget
 - (typhosj) Fixed the **Value** widget breaking the value and its unit onto two lines when the widget is narrow; both now stay together
 
 ### 2.1.0 (2026-12-16)
