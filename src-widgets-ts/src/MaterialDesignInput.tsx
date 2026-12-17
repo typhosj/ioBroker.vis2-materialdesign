@@ -469,7 +469,6 @@ export default class MaterialDesignInput extends VisWidget {
     componentDidMount(): void {
         super.componentDidMount();
         this.lock.mount();
-        this.widDiv?.style.setProperty('overflow', 'visible', 'important');
         this.rootRef.current?.parentElement?.style.setProperty('overflow', 'visible', 'important');
         this.rootRef.current?.parentElement?.parentElement?.style.setProperty('overflow', 'visible', 'important');
     }

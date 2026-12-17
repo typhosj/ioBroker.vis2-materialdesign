@@ -573,7 +573,6 @@ export default class MaterialDesignSelect extends VisWidget {
     componentDidMount(): void {
         super.componentDidMount();
         this.lock.mount();
-        this.widDiv?.style.setProperty('overflow', 'visible', 'important');
         this.rootRef.current?.parentElement?.style.setProperty('overflow', 'visible', 'important');
         this.rootRef.current?.parentElement?.parentElement?.style.setProperty('overflow', 'visible', 'important');
         // Not in the editor: a field grabbing the focus while someone arranges widgets is a nuisance.
