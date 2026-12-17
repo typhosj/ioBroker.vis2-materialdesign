@@ -83,9 +83,9 @@ describe('linear slider range/value/label', () => {
 
 // vis-2 gives every widget `.vis-widget { overflow: hidden }`; the thumb label sits above the knob, outside the box.
 describe('slider wrapper clipping', () => {
-    const mount = (widDiv: HTMLElement | undefined): void => {
+    const mount = (box: HTMLElement | null): void => {
         const slider = new MaterialDesignSlider({ context: { socket: { subscribeState: () => Promise.resolve(), unsubscribeState: () => undefined } } } as unknown as ConstructorParameters<typeof MaterialDesignSlider>[0]);
-        (slider as unknown as { widDiv?: HTMLElement }).widDiv = widDiv;
+        (slider as unknown as { refService: { current: HTMLElement | null } }).refService = { current: box };
         slider.componentDidMount();
         slider.componentWillUnmount();
     };
@@ -99,6 +99,6 @@ describe('slider wrapper clipping', () => {
     });
 
     it('mounts without a wrapper', () => {
-        expect(() => mount(undefined)).not.toThrow();
+        expect(() => mount(null)).not.toThrow();
     });
 });
