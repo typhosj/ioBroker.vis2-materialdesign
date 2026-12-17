@@ -68,6 +68,15 @@ Chart-Timeout erhöhen.
 - Tooltip-Modus `index` vergleicht Reihen am gleichen X-Wert; `nearest` zeigt den nächstgelegenen Punkt.
 - Die Wertelabels an den Punkten liegen in derselben Datensatzgruppe wie die Linie, samt Hintergrund, Rahmen und Eckenradius, siehe [Werte am Diagramm](charts.md#werte-am-diagramm).
 
+**Vorlagen** (siehe [Vorlage verwenden](../README.md#vorlage-verwenden))
+
+- **Standard** – zurück zu den Vorgaben: Punkte auf der Linie, Legende rechts.
+- **Ohne Punkte** – nur die Linie, ruhiger bei vielen Werten.
+- **Legende unten** – die Legende unter dem Diagramm, das die ganze Breite bekommt.
+- **Ohne Legende** – das Diagramm bekommt das ganze Widget.
+
+Solange keine History geladen ist, zeigt die Vorschau eine Beispielwoche mit Temperaturen.
+
 ## Gestaltungsstil
 
 Die Stile **Klassisch** (links) und **Material 3** (rechts) nebeneinander, siehe

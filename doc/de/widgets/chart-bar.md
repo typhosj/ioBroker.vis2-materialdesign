@@ -65,6 +65,16 @@ Farbschema und globale Widget-Einstellungen zurück.
 - Tooltip-Texte pro Datensatz ersetzen die automatisch erzeugte Beschriftung.
 - Bei horizontaler Darstellung werden X- und Y-Achse funktional vertauscht: X enthält Werte, Y die Kategorien.
 
+**Vorlagen** (siehe [Vorlage verwenden](../README.md#vorlage-verwenden))
+
+- **Standard** – zurück zu den Vorgaben: senkrechte Balken mit Werten und Rasterlinien.
+- **Waagerecht** – Balken von links nach rechts, Platz für lange Beschriftungen.
+- **Schmale Balken** – Balken mit 40 % der Breite ihres Platzes.
+- **Ohne Raster** – keine Rasterlinien hinter den Balken.
+- **Ohne Werte** – nur die Balken, keine Zahlen daran.
+
+Solange kein Datensatz einen Wert hat, zeigt die Vorschau eine Beispielwoche.
+
 ## Gestaltungsstil
 
 Die Stile **Klassisch** (links) und **Material 3** (rechts) nebeneinander, siehe
