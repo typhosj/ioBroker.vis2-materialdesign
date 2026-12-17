@@ -272,6 +272,8 @@ export default class MaterialDesignSlider extends VisWidget {
     componentDidMount(): void {
         super.componentDidMount();
         this.lock.mount();
+        // vis-2 clips every widget (`.vis-widget { overflow: hidden }`); the thumb label sits above the knob.
+        this.widDiv?.style.setProperty('overflow', 'visible', 'important');
     }
 
     componentWillUnmount(): void {
