@@ -119,6 +119,10 @@ full per-widget option and is not deprecated, so nothing you report is a reason
 to wait with an upgrade.
 
 ## Changelog
+### **WORK IN PROGRESS**
+
+- (typhosj) Fixed the **Slider** cutting off the value label above the knob (**show thumb label**): vis-2 clips every widget at its box, and the label sits above it, so at the usual height only its tip was left. The slider now lets content beyond its box show, as the Switch and the Input already do (found while preparing the widget presets)
+
 ### 2.1.0 (2026-12-16)
 
 - (typhosj) Fixed State buttons, State icon buttons, the Card and the button entries of the List and the Icon List writing a number, or nothing usable, into a **string** object when the configured value only looked like a number. A value such as `{instance}` resolves to the vis browser ID, and about one in fourteen of these IDs looks like a number (`3.141592`, `1.2e4567`); the second one even arrived as `null`. Such a value is now written unchanged as text into an object of type string; other objects are written as before. A value that would be infinite is no longer turned into a number at all (found on a wall tablet)
