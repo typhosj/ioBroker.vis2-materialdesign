@@ -1,0 +1,1 @@
+import{t as e}from"./MaterialDesignToggleControls-5mySJM8Y.js";var t=e({id:`tplVis2-materialdesign-CheckBox`,name:`Checkbox`,kind:`checkbox`});export{t as default};
