@@ -1393,5 +1393,18 @@
     "presetIconSmall": "小",
     "presetIconSmallDesc": "24 px，适合放在文字旁边。",
     "presetIconMedium": "中",
-    "presetIconMediumDesc": "36 px，适合放在卡片的角落。"
+    "presetIconMediumDesc": "36 px，适合放在卡片的角落。",
+    "presetSampleButton": "灯",
+    "presetButtonStandard": "标准",
+    "presetButtonStandardDesc": "恢复默认样式和尺寸。",
+    "presetButtonTonal": "柔和",
+    "presetButtonTonalDesc": "无阴影填充；在 Material 3 中为柔和的次要颜色。",
+    "presetButtonOutlined": "描边",
+    "presetButtonOutlinedDesc": "仅有边框，无填充。",
+    "presetButtonText": "仅文字",
+    "presetButtonTextDesc": "无边框也无填充；适合卡片上的按钮。",
+    "presetButtonLarge": "大",
+    "presetButtonLargeDesc": "图标和文字更大。需要约 40 px 高度。",
+    "presetButtonVerticalLarge": "大",
+    "presetButtonVerticalLargeDesc": "图标和文字更大。需要约 64 px 高度。"
 }

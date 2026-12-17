@@ -1393,5 +1393,18 @@
     "presetIconSmall": "Klein",
     "presetIconSmallDesc": "24 px, wie neben einem Text.",
     "presetIconMedium": "Mittel",
-    "presetIconMediumDesc": "36 px, für die Ecke einer Kachel."
+    "presetIconMediumDesc": "36 px, für die Ecke einer Kachel.",
+    "presetSampleButton": "Licht",
+    "presetButtonStandard": "Standard",
+    "presetButtonStandardDesc": "Zurück zu Stil und Größen der Vorgabe.",
+    "presetButtonTonal": "Dezent",
+    "presetButtonTonalDesc": "Gefüllt ohne Schatten; in Material 3 die sanfte Zweitfarbe.",
+    "presetButtonOutlined": "Umrandet",
+    "presetButtonOutlinedDesc": "Nur ein Rahmen, keine Füllung.",
+    "presetButtonText": "Nur Text",
+    "presetButtonTextDesc": "Weder Rahmen noch Füllung; für Tasten auf einer Karte.",
+    "presetButtonLarge": "Groß",
+    "presetButtonLargeDesc": "Größeres Symbol und größerer Text. Braucht etwa 40 px Höhe.",
+    "presetButtonVerticalLarge": "Groß",
+    "presetButtonVerticalLargeDesc": "Größeres Symbol und größerer Text. Braucht etwa 64 px Höhe."
 }

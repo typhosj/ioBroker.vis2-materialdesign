@@ -4,6 +4,8 @@ import type { RxWidgetInfo, VisRxWidgetProps } from '@iobroker/types-vis-2';
 import { symbolName } from './IconFilePicker';
 import { fill, withAutoFill, type FillMap } from './deviceFill';
 import { WidgetLock, lockPinField, type LockData } from './widgetLock';
+import type { PresetValues } from './previewRegistry';
+import { applyPreset, withPresets, withSamples, type PreviewSample, type WidgetPreset } from './widgetPresets';
 
 import { ariaLabelField, ariaName, accessibleText, isReadOnly, squarePreview, PressState, RenderProps, SliderWriter, VisWidget, createInfo, indexedFields, itemCount, designStyle, designStyleClasses, inkOn, iconField, numberValue, parseActionValue, safeWidgetUrl, setStateValue, sizeCss, stateValue, sanitizeHtml, stringValue, textValue, writeActionValue } from './widgetUtils';
 
@@ -506,6 +508,32 @@ function execute(def: ButtonDefinition, props: VisRxWidgetProps, data: ButtonDat
     }
 }
 
+// No sample icon: an emptied image field is a deliberate text-only button, and a missing key
+// already shows the variant's default icon.
+export const buttonSample: PreviewSample = { data: { buttontext: 'presetSampleButton' }, translated: ['buttontext'] };
+
+// Each style preset sets both style fields: each is hidden in the other style, and setting both keeps
+// the look when the user switches the style later.
+const stylePresets: readonly WidgetPreset[] = [
+    { id: 'tonal', label: 'presetButtonTonal', description: 'presetButtonTonalDesc', values: { buttonStyle: 'unelevated', md3ButtonVariant: 'tonal' } },
+    { id: 'outlined', label: 'presetButtonOutlined', description: 'presetButtonOutlinedDesc', values: { buttonStyle: 'outlined', md3ButtonVariant: 'outlined' } },
+    { id: 'text', label: 'presetButtonText', description: 'presetButtonTextDesc', values: { buttonStyle: 'text', md3ButtonVariant: 'text' } },
+];
+
+const standardButton: WidgetPreset = { id: 'standard', label: 'presetButtonStandard', description: 'presetButtonStandardDesc', values: { buttonStyle: null, md3ButtonVariant: null, iconHeight: null, textFontSize: null } };
+
+export const buttonPresets: readonly WidgetPreset[] = [
+    standardButton,
+    ...stylePresets,
+    { id: 'large', label: 'presetButtonLarge', description: 'presetButtonLargeDesc', values: { iconHeight: 24, textFontSize: 16 } },
+];
+
+export const buttonVerticalPresets: readonly WidgetPreset[] = [
+    standardButton,
+    ...stylePresets,
+    { id: 'large', label: 'presetButtonVerticalLarge', description: 'presetButtonVerticalLargeDesc', values: { iconHeight: 36, textFontSize: 16 } },
+];
+
 export function createButtonClass(def: ButtonDefinition): typeof VisWidget {
     return class MaterialDesignButtonVariant extends VisWidget {
         private readonly lock = new WidgetLock(this);
@@ -523,8 +551,9 @@ export function createButtonClass(def: ButtonDefinition): typeof VisWidget {
         }
 
         static getWidgetInfo(): RxWidgetInfo {
+            const info = createInfo(def.id, def.name, withAutoFill(attrs(def), autoFillMap(def)), ['color', 'lock']);
             return {
-                ...createInfo(def.id, def.name, withAutoFill(attrs(def), autoFillMap(def)), ['color', 'lock']),
+                ...(def.layout === 'icon' ? info : def.layout === 'vertical' ? withPresets(info, buttonVerticalPresets, buttonSample, 'buttonVertical') : withPresets(info, buttonPresets, buttonSample, 'button')),
                 visWidgetLabel: widgetLabel(def),
                 visPrev: preview(def),
                 visDefaultStyle: {
@@ -736,7 +765,14 @@ export function createButtonClass(def: ButtonDefinition): typeof VisWidget {
 
         renderWidgetBody(props: RenderProps): React.JSX.Element {
             super.renderWidgetBody(props);
-            const data = this.state.rxData as unknown as ButtonData;
+            return this.renderBody(this.state.rxData as unknown as ButtonData);
+        }
+
+        renderPreview(values: PresetValues): React.JSX.Element {
+            return this.renderBody(withSamples(applyPreset(this.state.rxData as unknown as ButtonData, values), buttonSample));
+        }
+
+        private renderBody(data: ButtonData): React.JSX.Element {
             const pressState = this.state as PressState;
             const current = stateValue(this.state, data.oid || '');
             const on = isActive(def, current, data, this.props.context?.activeView, oid => stateValue(this.state, oid));

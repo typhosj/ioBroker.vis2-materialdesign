@@ -1393,5 +1393,18 @@
     "presetIconSmall": "Маленький",
     "presetIconSmallDesc": "24 px, как рядом с текстом.",
     "presetIconMedium": "Средний",
-    "presetIconMediumDesc": "36 px, для угла плитки."
+    "presetIconMediumDesc": "36 px, для угла плитки.",
+    "presetSampleButton": "Свет",
+    "presetButtonStandard": "Стандартный",
+    "presetButtonStandardDesc": "Возврат к стилю и размерам по умолчанию.",
+    "presetButtonTonal": "Сдержанный",
+    "presetButtonTonalDesc": "Заливка без тени; в Material 3 мягкий вторичный цвет.",
+    "presetButtonOutlined": "С контуром",
+    "presetButtonOutlinedDesc": "Только контур, без заливки.",
+    "presetButtonText": "Только текст",
+    "presetButtonTextDesc": "Ни контура, ни заливки; для кнопок на карточке.",
+    "presetButtonLarge": "Крупный",
+    "presetButtonLargeDesc": "Крупнее значок и текст. Нужно около 40 px высоты.",
+    "presetButtonVerticalLarge": "Крупный",
+    "presetButtonVerticalLargeDesc": "Крупнее значок и текст. Нужно около 64 px высоты."
 }

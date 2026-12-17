@@ -1393,5 +1393,18 @@
     "presetIconSmall": "Mały",
     "presetIconSmallDesc": "24 px, jak obok tekstu.",
     "presetIconMedium": "Średni",
-    "presetIconMediumDesc": "36 px, do rogu kafelka."
+    "presetIconMediumDesc": "36 px, do rogu kafelka.",
+    "presetSampleButton": "Światło",
+    "presetButtonStandard": "Standardowy",
+    "presetButtonStandardDesc": "Powrót do domyślnego stylu i rozmiarów.",
+    "presetButtonTonal": "Stonowany",
+    "presetButtonTonalDesc": "Wypełniony bez cienia; w Material 3 łagodny kolor drugorzędny.",
+    "presetButtonOutlined": "Z obramowaniem",
+    "presetButtonOutlinedDesc": "Tylko obramowanie, bez wypełnienia.",
+    "presetButtonText": "Tylko tekst",
+    "presetButtonTextDesc": "Bez obramowania i wypełnienia; dla przycisków na karcie.",
+    "presetButtonLarge": "Duży",
+    "presetButtonLargeDesc": "Większa ikona i tekst. Potrzebuje około 40 px wysokości.",
+    "presetButtonVerticalLarge": "Duży",
+    "presetButtonVerticalLargeDesc": "Większa ikona i tekst. Potrzebuje około 64 px wysokości."
 }

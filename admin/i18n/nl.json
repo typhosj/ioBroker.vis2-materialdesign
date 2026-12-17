@@ -1393,5 +1393,18 @@
     "presetIconSmall": "Klein",
     "presetIconSmallDesc": "24 px, zoals naast een tekst.",
     "presetIconMedium": "Middel",
-    "presetIconMediumDesc": "36 px, voor de hoek van een tegel."
+    "presetIconMediumDesc": "36 px, voor de hoek van een tegel.",
+    "presetSampleButton": "Licht",
+    "presetButtonStandard": "Standaard",
+    "presetButtonStandardDesc": "Terug naar de standaardstijl en -groottes.",
+    "presetButtonTonal": "Ingetogen",
+    "presetButtonTonalDesc": "Gevuld zonder schaduw; in Material 3 de zachte secundaire kleur.",
+    "presetButtonOutlined": "Omlijnd",
+    "presetButtonOutlinedDesc": "Alleen een rand, geen vulling.",
+    "presetButtonText": "Alleen tekst",
+    "presetButtonTextDesc": "Geen rand en geen vulling; voor knoppen op een kaart.",
+    "presetButtonLarge": "Groot",
+    "presetButtonLargeDesc": "Groter pictogram en grotere tekst. Heeft ongeveer 40 px hoogte nodig.",
+    "presetButtonVerticalLarge": "Groot",
+    "presetButtonVerticalLargeDesc": "Groter pictogram en grotere tekst. Heeft ongeveer 64 px hoogte nodig."
 }

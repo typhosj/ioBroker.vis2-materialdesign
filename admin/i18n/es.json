@@ -1393,5 +1393,18 @@
     "presetIconSmall": "Pequeño",
     "presetIconSmallDesc": "24 px, como junto a un texto.",
     "presetIconMedium": "Mediano",
-    "presetIconMediumDesc": "36 px, para la esquina de un mosaico."
+    "presetIconMediumDesc": "36 px, para la esquina de un mosaico.",
+    "presetSampleButton": "Luz",
+    "presetButtonStandard": "Estándar",
+    "presetButtonStandardDesc": "De vuelta al estilo y los tamaños predeterminados.",
+    "presetButtonTonal": "Discreto",
+    "presetButtonTonalDesc": "Relleno sin sombra; en Material 3, el color secundario suave.",
+    "presetButtonOutlined": "Contorneado",
+    "presetButtonOutlinedDesc": "Solo un contorno, sin relleno.",
+    "presetButtonText": "Solo texto",
+    "presetButtonTextDesc": "Ni contorno ni relleno; para botones sobre una tarjeta.",
+    "presetButtonLarge": "Grande",
+    "presetButtonLargeDesc": "Icono y texto más grandes. Necesita unos 40 px de alto.",
+    "presetButtonVerticalLarge": "Grande",
+    "presetButtonVerticalLargeDesc": "Icono y texto más grandes. Necesita unos 64 px de alto."
 }

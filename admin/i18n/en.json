@@ -1393,5 +1393,18 @@
     "presetIconSmall": "Small",
     "presetIconSmallDesc": "24 px, as next to a text.",
     "presetIconMedium": "Medium",
-    "presetIconMediumDesc": "36 px, for the corner of a tile."
+    "presetIconMediumDesc": "36 px, for the corner of a tile.",
+    "presetSampleButton": "Light",
+    "presetButtonStandard": "Standard",
+    "presetButtonStandardDesc": "Back to the default style and sizes.",
+    "presetButtonTonal": "Subtle",
+    "presetButtonTonalDesc": "Filled without a shadow; in Material 3 the soft secondary color.",
+    "presetButtonOutlined": "Outlined",
+    "presetButtonOutlinedDesc": "Outline only, no fill.",
+    "presetButtonText": "Text only",
+    "presetButtonTextDesc": "Neither outline nor fill; for buttons on a card.",
+    "presetButtonLarge": "Large",
+    "presetButtonLargeDesc": "Larger icon and text. Needs about 40 px of height.",
+    "presetButtonVerticalLarge": "Large",
+    "presetButtonVerticalLargeDesc": "Larger icon and text. Needs about 64 px of height."
 }

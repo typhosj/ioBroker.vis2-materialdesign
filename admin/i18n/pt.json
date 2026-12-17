@@ -1393,5 +1393,18 @@
     "presetIconSmall": "Pequeno",
     "presetIconSmallDesc": "24 px, como ao lado de um texto.",
     "presetIconMedium": "Médio",
-    "presetIconMediumDesc": "36 px, para o canto de um bloco."
+    "presetIconMediumDesc": "36 px, para o canto de um bloco.",
+    "presetSampleButton": "Luz",
+    "presetButtonStandard": "Padrão",
+    "presetButtonStandardDesc": "De volta ao estilo e aos tamanhos padrão.",
+    "presetButtonTonal": "Discreto",
+    "presetButtonTonalDesc": "Preenchido sem sombra; no Material 3, a cor secundária suave.",
+    "presetButtonOutlined": "Contornado",
+    "presetButtonOutlinedDesc": "Apenas um contorno, sem preenchimento.",
+    "presetButtonText": "Só texto",
+    "presetButtonTextDesc": "Nem contorno nem preenchimento; para botões sobre um cartão.",
+    "presetButtonLarge": "Grande",
+    "presetButtonLargeDesc": "Ícone e texto maiores. Precisa de cerca de 40 px de altura.",
+    "presetButtonVerticalLarge": "Grande",
+    "presetButtonVerticalLargeDesc": "Ícone e texto maiores. Precisa de cerca de 64 px de altura."
 }

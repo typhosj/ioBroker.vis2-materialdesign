@@ -1393,5 +1393,18 @@
     "presetIconSmall": "Малий",
     "presetIconSmallDesc": "24 px, як поруч із текстом.",
     "presetIconMedium": "Середній",
-    "presetIconMediumDesc": "36 px, для кута плитки."
+    "presetIconMediumDesc": "36 px, для кута плитки.",
+    "presetSampleButton": "Світло",
+    "presetButtonStandard": "Стандартний",
+    "presetButtonStandardDesc": "Повернення до стилю та розмірів за замовчуванням.",
+    "presetButtonTonal": "Стриманий",
+    "presetButtonTonalDesc": "Заливка без тіні; у Material 3 м'який вторинний колір.",
+    "presetButtonOutlined": "З контуром",
+    "presetButtonOutlinedDesc": "Лише контур, без заливки.",
+    "presetButtonText": "Лише текст",
+    "presetButtonTextDesc": "Ні контуру, ні заливки; для кнопок на картці.",
+    "presetButtonLarge": "Великий",
+    "presetButtonLargeDesc": "Більші значок і текст. Потрібно близько 40 px висоти.",
+    "presetButtonVerticalLarge": "Великий",
+    "presetButtonVerticalLargeDesc": "Більші значок і текст. Потрібно близько 64 px висоти."
 }

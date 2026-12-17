@@ -1393,5 +1393,18 @@
     "presetIconSmall": "Petit",
     "presetIconSmallDesc": "24 px, comme à côté d'un texte.",
     "presetIconMedium": "Moyen",
-    "presetIconMediumDesc": "36 px, pour le coin d'une tuile."
+    "presetIconMediumDesc": "36 px, pour le coin d'une tuile.",
+    "presetSampleButton": "Lumière",
+    "presetButtonStandard": "Standard",
+    "presetButtonStandardDesc": "Retour au style et aux tailles par défaut.",
+    "presetButtonTonal": "Discret",
+    "presetButtonTonalDesc": "Rempli sans ombre ; en Material 3, la couleur secondaire douce.",
+    "presetButtonOutlined": "Contour",
+    "presetButtonOutlinedDesc": "Seulement un contour, sans remplissage.",
+    "presetButtonText": "Texte seul",
+    "presetButtonTextDesc": "Ni contour ni remplissage ; pour des boutons sur une carte.",
+    "presetButtonLarge": "Grand",
+    "presetButtonLargeDesc": "Icône et texte plus grands. Il faut environ 40 px de hauteur.",
+    "presetButtonVerticalLarge": "Grand",
+    "presetButtonVerticalLargeDesc": "Icône et texte plus grands. Il faut environ 64 px de hauteur."
 }

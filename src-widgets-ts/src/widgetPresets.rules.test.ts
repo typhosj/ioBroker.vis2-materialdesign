@@ -46,7 +46,10 @@ describe('widget presets keep the rules of WIDGET_PRESETS_SPEC.md', () => {
     });
 
     it('finds the widgets with presets', () => {
-        expect(widgets.map(widget => widget.file)).toEqual(expect.arrayContaining(['./MaterialDesignValue.tsx', './MaterialDesignIcon.tsx']));
+        expect(widgets.map(widget => widget.file)).toEqual(expect.arrayContaining([
+            './MaterialDesignValue.tsx', './MaterialDesignIcon.tsx',
+            ...['State', 'Toggle', 'Link', 'Navigation', 'Adition', 'StateMulti'].flatMap(kind => [`./MaterialDesignButton${kind}.tsx`, `./MaterialDesignButton${kind}Vertical.tsx`]),
+        ]));
     });
 
     it.each(cases)('%s starts with Standard, which resets every key the others set', (_file, widget) => {

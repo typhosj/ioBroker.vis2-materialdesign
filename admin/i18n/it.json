@@ -1393,5 +1393,18 @@
     "presetIconSmall": "Piccolo",
     "presetIconSmallDesc": "24 px, come accanto a un testo.",
     "presetIconMedium": "Medio",
-    "presetIconMediumDesc": "36 px, per l'angolo di un riquadro."
+    "presetIconMediumDesc": "36 px, per l'angolo di un riquadro.",
+    "presetSampleButton": "Luce",
+    "presetButtonStandard": "Standard",
+    "presetButtonStandardDesc": "Torna allo stile e alle dimensioni predefiniti.",
+    "presetButtonTonal": "Discreto",
+    "presetButtonTonalDesc": "Pieno senza ombra; in Material 3 il colore secondario tenue.",
+    "presetButtonOutlined": "Contornato",
+    "presetButtonOutlinedDesc": "Solo un bordo, senza riempimento.",
+    "presetButtonText": "Solo testo",
+    "presetButtonTextDesc": "Né bordo né riempimento; per pulsanti su una scheda.",
+    "presetButtonLarge": "Grande",
+    "presetButtonLargeDesc": "Icona e testo più grandi. Servono circa 40 px di altezza.",
+    "presetButtonVerticalLarge": "Grande",
+    "presetButtonVerticalLargeDesc": "Icona e testo più grandi. Servono circa 64 px di altezza."
 }
