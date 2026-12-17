@@ -1539,8 +1539,6 @@
     "presetAlertsOutlinedDesc": "Messages dans un cadre fin, sans ombre.",
     "presetAlertsStripe": "Bande latérale",
     "presetAlertsStripeDesc": "Une bande colorée à gauche de chaque message.",
-    "presetAlertsTile": "Tuile",
-    "presetAlertsTileDesc": "Messages en tuiles plates.",
     "presetAlertsRoomy": "Aéré",
     "presetAlertsRoomyDesc": "Plus d'espace dans chaque message.",
     "presetSampleKitchen": "Cuisine",

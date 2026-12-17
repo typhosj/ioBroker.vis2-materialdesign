@@ -43,7 +43,6 @@ export const alertsPresets: readonly WidgetPreset[] = [
     { id: 'standard', label: 'presetAlertsStandard', description: 'presetAlertsStandardDesc', values: { alertLayouts: null, alertDense: null, alertElevation: null, alertBorderLayout: null } },
     { id: 'outlined', label: 'presetAlertsOutlined', description: 'presetAlertsOutlinedDesc', values: { alertLayouts: 'outlined', alertElevation: 0 } },
     { id: 'stripe', label: 'presetAlertsStripe', description: 'presetAlertsStripeDesc', values: { alertBorderLayout: 'left' } },
-    { id: 'tile', label: 'presetAlertsTile', description: 'presetAlertsTileDesc', values: { alertLayouts: 'tile' } },
     { id: 'roomy', label: 'presetAlertsRoomy', description: 'presetAlertsRoomyDesc', values: { alertDense: false } },
 ];
 

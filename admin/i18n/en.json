@@ -1539,8 +1539,6 @@
     "presetAlertsOutlinedDesc": "Messages in a thin frame, without shadow.",
     "presetAlertsStripe": "Side stripe",
     "presetAlertsStripeDesc": "A colored stripe on the left of every message.",
-    "presetAlertsTile": "Tile",
-    "presetAlertsTileDesc": "Messages as flat tiles.",
     "presetAlertsRoomy": "Roomy",
     "presetAlertsRoomyDesc": "More space inside every message.",
     "presetSampleKitchen": "Kitchen",

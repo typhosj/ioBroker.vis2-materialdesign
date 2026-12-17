@@ -1539,8 +1539,6 @@
     "presetAlertsOutlinedDesc": "Сообщения в тонкой рамке, без тени.",
     "presetAlertsStripe": "Боковая полоса",
     "presetAlertsStripeDesc": "Цветная полоса слева у каждого сообщения.",
-    "presetAlertsTile": "Плитка",
-    "presetAlertsTileDesc": "Сообщения как плоские плитки.",
     "presetAlertsRoomy": "Просторный",
     "presetAlertsRoomyDesc": "Больше места внутри каждого сообщения.",
     "presetSampleKitchen": "Кухня",

@@ -67,7 +67,6 @@ Ein leerer State zeigt gar nichts an.
 - **Standard** – zurück zu den Vorgaben: gefüllte Meldungen, dicht beieinander.
 - **Umrandet** – Meldungen in einem dünnen Rahmen, ohne Schatten.
 - **Seitenstreifen** – ein farbiger Streifen links an jeder Meldung.
-- **Kachel** – Meldungen als flache Kacheln.
 - **Luftig** – mehr Platz in jeder Meldung.
 
 ## Gestaltungsstil

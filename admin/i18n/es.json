@@ -1539,8 +1539,6 @@
     "presetAlertsOutlinedDesc": "Mensajes en un marco fino, sin sombra.",
     "presetAlertsStripe": "Franja lateral",
     "presetAlertsStripeDesc": "Una franja de color a la izquierda de cada mensaje.",
-    "presetAlertsTile": "Mosaico",
-    "presetAlertsTileDesc": "Mensajes como mosaicos planos.",
     "presetAlertsRoomy": "Amplio",
     "presetAlertsRoomyDesc": "Más espacio dentro de cada mensaje.",
     "presetSampleKitchen": "Cocina",

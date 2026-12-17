@@ -1539,8 +1539,6 @@
     "presetAlertsOutlinedDesc": "消息位于细边框中，无阴影。",
     "presetAlertsStripe": "侧边条",
     "presetAlertsStripeDesc": "每条消息左侧有彩色条。",
-    "presetAlertsTile": "平铺",
-    "presetAlertsTileDesc": "消息显示为平面图块。",
     "presetAlertsRoomy": "宽松",
     "presetAlertsRoomyDesc": "每条消息内部空间更大。",
     "presetSampleKitchen": "厨房",

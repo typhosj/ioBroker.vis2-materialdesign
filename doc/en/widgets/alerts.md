@@ -68,7 +68,6 @@ widget. An empty state shows nothing at all.
 - **Standard** – back to the defaults: filled messages, close together.
 - **Outlined** – messages in a thin frame, without shadow.
 - **Side stripe** – a colored stripe on the left of every message.
-- **Tile** – messages as flat tiles.
 - **Roomy** – more space inside every message.
 
 ## Design style
