@@ -6,7 +6,7 @@ import { renderIcon, m3ColorExplicit } from './MaterialDesignButtons';
 import { fill, withAutoFill } from './deviceFill';
 import { WidgetLock, lockPinField, type LockData } from './widgetLock';
 import type { PresetValues } from './previewRegistry';
-import { applyPreset, isSetValue, withPresets, withSamples, type PreviewSample, type WidgetPreset } from './widgetPresets';
+import { applyPreset, withPresets, withSamples, type PreviewSample, type WidgetPreset } from './widgetPresets';
 import { boolValue, isReadOnly, nextWidgetUid, squarePreview, RenderProps, VisWidget, createInfo, designStyle, designStyleClasses, iconField, inkOn, legacyInkMuted, m3Switch, parseActionValue, sizeCss, stateValue, stringValue } from './widgetUtils';
 
 export interface ToggleControlData extends LockData {
@@ -191,7 +191,7 @@ export const switchPresets: readonly WidgetPreset[] = [
     { id: 'withIcon', label: 'presetSwitchWithIcon', description: 'presetSwitchWithIconDesc', values: { md3SwitchIcon: true } },
 ];
 
-export const toggleSample: PreviewSample = { data: { labelFalse: 'presetSampleButton' }, translated: ['labelFalse'], value: true };
+export const toggleSample: PreviewSample = { data: { labelFalse: 'presetSampleButton' }, translated: ['labelFalse'] };
 
 function preview(def: ControlDefinition): string {
     return squarePreview(def.kind === 'switch' ? 'F0A1A' : 'F0135');
@@ -240,9 +240,9 @@ export function createToggleControlClass(def: ControlDefinition): typeof VisWidg
             return this.renderBody(withSamples(applyPreset(this.state.rxData as ToggleControlData, values), toggleSample), true);
         }
 
-        private renderBody(data: ToggleControlData, fallbackOn?: boolean): React.JSX.Element {
-            const current = stateValue(this.state, data.oid || '');
-            const on = fallbackOn !== undefined && !isSetValue(current) ? fallbackOn : isOn(current, data);
+        // The preview draws every tile on, whatever the state: the switch icon only shows while on.
+        private renderBody(data: ToggleControlData, forceOn = false): React.JSX.Element {
+            const on = forceOn || isOn(stateValue(this.state, data.oid || ''), data);
             const isM3 = designStyle(data as Record<string, unknown>) === 'material3';
             const m3 = (explicitValue: unknown, token: string): string => (m3ColorExplicit(explicitValue) ? String(explicitValue) : token);
             const locked = this.lock.isLocked(this.lock.options(data));

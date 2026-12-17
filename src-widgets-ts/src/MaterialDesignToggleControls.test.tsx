@@ -294,17 +294,12 @@ describe('switch and checkbox presets', () => {
         expect(preview('switch', { labelFalse: 'Pumpe' })).toContain('>Pumpe<');
     });
 
-    // The switch icon only shows while on, so the preview needs an on sample to tell the tiles apart.
-    it('shows the control on while its state has no value', () => {
-        expect(preview('switch', {})).toContain('aria-checked="true"');
-        expect(preview('checkbox', { oid: 'test.0.flag' })).toContain('aria-checked="true"');
-    });
-
-    it('keeps a state that is off', () => {
+    it('draws the control on, even when its state is off', () => {
+        expect(preview('checkbox', {})).toContain('aria-checked="true"');
         const Control = createToggleControlClass({ id: 'test-preset-off', name: 'Test', kind: 'switch' });
         const control = fixture<{ state: unknown; renderPreview: (values: Record<string, string | number | boolean | null>) => React.JSX.Element }>(new Control(fixture<ConstructorParameters<typeof Control>[0]>({ context: {} })));
         control.state = { rxData: { oid: 'test.0.flag' }, values: { 'test.0.flag.val': false } };
-        expect(renderToStaticMarkup(control.renderPreview({}))).toContain('aria-checked="false"');
+        expect(renderToStaticMarkup(control.renderPreview({}))).toContain('aria-checked="true"');
     });
 
     // Only the switch has md3SwitchIcon, so a mixed selection must not share one list.
