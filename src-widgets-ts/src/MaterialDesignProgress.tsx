@@ -4,6 +4,8 @@ import type { RxWidgetInfo, RxWidgetInfoAttributesField, VisRxWidgetProps } from
 
 import { fill, withAutoFill } from './deviceFill';
 import { WidgetLock, lockGroup, lockIcon, type LockData } from './widgetLock';
+import type { PresetValues } from './previewRegistry';
+import { applyPreset, rangeSample, rangeValue, withPresets, type WidgetPreset } from './widgetPresets';
 import { isReadOnly, accessibleText, ariaLabelField, ariaName, squarePreview, BaseRxData, RenderProps, VisWidget, createInfo, designStyle, designStyleClasses, inkOn, legacyInk, numberValue, sizeCss, sliderKeyValue, stateValue, sanitizeHtml } from './widgetUtils';
 
 export interface ProgressData extends BaseRxData, LockData {
@@ -206,6 +208,19 @@ export function progressPointerValue(fraction: number, data: ProgressData): numb
     return Math.round(Math.min(Math.max(min, max), Math.max(Math.min(min, max), value)) * 1e6) / 1e6;
 }
 
+export const progressPresets: readonly WidgetPreset[] = [
+    { id: 'standard', label: 'presetProgressStandard', description: 'presetProgressStandardDesc', values: { progressRounded: null, progressStriped: null, textAlign: null, showValueLabel: null } },
+    { id: 'square', label: 'presetProgressSquare', description: 'presetProgressSquareDesc', values: { progressRounded: false } },
+    { id: 'striped', label: 'presetProgressStriped', description: 'presetProgressStripedDesc', values: { progressStriped: true } },
+    { id: 'centered', label: 'presetProgressCentered', description: 'presetProgressCenteredDesc', values: { textAlign: 'center' } },
+    { id: 'barOnly', label: 'presetProgressBarOnly', description: 'presetProgressBarOnlyDesc', values: { showValueLabel: false } },
+];
+
+/** The state while it has a value, otherwise 40 % of the progress range. */
+export function progressPreviewValue(state: ioBroker.StateValue | undefined, data: ProgressData): ioBroker.StateValue {
+    return rangeValue(state, num(data.min, 0), num(data.max, 100));
+}
+
 export default class MaterialDesignProgress extends VisWidget {
     private dragValue: number | undefined;
     private readonly lock = new WidgetLock(this);
@@ -216,7 +231,7 @@ export default class MaterialDesignProgress extends VisWidget {
 
     static getWidgetInfo(): RxWidgetInfo {
         return {
-            ...createInfo('tplVis2-materialdesign-Progress', 'Progress', withAutoFill(linearAttrs, progressFillMap), ['layoutStriped', 'color', 'lock']),
+            ...withPresets(createInfo('tplVis2-materialdesign-Progress', 'Progress', withAutoFill(linearAttrs, progressFillMap), ['layoutStriped', 'color', 'lock']), progressPresets, rangeSample, 'progress'),
             visPrev: squarePreview('F03F0'),
             visDefaultStyle: { width: 100, height: 30 },
         };
@@ -239,9 +254,17 @@ export default class MaterialDesignProgress extends VisWidget {
     renderWidgetBody(props: RenderProps): React.JSX.Element {
         super.renderWidgetBody(props);
         const data = this.state.rxData as ProgressData;
+        return this.renderBody(data, this.dragValue ?? stateValue(this.state, data.oid));
+    }
+
+    renderPreview(values: PresetValues): React.JSX.Element {
+        const data = applyPreset(this.state.rxData as ProgressData, values);
+        return this.renderBody(data, progressPreviewValue(stateValue(this.state, data.oid), data));
+    }
+
+    private renderBody(data: ProgressData, value: ioBroker.StateValue | undefined): React.JSX.Element {
         const isM3 = designStyle(data as unknown as Record<string, unknown>) === 'material3';
-        const stored = stateValue(this.state, data.oid);
-        const progress = progressState(this.dragValue ?? stored, data, isM3);
+        const progress = progressState(value, data, isM3);
         const background = cleanColor(data.colorProgressBackground, isM3 ? 'var(--md-sys-color-secondary-container)' : 'rgba(161, 161, 161, 0.26)');
         // `progressIndeterminate` only widened the bar to 100%, indistinguishable from a finished one.
         const indeterminate = !!data.progressIndeterminate;

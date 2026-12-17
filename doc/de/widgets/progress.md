@@ -57,6 +57,16 @@ Die Gruppe **Streifen** aktiviert und gestaltet ein Streifenmuster
 (**gestreift**, **Streifenwinkel**, drei Streifenbreiten und
 **Streifenabstand**).
 
+**Vorlagen** (siehe [Vorlage verwenden](../README.md#vorlage-verwenden))
+
+- **Standard** – zurück zu den Vorgaben: abgerundeter Balken, Wert rechts.
+- **Eckig** – Balken mit eckigen Enden.
+- **Gestreift** – schräge Streifen auf dem Balken.
+- **Wert mittig** – der Wert in der Mitte des Balkens.
+- **Nur Balken** – kein Wert auf dem Balken.
+
+Die Vorschau zeigt 40 % des Bereichs, solange der Datenpunkt keinen Wert hat.
+
 ## Gestaltungsstil
 
 Die Stile **Klassisch** (links) und **Material 3** (rechts) nebeneinander, siehe

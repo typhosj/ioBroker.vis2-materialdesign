@@ -1,6 +1,8 @@
 import React from 'react';
 import type { RxWidgetInfo } from '@iobroker/types-vis-2';
 import { renderIcon } from './MaterialDesignButtons';
+import type { PresetValues } from './previewRegistry';
+import { applyPreset, withPresets, type PreviewSample, type WidgetPreset } from './widgetPresets';
 import { MAX_DYNAMIC_ITEMS, squarePreview, RenderProps, VisWidget, boundedCount, createInfo, designStyle, designStyleClasses, iconField, setStateValue, sizeCss, stateValue, sanitizeHtml, boolValue as b, numberValue as n, textValue as s } from './widgetUtils';
 
 type Alert = { text?: string; icon?: string; backgroundColor?: string; borderColor?: string; iconColor?: string; fontColor?: string };
@@ -37,14 +39,31 @@ const attrs: RxWidgetInfo['visAttrs'] = [
     { name: 'common', fields: [{ name: 'oid', label: 'oid', type: 'id' }, { name: 'showMaxAlerts', label: 'showMaxAlerts', type: 'number', default: 3 }, { name: 'minScreenResolution', label: 'minScreenResolution', type: 'number' }, { name: 'showAlertCount', label: 'showAlertCount', type: 'checkbox' }, { name: 'showClearAllButton', label: 'showClearAllButton', type: 'checkbox' }] },
     { name: 'alertLayout', label: 'group_alertLayout', fields: [{ name: 'alertLayouts', label: 'alertLayouts', type: 'select', options: ['normal', 'outlined', 'tile'], default: 'normal' }, { name: 'alertDense', label: 'alertDense', type: 'checkbox', default: true }, { name: 'alertElevation', label: 'alertElevation', type: 'slider', min: 0, max: 24, step: 1, default: 1 }, { name: 'alertMarginBottom', label: 'alertMarginBottom', type: 'number', default: 16 }, { name: 'alertBorderLayout', label: 'alertBorderLayout', type: 'select', options: ['none', 'top', 'right', 'left', 'bottom'], default: 'none' }, { name: 'alertFontSize', label: 'alertFontSize', type: 'number' }, { name: 'alertFontFamily', label: 'alertFontFamily', type: 'fontname' }, { name: 'alertIconSize', label: 'alertIconSize', type: 'number' }, iconField('closeIcon', 'closeIcon', 'close-circle-outline'), { name: 'closeIconColor', label: 'closeIconColor', type: 'color' }, { name: 'closeIconPressColor', label: 'closeIconPressColor', type: 'color' }] },
 ];
+export const alertsPresets: readonly WidgetPreset[] = [
+    { id: 'standard', label: 'presetAlertsStandard', description: 'presetAlertsStandardDesc', values: { alertLayouts: null, alertDense: null, alertElevation: null, alertBorderLayout: null } },
+    { id: 'outlined', label: 'presetAlertsOutlined', description: 'presetAlertsOutlinedDesc', values: { alertLayouts: 'outlined', alertElevation: 0 } },
+    { id: 'stripe', label: 'presetAlertsStripe', description: 'presetAlertsStripeDesc', values: { alertBorderLayout: 'left' } },
+    { id: 'roomy', label: 'presetAlertsRoomy', description: 'presetAlertsRoomyDesc', values: { alertDense: false } },
+];
+
+// None: in the editor the widget already draws two example alerts while it has none.
+export const alertsSample: PreviewSample = { data: {} };
+
 export default class MaterialDesignAlerts extends VisWidget {
     // Which close button is held down — `closeIconPressColor` needs the pressed state.
     private pressedIndex = -1;
-    static getWidgetInfo(): RxWidgetInfo { return { ...createInfo('tplVis2-materialdesign-Alerts', 'Alerts', attrs, ['alertLayout']), visPrev: squarePreview('F0026'), visDefaultStyle: { width: 150, height: 38 } }; }
+    static getWidgetInfo(): RxWidgetInfo { return { ...withPresets(createInfo('tplVis2-materialdesign-Alerts', 'Alerts', attrs, ['alertLayout']), alertsPresets, alertsSample, 'alerts'), visPrev: squarePreview('F0026'), visDefaultStyle: { width: 150, height: 38 } }; }
     getWidgetInfo(): RxWidgetInfo { return MaterialDesignAlerts.getWidgetInfo(); }
     renderWidgetBody(props: RenderProps): React.JSX.Element {
         super.renderWidgetBody(props);
-        const data = this.state.rxData as unknown as Data;
+        return this.renderBody(this.state.rxData as unknown as Data);
+    }
+
+    renderPreview(values: PresetValues): React.JSX.Element {
+        return this.renderBody(applyPreset(this.state.rxData as unknown as Data, values));
+    }
+
+    private renderBody(data: Data): React.JSX.Element {
         const raw = stateValue(this.state, s(data.oid));
         const parsed = parse(raw);
         const isM3 = designStyle(data) === 'material3';

@@ -62,6 +62,13 @@ Links); Skripte und Ereignis-Attribute werden vor dem Anzeigen entfernt.
 Der State muss ein JSON-Array enthalten. Ungültiges JSON erscheint als Fehler.
 Ein leerer State zeigt gar nichts an.
 
+**Vorlagen** (siehe [Vorlage verwenden](../README.md#vorlage-verwenden))
+
+- **Standard** – zurück zu den Vorgaben: gefüllte Meldungen, dicht beieinander.
+- **Umrandet** – Meldungen in einem dünnen Rahmen, ohne Schatten.
+- **Seitenstreifen** – ein farbiger Streifen links an jeder Meldung.
+- **Luftig** – mehr Platz in jeder Meldung.
+
 ## Gestaltungsstil
 
 Die Stile **Klassisch** (links) und **Material 3** (rechts) nebeneinander, siehe

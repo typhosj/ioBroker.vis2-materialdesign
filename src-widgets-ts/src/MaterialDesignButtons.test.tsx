@@ -3,9 +3,11 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { readFileSync, statSync } from 'node:fs';
+import type { RxWidgetInfo } from '@iobroker/types-vis-2';
 
 import { symbolName } from './IconFilePicker';
-import { createButtonClass, m3ColorExplicit, renderIcon, repeatTiming } from './MaterialDesignButtons';
+import { buttonSample, createButtonClass, m3ColorExplicit, renderIcon, repeatTiming } from './MaterialDesignButtons';
+import { VisWidget } from './widgetUtils';
 
 function fixture<T>(value: unknown): T { return value as T; }
 
@@ -812,5 +814,80 @@ describe('state multi active presentation', () => {
     it('skips empty rows and is never active without a data point', () => {
         expect(render({ 'test.0.mode': 1 }, { oid1: '' }).getAttribute('aria-pressed')).toBe('true');
         expect(render({}, { oid0: '', oid1: '' }).getAttribute('aria-pressed')).toBe('false');
+    });
+});
+
+describe('button preset preview', () => {
+    const preview = (rxData: Record<string, unknown>, values: Record<string, string | number | boolean | null> = {}): string => {
+        const Button = createButtonClass({ id: 'test-preview', name: 'preview', kind: 'state', layout: 'default', label: 'state', icon: 'pencil' });
+        const instance = fixture<{ state: unknown; renderPreview: (values: Record<string, string | number | boolean | null>) => React.JSX.Element }>(new Button(fixture<ConstructorParameters<typeof Button>[0]>({ context: {} })));
+        instance.state = { rxData, values: {} };
+        return renderToStaticMarkup(instance.renderPreview(values));
+    };
+    const sampleText = (): string => VisWidget.t(String(buttonSample.data.buttontext));
+
+    it('shows the sample text in a button without text', () => {
+        expect(preview({})).toContain(sampleText());
+    });
+
+    it('keeps the text the user wrote', () => {
+        const html = preview({ buttontext: 'Rollo' });
+        expect(html).toContain('Rollo');
+        expect(html).not.toContain(sampleText());
+    });
+
+    // An emptied image field is a text-only button; a sample icon would show a look it does not have.
+    it('leaves an emptied icon empty', () => {
+        expect(preview({ image: '' })).not.toContain('mdi-');
+    });
+
+    it('draws the preset values over the widget data', () => {
+        expect(preview({ designStyle: 'material3', md3ButtonVariant: 'filled' }, { md3ButtonVariant: 'outlined' })).toContain('mdw-md3-button--outlined');
+    });
+
+    it('drops a key the preset sets to null', () => {
+        expect(preview({ designStyle: 'material3', md3ButtonVariant: 'tonal' }, { md3ButtonVariant: null })).toContain('mdw-md3-button--filled');
+    });
+});
+
+describe('icon button preset preview', () => {
+    const preview = (kind: 'state' | 'slider', rxData: Record<string, unknown>, values: Record<string, string | number | boolean | null> = {}, states: Record<string, unknown> = {}): string => {
+        const Button = createButtonClass({ id: `test-icon-preview-${kind}`, name: 'preview', kind, layout: 'icon', label: kind, icon: 'gauge' });
+        const instance = fixture<{ state: unknown; renderPreview: (values: Record<string, string | number | boolean | null>) => React.JSX.Element }>(new Button(fixture<ConstructorParameters<typeof Button>[0]>({ context: {} })));
+        instance.state = { rxData, values: states };
+        return renderToStaticMarkup(instance.renderPreview(values));
+    };
+
+    // Without a datapoint the ring would sit at its minimum and show nothing of the preset.
+    it('draws the slider ring at 60 % of its range while the widget has no value', () => {
+        expect(preview('slider', {})).toContain('aria-valuenow="60"');
+        expect(preview('slider', { valueOff: 10, valueOn: 20 })).toContain('aria-valuenow="16"');
+    });
+
+    it('keeps the slider value of the datapoint', () => {
+        expect(preview('slider', { oid: 'test.0.dim' }, {}, { 'test.0.dim.val': 25 })).toContain('aria-valuenow="25"');
+    });
+
+    it('draws the preset variant', () => {
+        expect(preview('state', { designStyle: 'material3' }, { md3IconButtonVariant: 'outlined' })).toContain('mdw-md3-icon-button--outlined');
+    });
+});
+
+describe('button preset field', () => {
+    const presetField = (layout: 'default' | 'vertical' | 'icon', kind: 'toggle' | 'slider' = 'toggle') => {
+        const Button = fixture<{ getWidgetInfo: () => RxWidgetInfo }>(createButtonClass({ id: `test-field-${layout}-${kind}`, name: 'field', kind, layout, label: kind, icon: 'pencil' }));
+        const common = Button.getWidgetInfo().visAttrs.find(group => group.name === 'common');
+        return common?.fields.find(field => 'presets' in field) as { name?: string } | undefined;
+    };
+
+    it('puts one list on the horizontal and one on the vertical buttons', () => {
+        expect(presetField('default')?.name).toBe('presets_button');
+        expect(presetField('vertical')?.name).toBe('presets_buttonVertical');
+    });
+
+    // Different field names keep a mixed selection from writing ring keys into an action icon button.
+    it('gives the icon buttons one list and the icon button slider its own', () => {
+        expect(presetField('icon')?.name).toBe('presets_iconButton');
+        expect(presetField('icon', 'slider')?.name).toBe('presets_iconButtonSlider');
     });
 });

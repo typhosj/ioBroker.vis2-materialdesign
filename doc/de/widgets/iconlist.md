@@ -75,6 +75,16 @@ Schlüssel weichen von den Editor-Feldern ab: `objectId`, `text`, `subText`,
 `visibilityConditionValue` heißen wie im Editor. Über 100 Einträge werden
 abgeschnitten.
 
+**Vorlagen** (siehe [Vorlage verwenden](../README.md#vorlage-verwenden))
+
+- **Standard** – zurück zu den Vorgaben: Symbol über dem Text, ohne Rahmen.
+- **Karten** – jeder Eintrag auf einer eigenen Karte.
+- **Umrandet** – jeder Eintrag in einem dünnen Rahmen.
+- **Symbol neben Text** – Symbol links, Text rechts; braucht breitere Einträge.
+- **Große Symbole** – Symbole in 36 px.
+
+Solange keine Zeile eine eigene Beschriftung hat, zeigt die Vorschau drei Beispielzeilen. Eine Liste aus JSON zeigt, was im Datenpunkt steht.
+
 ## Nur lesen, Verriegeln und PIN
 
 **Nur lesen** lässt sich an einen State binden: Das Kontrollkästchen daneben und das Bindungssymbol von VIS 2 schalten das Feld auf eine Bindung um. `{0_userdata.0.automatik}` sperrt das Widget, solange der State an ist; `{a:0_userdata.0.automatik;!a}` kehrt das um und sperrt es, solange der State aus ist. Ein gebundener Text `true` oder `1` zählt als an. Gilt je Eintrag. Nur lesen gewinnt immer über die Verriegelung: Ein schreibgeschütztes Widget reagiert auf nichts und öffnet keine PIN-Tafel. Ein schreibgeschütztes Widget zeigt kein Schloss. Die Auto-Füllung setzt den Haken nur bei einem nicht beschreibbaren Objekt und überschreibt nie eine Bindung.

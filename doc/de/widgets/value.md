@@ -65,6 +65,12 @@ Die Gruppen **Layout**, **Logikwert Formatierung**, **Verknüpfter Wert** und
 unabhängig vom gewählten Zieltyp. Ein Widget, das solche Werte bereits enthält,
 zeigt sie auch ohne den Schalter.
 
+**Vorlagen** (siehe [Vorlage verwenden](../README.md#vorlage-verwenden))
+
+- **Standard** – zurück zu den Vorgaben: Name links, Wert direkt dahinter.
+- **Kompakt** – kleines Symbol, kleine Schrift, Wert rechtsbündig; für lange Listen.
+- **Hervorgehoben** – großer Wert und großes Symbol, blinkt bei Änderung; braucht etwa 40 px Höhe.
+
 ## Gestaltungsstil
 
 Die Stile **Klassisch** (links) und **Material 3** (rechts) nebeneinander, siehe

@@ -4,6 +4,8 @@ import type { RxWidgetInfo, WidgetData } from '@iobroker/types-vis-2';
 
 import { renderIcon } from './MaterialDesignButtons';
 import { fill, withAutoFill } from './deviceFill';
+import type { PresetValues } from './previewRegistry';
+import { applyPreset, withPresets, withSampleRows, type PreviewSample, type WidgetPreset } from './widgetPresets';
 import { MAX_DYNAMIC_ITEMS, nextWidgetUid, squarePreview, RenderProps, VisWidget, accessibleText, boundedCount, createInfo, designStyle, indexedFields, designStyleClasses, iconField, inkOn, legacyInk, legacyInkMuted, legacyOutline, legacySurface, itemCount, m3Switch, safeWidgetUrl, setStateValue, writeActionValue, sizeCss, stateValue, sanitizeHtml, boolValue as b, numberValue as n, textValue as s } from './widgetUtils';
 
 type Data = Record<string, unknown> & { listItemDataMethod?: string; countListItems?: number; json_string_oid?: string };
@@ -141,16 +143,34 @@ const listCss = '.materialdesign-list .mdc-list{list-style:none;margin:0;padding
     + '.materialdesign-list.mdw-style-material3 .materialdesign-list-card{border-radius:var(--md-sys-shape-corner-medium);box-shadow:var(--md-sys-elevation-level1)}'
     + '.materialdesign-list.mdw-style-material3 .materialdesign-list-card--outlined{background:var(--md-sys-color-surface);border:1px solid var(--md-sys-color-outline-variant);box-shadow:none}';
 
+export const listPresets: readonly WidgetPreset[] = [
+    { id: 'standard', label: 'presetListStandard', description: 'presetListStandardDesc', values: { listLayout: null, listItemHeight: null } },
+    { id: 'card', label: 'presetListCard', description: 'presetListCardDesc', values: { listLayout: 'card' } },
+    { id: 'outlined', label: 'presetListOutlined', description: 'presetListOutlinedDesc', values: { listLayout: 'cardOutlined' } },
+    { id: 'compact', label: 'presetListCompact', description: 'presetListCompactDesc', values: { listItemHeight: 40 } },
+    { id: 'roomy', label: 'presetListRoomy', description: 'presetListRoomyDesc', values: { listItemHeight: 64 } },
+];
+
+export const listSample: PreviewSample = { data: { countListItems: 3, label0: 'presetSampleKitchen', label1: 'presetSampleBathroom', label2: 'presetSampleOffice', listImage0: 'silverware-fork-knife', listImage1: 'shower', listImage2: 'desk', rightLabel0: '21 °C', rightLabel1: '23 °C', rightLabel2: '20 °C' }, translated: ['label0', 'label1', 'label2'] };
+
 export default class MaterialDesignList extends VisWidget {
     private readonly uid = nextWidgetUid();
     private listRef = React.createRef<HTMLUListElement>();
     private lastRowSignature = '';
-    static getWidgetInfo(): RxWidgetInfo { return { ...createInfo('tplVis2-materialdesign-List', 'List', withAutoFill(attrs, autoFillMap), ['listHeader', 'listItemLayout', 'color', 'font', 'fontSize']), visPrev: squarePreview('F0279'), visDefaultStyle: { width: 400, height: 270 } }; }
+    static getWidgetInfo(): RxWidgetInfo { return { ...withPresets(createInfo('tplVis2-materialdesign-List', 'List', withAutoFill(attrs, autoFillMap), ['listHeader', 'listItemLayout', 'color', 'font', 'fontSize']), listPresets, listSample, 'list'), visPrev: squarePreview('F0279'), visDefaultStyle: { width: 400, height: 270 } }; }
     getWidgetInfo(): RxWidgetInfo { return MaterialDesignList.getWidgetInfo(); }
     private feedback(data: Data): void { if (n(data.vibrateOnMobilDevices, 50) > 0) navigator.vibrate?.(n(data.vibrateOnMobilDevices, 50)); if (b(data.clickSoundPlay)) { const audio = new Audio('widgets/vis2-materialdesign/materialdesign-widgets-click-sound.mp3'); audio.volume = Math.max(0, Math.min(1, n(data.clickSoundVolume, .5))); void audio.play().catch(() => undefined); } }
     private activate(data: Data, value: unknown, current: unknown, row: Item): void { const type = s(data.listType); if (type.endsWith('_readonly') || type === 'text') return; this.feedback(data); if (type === 'checkbox' || type === 'switch') setStateValue(this.props, row.objectId, value as ioBroker.StateValue); else if (type === 'buttonToggle') setStateValue(this.props, row.objectId, !current); else if (type === 'buttonState') writeActionValue(this.props, row.objectId, s(row.buttonStateValue)); else if (type === 'buttonNav') this.props.context?.changeView?.(row.buttonNavView); else if (type === 'buttonLink') { const href = safeWidgetUrl(row.buttonLink); if (href) window.open(href, '_blank', 'noopener,noreferrer'); } }
     renderWidgetBody(props: RenderProps): React.JSX.Element {
-        super.renderWidgetBody(props); const data = this.state.rxData as unknown as Data;
+        super.renderWidgetBody(props); return this.renderBody(this.state.rxData as unknown as Data, true);
+    }
+
+    renderPreview(values: PresetValues): React.JSX.Element {
+        return this.renderBody(withSampleRows(applyPreset(this.state.rxData as unknown as Data, values), listSample), false);
+    }
+
+    /** `live` is false in the preset preview: it must not take over `listRef` or scroll the widget. */
+    private renderBody(data: Data, live: boolean): React.JSX.Element {
         const isM3 = designStyle(data) === 'material3';
         const m3 = (v: unknown, token: string): string | undefined => s(v) || (isM3 ? token : undefined);
         const m3f = (v: unknown, token: string, fb: string): string => s(v) || (isM3 ? token : fb);
@@ -160,7 +180,7 @@ export default class MaterialDesignList extends VisWidget {
         if (data.listItemDataMethod === 'jsonStringObject') { try { const value = JSON.parse(s(stateValue(this.state, s(data.json_string_oid)), '[]')); json = Array.isArray(value) ? value : []; } catch (e) { json = [{ text: `<font color="red"><b>Error in JSON string</b></font>`, subText: String(e) }]; } }
         const rows = json ? json.slice(0, MAX_DYNAMIC_ITEMS).map((row, index) => item(data, index, row)) : Array.from({ length: boundedCount(data.countListItems, 1) }, (_, index) => item(data, index)); const type = s(data.listType, 'text');
         const vars = { '--materialdesign-color-card-outline': m3f(data.colorListItemDivider, 'var(--md-sys-color-outline-variant)', legacyOutline(isDark)), '--materialdesign-color-list-background': s(data.listBackground, 'transparent'), '--materialdesign-color-card-background': m3f(data.listBackground, 'var(--md-sys-color-surface-container-low)', legacySurface(isDark)), '--materialdesign-color-list-item-hover': s(data.colorListItemHover), '--materialdesign-color-list-item-text': s(data.colorListItemText), '--materialdesign-color-list-item-text-secondary': s(data.colorListItemTextSecondary), '--materialdesign-color-list-item-text-right': s(data.colorListItemTextRight), '--materialdesign-color-list-item-text-secondary-right': s(data.colorListItemTextSecondaryRight), '--materialdesign-color-list-item-header': s(data.colorListItemHeaders), '--materialdesign-color-list-item-divider': s(data.colorListItemDivider), '--materialdesign-font-list-item-text': s(data.listItemFont), '--materialdesign-font-list-item-text-secondary': s(data.listItemSubFont), '--materialdesign-font-list-item-text-right': s(data.listItemRightFont), '--materialdesign-font-list-item-text-secondary-right': s(data.listItemSubRightFont), '--materialdesign-font-list-item-header': s(data.listItemHeaderFont) } as React.CSSProperties;
-        const content = <ul ref={this.listRef} className={`mdc-list materialdesign-list-container${type === 'text' ? ' mdc-list--non-interactive' : ''}`} style={{ flex: '0 1 auto', maxHeight: '100%', minHeight: 0, overflowX: 'hidden', overflowY: b(data.showScrollbar, true) ? 'auto' : undefined }}>{rows.map((row, index) => { const current = stateValue(this.state, row.objectId); const active = current === true || current === 'true' || current === 1 || current === '1'; const readonly = type.endsWith('_readonly'); const image = active ? row.imageActive : row.image; const color = active ? row.imageActiveColor : row.imageColor; const iconColor = color || (isM3 ? 'var(--md-sys-color-primary)' : '#44739e'); const labelId = `mdw-list-${this.uid}-${index}-label`, subId = `mdw-list-${this.uid}-${index}-sub`; const hasLabel = !!accessibleText(row.text, ''); const toggleName = { describedBy: row.subText ? subId : undefined, label: hasLabel ? undefined : `Item ${index}`, labelledBy: hasLabel ? labelId : undefined }; const control = type.startsWith('checkbox') ? listToggle('checkbox', active, readonly, data, checked => this.activate(data, checked, current, row), isM3, toggleName, isDark) : type.startsWith('switch') ? listToggle('switch', active, readonly, data, checked => this.activate(data, checked, current, row), isM3, toggleName, isDark) : null; const interactive = !control && !readonly && type !== 'text'; const pSz = fontSizeStyle(data.listItemTextSize), sSz = fontSizeStyle(data.listItemSubTextSize), rSz = fontSizeStyle(data.listItemTextRightSize), rsSz = fontSizeStyle(data.listItemSubTextRightSize), hSz = fontSizeStyle(data.listItemHeaderTextSize); const controlFirst = s(data.listControlPosition, 'left') === 'left'; const controlGap = n(data.distanceBetweenControlAndText) || undefined;
+        const content = <ul ref={live ? this.listRef : undefined} className={`mdc-list materialdesign-list-container${type === 'text' ? ' mdc-list--non-interactive' : ''}`} style={{ flex: '0 1 auto', maxHeight: '100%', minHeight: 0, overflowX: 'hidden', overflowY: b(data.showScrollbar, true) ? 'auto' : undefined }}>{rows.map((row, index) => { const current = stateValue(this.state, row.objectId); const active = current === true || current === 'true' || current === 1 || current === '1'; const readonly = type.endsWith('_readonly'); const image = active ? row.imageActive : row.image; const color = active ? row.imageActiveColor : row.imageColor; const iconColor = color || (isM3 ? 'var(--md-sys-color-primary)' : '#44739e'); const labelId = `mdw-list-${this.uid}-${index}-label`, subId = `mdw-list-${this.uid}-${index}-sub`; const hasLabel = !!accessibleText(row.text, ''); const toggleName = { describedBy: row.subText ? subId : undefined, label: hasLabel ? undefined : `Item ${index}`, labelledBy: hasLabel ? labelId : undefined }; const control = type.startsWith('checkbox') ? listToggle('checkbox', active, readonly, data, checked => this.activate(data, checked, current, row), isM3, toggleName, isDark) : type.startsWith('switch') ? listToggle('switch', active, readonly, data, checked => this.activate(data, checked, current, row), isM3, toggleName, isDark) : null; const interactive = !control && !readonly && type !== 'text'; const pSz = fontSizeStyle(data.listItemTextSize), sSz = fontSizeStyle(data.listItemSubTextSize), rSz = fontSizeStyle(data.listItemTextRightSize), rsSz = fontSizeStyle(data.listItemSubTextRightSize), hSz = fontSizeStyle(data.listItemHeaderTextSize); const controlFirst = s(data.listControlPosition, 'left') === 'left'; const controlGap = n(data.distanceBetweenControlAndText) || undefined;
         // Only the leading meta element may carry `margin-left: auto`. With it on both, flexbox
         // splits the free space evenly and the control floats in the middle of the row.
         const controlNode = control ? <span key="control" className="mdc-list-item__meta" style={{ alignItems: 'center', display: 'flex', marginLeft: controlFirst ? 'auto' : controlGap, marginRight: controlFirst ? controlGap : undefined }}>{control}</span> : null;
@@ -185,7 +205,7 @@ export default class MaterialDesignList extends VisWidget {
         ].filter(Boolean).join('');
         // Neue Zeilen -> wieder nach oben, wenn der Nutzer das so eingestellt hat.
         const signature = rows.map(row => `${row.objectId}|${row.text}`).join('\n');
-        if (signature !== this.lastRowSignature) {
+        if (live && signature !== this.lastRowSignature) {
             this.lastRowSignature = signature;
             if (b(data.scrollToTopOnChanges) && this.listRef.current) this.listRef.current.scrollTop = 0;
         }

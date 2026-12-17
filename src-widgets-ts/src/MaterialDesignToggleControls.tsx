@@ -5,6 +5,8 @@ import type { RxWidgetInfo, VisRxWidgetProps } from '@iobroker/types-vis-2';
 import { renderIcon, m3ColorExplicit } from './MaterialDesignButtons';
 import { fill, withAutoFill } from './deviceFill';
 import { WidgetLock, lockPinField, type LockData } from './widgetLock';
+import type { PresetValues } from './previewRegistry';
+import { applyPreset, withPresets, withSamples, type PreviewSample, type WidgetPreset } from './widgetPresets';
 import { boolValue, isReadOnly, nextWidgetUid, squarePreview, RenderProps, VisWidget, createInfo, designStyle, designStyleClasses, iconField, inkOn, legacyInkMuted, m3Switch, parseActionValue, sizeCss, stateValue, stringValue } from './widgetUtils';
 
 export interface ToggleControlData extends LockData {
@@ -171,6 +173,26 @@ function feedback(data: ToggleControlData): void {
     }
 }
 
+const labelPresets: readonly WidgetPreset[] = [
+    { id: 'row', label: 'presetToggleRow', description: 'presetToggleRowDesc', values: { labelPosition: 'left' } },
+    { id: 'controlOnly', label: 'presetToggleControlOnly', description: 'presetToggleControlOnlyDesc', values: { labelPosition: 'off' } },
+    { id: 'largeText', label: 'presetToggleLargeText', description: 'presetToggleLargeTextDesc', values: { valueFontSize: 20 } },
+];
+
+export const checkboxPresets: readonly WidgetPreset[] = [
+    { id: 'standard', label: 'presetToggleStandard', description: 'presetToggleStandardDesc', values: { labelPosition: null, valueFontSize: null } },
+    ...labelPresets,
+];
+
+// Its own list: only the switch has md3SwitchIcon, and a mixed selection must not write it into a checkbox.
+export const switchPresets: readonly WidgetPreset[] = [
+    { id: 'standard', label: 'presetToggleStandard', description: 'presetToggleStandardDesc', values: { labelPosition: null, valueFontSize: null, md3SwitchIcon: null } },
+    ...labelPresets,
+    { id: 'withIcon', label: 'presetSwitchWithIcon', description: 'presetSwitchWithIconDesc', values: { md3SwitchIcon: true } },
+];
+
+export const toggleSample: PreviewSample = { data: { labelFalse: 'presetSampleButton' }, translated: ['labelFalse'] };
+
 function preview(def: ControlDefinition): string {
     return squarePreview(def.kind === 'switch' ? 'F0A1A' : 'F0135');
 }
@@ -186,7 +208,7 @@ export function createToggleControlClass(def: ControlDefinition): typeof VisWidg
 
         static getWidgetInfo(): RxWidgetInfo {
             return {
-                ...createInfo(def.id, def.name, withAutoFill(attrs(def.kind), autoFillMap), ['color', 'lock']),
+                ...withPresets(createInfo(def.id, def.name, withAutoFill(attrs(def.kind), autoFillMap), ['color', 'lock']), def.kind === 'switch' ? switchPresets : checkboxPresets, toggleSample, def.kind),
                 visPrev: preview(def),
                 visDefaultStyle: {
                     width: def.kind === 'switch' ? 80 : 76,
@@ -211,8 +233,16 @@ export function createToggleControlClass(def: ControlDefinition): typeof VisWidg
 
         renderWidgetBody(props: RenderProps): React.JSX.Element {
             super.renderWidgetBody(props);
-            const data = this.state.rxData as ToggleControlData;
-            const on = isOn(stateValue(this.state, data.oid || ''), data);
+            return this.renderBody(this.state.rxData);
+        }
+
+        renderPreview(values: PresetValues): React.JSX.Element {
+            return this.renderBody(withSamples(applyPreset(this.state.rxData as ToggleControlData, values), toggleSample), true);
+        }
+
+        // The preview draws every tile on, whatever the state: the switch icon only shows while on.
+        private renderBody(data: ToggleControlData, forceOn = false): React.JSX.Element {
+            const on = forceOn || isOn(stateValue(this.state, data.oid || ''), data);
             const isM3 = designStyle(data as Record<string, unknown>) === 'material3';
             const m3 = (explicitValue: unknown, token: string): string => (m3ColorExplicit(explicitValue) ? String(explicitValue) : token);
             const locked = this.lock.isLocked(this.lock.options(data));

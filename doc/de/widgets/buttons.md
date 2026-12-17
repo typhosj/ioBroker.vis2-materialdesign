@@ -86,6 +86,14 @@ Farbe aus **Farben** gewinnt:
 - *Primärfarbe* überschreibt *Hintergrund*, im aktiven Zustand gewinnt *aktiver Hintergrund*.
 - *sekundäre Farbe* überschreibt *Bildfarbe* (und die Beschriftungsfarbe, solange keine gesetzt ist).
 
+**Vorlagen** (siehe [Vorlage verwenden](../README.md#vorlage-verwenden))
+
+- **Standard** – zurück zu Stil und Größen der Vorgabe.
+- **Dezent** – gefüllt ohne Schatten; in Material 3 die sanfte Zweitfarbe.
+- **Umrandet** – nur ein Rahmen, keine Füllung.
+- **Nur Text** – weder Rahmen noch Füllung; für Tasten auf einer Karte.
+- **Groß** – größeres Symbol und größerer Text; braucht etwa 40 px Höhe.
+
 ## Nur lesen, Verriegeln und PIN
 
 **Nur lesen** lässt sich an einen State binden: Das Kontrollkästchen daneben und das Bindungssymbol von VIS 2 schalten das Feld auf eine Bindung um. `{0_userdata.0.automatik}` sperrt das Widget, solange der State an ist; `{a:0_userdata.0.automatik;!a}` kehrt das um und sperrt es, solange der State aus ist. Ein gebundener Text `true` oder `1` zählt als an. Gilt für die Toggle-Variante (Art Schalter und Schieber). Nur lesen gewinnt immer über die Verriegelung: Ein schreibgeschütztes Widget reagiert auf nichts und öffnet keine PIN-Tafel. Ein schreibgeschütztes Widget zeigt kein Schloss. Die Auto-Füllung setzt den Haken nur bei einem nicht beschreibbaren Objekt und überschreibt nie eine Bindung.

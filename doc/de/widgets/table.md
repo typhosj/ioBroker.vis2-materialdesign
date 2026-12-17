@@ -74,6 +74,16 @@ untereinander erscheinen, ohne sie vorher in ein JSON zu schreiben, ist die
 [Liste](list.md) mit Bindungen in den Zeilentexten der kürzere Weg, siehe
 [Werte in Texten anzeigen](../README.md#werte-in-texten-anzeigen).
 
+**Vorlagen** (siehe [Vorlage verwenden](../README.md#vorlage-verwenden))
+
+- **Standard** – zurück zu den Vorgaben: Tabelle mit Kopfzeile, ohne Karte.
+- **Karte** – die Tabelle auf einer erhabenen Karte.
+- **Umrandet** – die Tabelle in einem dünnen Rahmen.
+- **Kompakt** – niedrigere Zeilen, es passen mehr hinein.
+- **Ohne Kopfzeile** – nur die Zeilen, keine Spaltentitel.
+
+Solange die Tabelle keine Zeilen hat, zeigt die Vorschau drei Beispielzeilen.
+
 ## Gestaltungsstil
 
 Die Stile **Klassisch** (links) und **Material 3** (rechts) nebeneinander, siehe

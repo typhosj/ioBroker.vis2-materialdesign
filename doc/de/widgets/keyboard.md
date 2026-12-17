@@ -95,6 +95,14 @@ Tastenschrift, das Symbol in der Hintergrundfarbe;
 die Taste zum Schließen (⌄) liegt unten links neben `?123`. Nicht gesetzte Farben folgen dem
 Material-3-Theme.
 
+**Vorlagen** (siehe [Vorlage verwenden](../README.md#vorlage-verwenden))
+
+- **Standard** – zurück zu den Vorgaben: Text 18 px, Abstand 6 px, abgerundete Tasten.
+- **Kompakt** – kleinerer Text, engere Tasten; für ein kleines Panel.
+- **Groß** – größerer Text und Abstände; für ein Wandtablet.
+- **Eckig** – eckige Tasten dicht an dicht.
+- **Rund** – stark abgerundete Tasten.
+
 ## Gestaltungsstil
 
 Die Stile **Klassisch** (links) und **Material 3** (rechts) nebeneinander, siehe

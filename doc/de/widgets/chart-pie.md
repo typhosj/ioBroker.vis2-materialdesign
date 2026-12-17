@@ -57,6 +57,15 @@ außer dass `valueText` vom Kreisdiagramm nicht benötigt wird.
 - Tooltip-Minimal- und Maximalstellen formatieren nur automatisch erzeugte Tooltip-Werte. Ein eigener `tooltipText` ersetzt diese Ausgabe.
 - Legende und Diagramm teilen sich den verfügbaren Platz. Bei vielen Abschnitten eignet sich eine Position oben oder unten mit breiterem Widget.
 
+**Vorlagen** (siehe [Vorlage verwenden](../README.md#vorlage-verwenden))
+
+- **Standard** – zurück zu den Vorgaben: volle Torte mit Werten auf den Stücken.
+- **Ring** – ein Ring mit Loch in der Mitte.
+- **Schmaler Ring** – ein schmaler Ring um ein großes Loch.
+- **Legende** – Namen in einer Legende neben der Torte, keine Werte auf den Stücken.
+
+Solange kein Datensatz einen Wert hat, zeigt die Vorschau vier Beispielräume.
+
 ## Gestaltungsstil
 
 Die Stile **Klassisch** (links) und **Material 3** (rechts) nebeneinander, siehe

@@ -49,6 +49,14 @@ Die Gruppen **Farben** und **Verriegeln** erscheinen erst, wenn in **Allgemein**
 der Schalter **Erweiterte Optionen anzeigen** gesetzt ist. Vibration und
 Klickton stehen nicht in einer eigenen Gruppe, sondern unten in **Allgemein**.
 
+**Vorlagen** (siehe [Vorlage verwenden](../README.md#vorlage-verwenden))
+
+- **Standard** – zurück zu Stil und Größen der Vorgabe.
+- **Dezent** – gefüllt ohne Schatten; in Material 3 die sanfte Zweitfarbe.
+- **Umrandet** – nur ein Rahmen, keine Füllung.
+- **Nur Text** – weder Rahmen noch Füllung; für Tasten auf einer Karte.
+- **Groß** – größeres Symbol und größerer Text; braucht etwa 64 px Höhe.
+
 ## Gestaltungsstil
 
 Die Stile **Klassisch** (links) und **Material 3** (rechts) nebeneinander, siehe

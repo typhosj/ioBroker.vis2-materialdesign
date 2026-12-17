@@ -54,6 +54,22 @@ Die Variante **Slider** macht aus dem Button einen kreisförmigen Wert-Slider:
 
 Unterstützt werden Material-Design-Iconnamen, lokale Bilder, URLs und Data-URLs.
 
+**Vorlagen** (siehe [Vorlage verwenden](../README.md#vorlage-verwenden))
+
+- **Standard** – zurück zu Variante und Symbolgröße der Vorgabe.
+- **Gefüllt** – gefüllter Kreis in der Primärfarbe; nur Material 3.
+- **Dezent** – Kreis in der sanften Zweitfarbe; nur Material 3.
+- **Umrandet** – Ring um das Symbol, keine Füllung; nur Material 3.
+- **Großes Symbol** – Symbol 32 px statt 26 px.
+
+Die Variante *Slider* hat eigene Vorlagen:
+
+- **Standard** – zurück zu den Vorgaben: voller Ring, sichtbar bei Hover oder Berührung.
+- **Ring immer** – der Ring bleibt sichtbar und zeigt den Wert auf einen Blick.
+- **Anzeige** – sichtbarer Ring mit Lücke unten, wie eine Skala.
+- **Kräftig** – sichtbarer, dickerer Ring.
+- **Abdunkeln** – das Symbol verblasst mit dem Wert, wie eine Lampe dimmt.
+
 ## Gestaltungsstil
 
 Die Stile **Klassisch** (links) und **Material 3** (rechts) nebeneinander, siehe

@@ -8,6 +8,9 @@ import { m3ColorExplicit, renderIcon } from './MaterialDesignButtons';
 import { cleanColor, num } from './MaterialDesignProgress';
 import { fill, withAutoFill } from './deviceFill';
 import { WidgetLock, lockGroup, lockIcon, type LockData, type LockOptions } from './widgetLock';
+import { inputFieldPresets } from './inputFieldPresets';
+import type { PresetValues } from './previewRegistry';
+import { applyPreset, withPresets, withSamples, type PreviewSample } from './widgetPresets';
 import { nextWidgetUid, squarePreview, RenderProps, VisWidget, createInfo, indexedFields, itemCount, designStyle, designStyleClasses, iconField, legacyInk, legacyInkMuted, legacyOutline, legacySurface, ownCssVariables, isReadOnly, sizeCss, stateValue, stringValue } from './widgetUtils';
 
 interface SelectData extends LockData {
@@ -355,6 +358,9 @@ function itemFromData(
     };
 }
 
+// No value: it shows only through a matching menu entry, and the entries are indexed fields.
+export const selectSample: PreviewSample = { data: { inputLabelText: 'presetSampleMode' }, translated: ['inputLabelText'] };
+
 function items(data: SelectData, states?: unknown): SelectItem[] {
     if (data.listDataMethod === 'jsonStringObject') {
         try {
@@ -573,7 +579,6 @@ export default class MaterialDesignSelect extends VisWidget {
     componentDidMount(): void {
         super.componentDidMount();
         this.lock.mount();
-        this.widDiv?.style.setProperty('overflow', 'visible', 'important');
         this.rootRef.current?.parentElement?.style.setProperty('overflow', 'visible', 'important');
         this.rootRef.current?.parentElement?.parentElement?.style.setProperty('overflow', 'visible', 'important');
         // Not in the editor: a field grabbing the focus while someone arranges widgets is a nuisance.
@@ -596,7 +601,7 @@ export default class MaterialDesignSelect extends VisWidget {
 
     static getWidgetInfo(): RxWidgetInfo {
         return {
-            ...createInfo('tplVis2-materialdesign-Select', 'Select', withAutoFill(attrs, autoFillMap), ['inputLayout', 'inputAppendix', 'inputSubText', 'counter', 'icons', 'selectListLayout', 'lock']),
+            ...withPresets(createInfo('tplVis2-materialdesign-Select', 'Select', withAutoFill(attrs, autoFillMap), ['inputLayout', 'inputAppendix', 'inputSubText', 'counter', 'icons', 'selectListLayout', 'lock']), inputFieldPresets, selectSample, 'inputField'),
             visPrev: squarePreview('F1400'),
             visDefaultStyle: { width: 150, height: 38 },
         };
@@ -609,18 +614,27 @@ export default class MaterialDesignSelect extends VisWidget {
     renderWidgetBody(props: RenderProps): React.JSX.Element {
         super.renderWidgetBody(props);
         const data = this.state.rxData as unknown as SelectData;
-        const readOnly = isReadOnly(data);
-        const opts = this.lock.options(data);
-        const locked = this.lock.isLocked(opts);
-        const blocked = readOnly || locked;
         if (data.listDataMethod === 'multistatesObject' && data.oid) this.loadObjectStates(data.oid);
-        const list = items(data, this.objectStates);
         const state = stateValue(this.state, data.oid || '');
         if (state !== this.seenStateValue) {
             this.seenStateValue = state;
             this.localValue = undefined;
         }
-        const current = this.localValue ?? state;
+        return this.renderBody(data, this.localValue ?? state);
+    }
+
+    // The value being typed or picked stays out: the preview shows what the datapoint holds.
+    renderPreview(values: PresetValues): React.JSX.Element {
+        const data = applyPreset(this.state.rxData as unknown as SelectData, values);
+        return this.renderBody(withSamples(data, selectSample), stateValue(this.state, data.oid || ''));
+    }
+
+    private renderBody(data: SelectData, current: ioBroker.StateValue | undefined): React.JSX.Element {
+        const readOnly = isReadOnly(data);
+        const opts = this.lock.options(data);
+        const locked = this.lock.isLocked(opts);
+        const blocked = readOnly || locked;
+        const list = items(data, this.objectStates);
         const selected = list.find(item => String(item.value) === String(current));
         const write = this.isAutocomplete && data.inputMode === 'write';
         const minChars = this.isAutocomplete ? Math.max(0, num(data.autocompleteMinChars, 0)) : 0;

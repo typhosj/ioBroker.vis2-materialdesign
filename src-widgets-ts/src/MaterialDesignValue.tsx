@@ -5,6 +5,8 @@ import type { RxWidgetInfo, VisRxWidgetProps, VisRxWidgetState } from '@iobroker
 import { squarePreview, BaseRxData, RenderProps, VisWidget, createInfo, designStyle, designStyleClasses, iconField, numberValue, optionalNumber, sizeCss, stateValue, type StateField, formatMoment, formatDurationTokens, humanizeDuration, visLocale, sanitizeHtml, stringValue } from './widgetUtils';
 import { renderIcon } from './MaterialDesignButtons';
 import { fill, withAutoFill } from './deviceFill';
+import type { PresetValues } from './previewRegistry';
+import { applyPreset, isSetValue, withPresets, withSamples, type PreviewSample, type WidgetPreset } from './widgetPresets';
 
 export interface ValueData extends BaseRxData {
     valueAttribute?: string;
@@ -65,6 +67,34 @@ const autoFillMap = {
         fill.boolText('textOnTrue', true),
         fill.boolText('textOnFalse', false),
     ],
+};
+
+// Look only: no colors (the theme gives them) and no content (the datapoint gives it).
+export const valuePresets: readonly WidgetPreset[] = [
+    {
+        id: 'standard',
+        label: 'presetValueStandard',
+        description: 'presetValueStandardDesc',
+        values: { textAlign: null, valueLabelWidth: null, valuesFontSize: null, prepandTextFontSize: null, appendTextFontSize: null, iconHeight: null, iconPosition: null, changeEffectEnabled: null },
+    },
+    {
+        id: 'compact',
+        label: 'presetValueCompact',
+        description: 'presetValueCompactDesc',
+        values: { textAlign: 'end', valueLabelWidth: 4, valuesFontSize: 14, prepandTextFontSize: 12, appendTextFontSize: 12, iconHeight: 18, iconPosition: 'left', changeEffectEnabled: false },
+    },
+    {
+        id: 'prominent',
+        label: 'presetValueProminent',
+        description: 'presetValueProminentDesc',
+        values: { textAlign: 'end', valueLabelWidth: 8, valuesFontSize: 22, prepandTextFontSize: 13, appendTextFontSize: 13, iconHeight: 32, iconPosition: 'left', changeEffectEnabled: true },
+    },
+];
+
+export const valueSample: PreviewSample = {
+    data: { prepandText: 'presetSampleRoom', valueLabelUnit: '°C', image: 'thermometer' },
+    translated: ['prepandText'],
+    value: 21.5,
 };
 
 const attrs: RxWidgetInfo['visAttrs'] = [
@@ -232,7 +262,7 @@ export function formatNumber(value: unknown, data: ValueData): string {
         minimumFractionDigits: min,
         maximumFractionDigits: max,
     }).format(numeric);
-    return `${formatted}${data.valueLabelUnit ? ` ${data.valueLabelUnit}` : ''}`;
+    return `${formatted}${data.valueLabelUnit ? `\u00a0${data.valueLabelUnit}` : ''}`;
 }
 
 export function formatBoolean(value: unknown, data: ValueData): string {
@@ -266,7 +296,7 @@ export default class MaterialDesignValue extends VisWidget {
 
     static getWidgetInfo(): RxWidgetInfo {
         return {
-            ...createInfo('tplVis2-materialdesign-value', 'Value', withAutoFill(attrs, autoFillMap), ['layout', 'formatBoolean', 'formatLinked', 'changeEffect']),
+            ...withPresets(createInfo('tplVis2-materialdesign-value', 'Value', withAutoFill(attrs, autoFillMap), ['layout', 'formatBoolean', 'formatLinked', 'changeEffect']), valuePresets, valueSample, 'value'),
             visPrev: squarePreview('F0199'),
             visDefaultStyle: {
                 width: 100,
@@ -321,6 +351,20 @@ export default class MaterialDesignValue extends VisWidget {
         if (data.isHiddenOnLoad && value === undefined) {
             return <div className="materialdesign-widget materialdesign-value" style={{ height: '100%', visibility: 'hidden', width: '100%' }} />;
         }
+        return this.renderBody(data, value, inEffect);
+    }
+
+    renderPreview(values: PresetValues): React.JSX.Element {
+        const data = applyPreset(this.state.rxData as ValueData, values);
+        const live = attributeValue(this.state, data);
+        const sampled = withSamples(data, valueSample);
+        // older widgets store the classic blue without an icon; it must not color the sample icon
+        if (!isSetValue(data.image)) delete sampled.imageColor;
+        // Known limit: inEffect=false, so the change effect (animation) does not move in the still preview.
+        return this.renderBody(sampled, isSetValue(live) ? live : valueSample.value, false);
+    }
+
+    private renderBody(data: ValueData, value: unknown, inEffect: boolean): React.JSX.Element {
         const isM3 = designStyle(data as unknown as Record<string, unknown>) === 'material3';
         const m3Text = (resolved: string, token: string): string | undefined =>
             resolved || (isM3 ? token : undefined);

@@ -90,6 +90,15 @@ Das Widget verwendet `axisLabels` als Kategorien. Für echte, direkt aus einer
 History-Instanz geladene Zeitachsen ist das
 [Linienverlaufsdiagramm](chart-line-history.md) vorgesehen.
 
+**Vorlagen** (siehe [Vorlage verwenden](../README.md#vorlage-verwenden))
+
+- **Standard** – zurück zu den Vorgaben: Balken, Rasterlinien und Legende.
+- **Linien** – Linien statt Balken, für Graphen ohne eigenen Typ.
+- **Ohne Raster** – keine Rasterlinien hinter den Graphen.
+- **Ohne Legende** – das Diagramm bekommt die ganze Breite.
+
+Solange der Datenpunkt keinen Graphen enthält, zeigt die Vorschau eine Beispielwoche.
+
 ## Gestaltungsstil
 
 Die Stile **Klassisch** (links) und **Material 3** (rechts) nebeneinander, siehe

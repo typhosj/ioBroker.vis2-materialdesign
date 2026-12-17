@@ -2,6 +2,7 @@
 
 import React, { act } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
+import { renderToStaticMarkup } from 'react-dom/server';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import MaterialDesignAutocomplete from './MaterialDesignAutocomplete';
@@ -1712,5 +1713,20 @@ describe('arrow keys', () => {
         expect(el.getAttribute('aria-activedescendant')).toBe(`${id}-option-0`);
         tap('down', 'enter');
         expect(setValue).toHaveBeenLastCalledWith('x.0.room', '2');
+    });
+});
+
+describe('keyboard presets', () => {
+    it('draws the panel with the preset look', () => {
+        const w = keyboard();
+        const html = renderToStaticMarkup(w.renderPreview({ keyboardFontSize: 24, keyboardKeyRadius: 0 }));
+        expect(html).toContain('materialdesign-keyboard-panel');
+        expect(html).toContain('font-size:24px');
+        expect(html).not.toContain('font-size:18px');
+    });
+
+    it('puts its own list first into the common group', () => {
+        const field = MaterialDesignKeyboard.getWidgetInfo().visAttrs.find(group => group.name === 'common')?.fields[0] as { name?: string };
+        expect(field.name).toBe('presets_keyboard');
     });
 });

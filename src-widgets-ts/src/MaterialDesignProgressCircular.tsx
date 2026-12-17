@@ -3,7 +3,9 @@ import React from 'react';
 import type { RxWidgetInfo, VisRxWidgetProps } from '@iobroker/types-vis-2';
 
 import { ariaLabelField, ariaName, squarePreview, RenderProps, VisWidget, createInfo, designStyle, designStyleClasses, inkOn, legacyInk, sizeCss, stateValue, sanitizeHtml } from './widgetUtils';
-import { ProgressData, cleanColor, num, progressState, progressFillMap } from './MaterialDesignProgress';
+import { ProgressData, cleanColor, num, progressPreviewValue, progressState, progressFillMap } from './MaterialDesignProgress';
+import type { PresetValues } from './previewRegistry';
+import { applyPreset, rangeSample, withPresets, type WidgetPreset } from './widgetPresets';
 import { withAutoFill } from './deviceFill';
 
 
@@ -66,6 +68,14 @@ export function circularGeometry(
     return { size, stroke, radius, circumference, dashOffset };
 }
 
+export const progressCircularPresets: readonly WidgetPreset[] = [
+    { id: 'standard', label: 'presetProgressCircularStandard', description: 'presetProgressCircularStandardDesc', values: { progressCircularWidth: null, progressCircularRotate: null, showValueLabel: null } },
+    { id: 'thin', label: 'presetProgressCircularThin', description: 'presetProgressCircularThinDesc', values: { progressCircularWidth: 2 } },
+    { id: 'bold', label: 'presetProgressCircularBold', description: 'presetProgressCircularBoldDesc', values: { progressCircularWidth: 10 } },
+    { id: 'fromTop', label: 'presetProgressCircularFromTop', description: 'presetProgressCircularFromTopDesc', values: { progressCircularRotate: 270 } },
+    { id: 'ringOnly', label: 'presetProgressCircularRingOnly', description: 'presetProgressCircularRingOnlyDesc', values: { showValueLabel: false } },
+];
+
 export default class MaterialDesignProgressCircular extends VisWidget {
     constructor(props: VisRxWidgetProps) {
         super(props);
@@ -73,7 +83,7 @@ export default class MaterialDesignProgressCircular extends VisWidget {
 
     static getWidgetInfo(): RxWidgetInfo {
         return {
-            ...createInfo('tplVis2-materialdesign-Progress-Circular', 'Progress Circular', withAutoFill(attrs, progressFillMap), ['color']),
+            ...withPresets(createInfo('tplVis2-materialdesign-Progress-Circular', 'Progress Circular', withAutoFill(attrs, progressFillMap), ['color']), progressCircularPresets, rangeSample, 'progressCircular'),
             visPrev: squarePreview('F07AF'),
             visDefaultStyle: { width: 70, height: 70 },
         };
@@ -86,8 +96,16 @@ export default class MaterialDesignProgressCircular extends VisWidget {
     renderWidgetBody(props: RenderProps): React.JSX.Element {
         super.renderWidgetBody(props);
         const data = this.state.rxData as ProgressData;
+        return this.renderBody(data, stateValue(this.state, data.oid));
+    }
+
+    renderPreview(values: PresetValues): React.JSX.Element {
+        const data = applyPreset(this.state.rxData as ProgressData, values);
+        return this.renderBody(data, progressPreviewValue(stateValue(this.state, data.oid), data));
+    }
+
+    private renderBody(data: ProgressData, value: ioBroker.StateValue | undefined): React.JSX.Element {
         const isM3 = designStyle(data as unknown as Record<string, unknown>) === 'material3';
-        const value = stateValue(this.state, data.oid);
         const progress = progressState(value, data, isM3);
         const { style } = this.props as unknown as { style?: { width?: number; height?: number } };
         const { size, stroke, radius, circumference, dashOffset } = circularGeometry(data, progress.percent, style || {});

@@ -87,6 +87,16 @@ sich je ein Icon oder ein Bild samt Größe und Farbe wählen.
 
 Für die Auswahl aus einer Werteliste nutze stattdessen das [Select](select.md)-Widget.
 
+**Vorlagen** (siehe [Vorlage verwenden](../README.md#vorlage-verwenden))
+
+- **Standard** – zurück zu den Vorgaben: eine Linie unter dem Feld.
+- **Umrandet** – Rahmen um das Feld, Beschriftung im Rahmen.
+- **Gefüllt** – Feld auf getönter Fläche mit Linie darunter.
+- **Suchfeld** – abgerundetes Feld auf eigener Fläche, wie eine Suchleiste.
+- **Kompakt** – kleinere Schrift und Beschriftung; für enge Stellen.
+
+Select und Autocomplete haben dieselben Vorlagen; eine gemischte Auswahl der drei nimmt eine davon an.
+
 ## Nur lesen, Verriegeln und PIN
 
 **Nur lesen** lässt sich an einen State binden: Das Kontrollkästchen daneben und das Bindungssymbol von VIS 2 schalten das Feld auf eine Bindung um. `{0_userdata.0.automatik}` sperrt das Widget, solange der State an ist; `{a:0_userdata.0.automatik;!a}` kehrt das um und sperrt es, solange der State aus ist. Ein gebundener Text `true` oder `1` zählt als an. Ein schreibgeschütztes Feld zeigt kein Schloss. Nur lesen gewinnt immer über die Verriegelung: Ein schreibgeschütztes Widget reagiert auf nichts und öffnet keine PIN-Tafel. Die Auto-Füllung setzt den Haken nur bei einem nicht beschreibbaren Objekt und überschreibt nie eine Bindung.

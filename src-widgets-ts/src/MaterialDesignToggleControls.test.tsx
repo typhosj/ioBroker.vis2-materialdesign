@@ -3,7 +3,10 @@ import { createRoot } from 'react-dom/client';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { createToggleControlClass } from './MaterialDesignToggleControls';
+import type { RxWidgetInfo } from '@iobroker/types-vis-2';
+
+import { createToggleControlClass, toggleSample } from './MaterialDesignToggleControls';
+import { VisWidget } from './widgetUtils';
 
 function fixture<T>(value: unknown): T { return value as T; }
 
@@ -262,5 +265,46 @@ describe('one interactive control per switch or checkbox', () => {
                 expect(setValue.mock.calls, key).toEqual(readOnly || locked ? [] : [['test.0.flag', !checked]]);
             } finally { unmount(); }
         }
+    });
+});
+describe('switch and checkbox presets', () => {
+    const preview = (kind: 'switch' | 'checkbox', rxData: Record<string, unknown>, values: Record<string, string | number | boolean | null> = {}): string => {
+        const Control = createToggleControlClass({ id: `test-preset-${kind}`, name: 'Test', kind });
+        const control = fixture<{ state: unknown; renderPreview: (values: Record<string, string | number | boolean | null>) => React.JSX.Element }>(new Control(fixture<ConstructorParameters<typeof Control>[0]>({ context: {} })));
+        control.state = { rxData, values: {} };
+        return renderToStaticMarkup(control.renderPreview(values));
+    };
+    const presetField = (kind: 'switch' | 'checkbox') => {
+        const Control = fixture<{ getWidgetInfo: () => RxWidgetInfo }>(createToggleControlClass({ id: `test-field-${kind}`, name: 'Test', kind }));
+        return Control.getWidgetInfo().visAttrs.find(group => group.name === 'common')?.fields.find(field => 'presets' in field) as { name?: string } | undefined;
+    };
+
+    it('shows the sample text in a control without text', () => {
+        expect(preview('switch', {})).toContain(VisWidget.t(String(toggleSample.data.labelFalse)));
+    });
+
+    it('keeps the text the user wrote', () => {
+        const html = preview('checkbox', { labelFalse: 'Pumpe' });
+        expect(html).toContain('Pumpe');
+        expect(html).not.toContain(VisWidget.t(String(toggleSample.data.labelFalse)));
+    });
+
+    it('draws the preset over the widget data', () => {
+        expect(preview('switch', { labelFalse: 'Pumpe' }, { labelPosition: 'off' })).not.toContain('>Pumpe<');
+        expect(preview('switch', { labelFalse: 'Pumpe' })).toContain('>Pumpe<');
+    });
+
+    it('draws the control on, even when its state is off', () => {
+        expect(preview('checkbox', {})).toContain('aria-checked="true"');
+        const Control = createToggleControlClass({ id: 'test-preset-off', name: 'Test', kind: 'switch' });
+        const control = fixture<{ state: unknown; renderPreview: (values: Record<string, string | number | boolean | null>) => React.JSX.Element }>(new Control(fixture<ConstructorParameters<typeof Control>[0]>({ context: {} })));
+        control.state = { rxData: { oid: 'test.0.flag' }, values: { 'test.0.flag.val': false } };
+        expect(renderToStaticMarkup(control.renderPreview({}))).toContain('aria-checked="true"');
+    });
+
+    // Only the switch has md3SwitchIcon, so a mixed selection must not share one list.
+    it('gives the switch and the checkbox a list each', () => {
+        expect(presetField('switch')?.name).toBe('presets_switch');
+        expect(presetField('checkbox')?.name).toBe('presets_checkbox');
     });
 });

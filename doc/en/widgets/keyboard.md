@@ -81,6 +81,14 @@ has colors of its own but Enter has none, Enter is drawn inverted: in the key te
 in the background color; the key that
 closes the keyboard (⌄) sits bottom left next to `?123`. Unset colors follow the Material 3 theme.
 
+**Presets** (see [Use a preset](../README.md#use-a-preset))
+
+- **Standard** – back to the defaults: 18 px text, 6 px gap, rounded keys.
+- **Compact** – smaller text, tighter keys; for a small panel.
+- **Large** – larger text and gaps; for a wall tablet.
+- **Square** – square keys close together.
+- **Round** – strongly rounded keys.
+
 ## Design style
 
 The **Classic** (left) and **Material 3** (right) style side by side, see

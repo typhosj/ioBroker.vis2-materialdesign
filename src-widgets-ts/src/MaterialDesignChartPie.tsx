@@ -1,7 +1,8 @@
-import { MAX_DYNAMIC_ITEMS, squarePreview, indexedFields, itemCount, createInfo, numberValue as n, optionalNumber, textValue as s } from './widgetUtils';
+import { MAX_DYNAMIC_ITEMS, squarePreview, indexedFields, itemCount, createInfo, numberValue as n, optionalNumber, textValue as s, VisWidget } from './widgetUtils';
 import type { RxWidgetInfo } from "@iobroker/types-vis-2";
 import { colorSchemes } from "./MaterialDesignColorScheme";
-import { ChartWidget, cardGroup, legendGroup, tooltipGroup, valuesGroup, type ChartSpec } from "./MaterialDesignChartCanvas";
+import { ChartWidget, cardGroup, chartSample, legendGroup, rowsHaveValues, tooltipGroup, valuesGroup, type ChartSpec } from "./MaterialDesignChartCanvas";
+import { withPresets, type WidgetPreset } from "./widgetPresets";
 
 type Data = Record<string, unknown> & {
   oid?: string;
@@ -141,16 +142,29 @@ const attrs: RxWidgetInfo["visAttrs"] = [
   legendGroup({}),
   tooltipGroup(),
 ];
+const piePresets: WidgetPreset[] = [
+  { id: "standard", label: "presetChartPieStandard", description: "presetChartPieStandardDesc", values: { chartType: null, doughnutCutOut: null, showValues: null, showLegend: null } },
+  { id: "doughnut", label: "presetChartPieDoughnut", description: "presetChartPieDoughnutDesc", values: { chartType: "doughnut" } },
+  { id: "thinRing", label: "presetChartPieThinRing", description: "presetChartPieThinRingDesc", values: { chartType: "doughnut", doughnutCutOut: 75 } },
+  { id: "legend", label: "presetChartPieLegend", description: "presetChartPieLegendDesc", values: { showLegend: true, showValues: "showValuesOff" } },
+];
+const sampleRooms: Array<[string, number]> = [["presetSampleKitchen", 35], ["presetSampleBathroom", 15], ["presetSampleOffice", 20], ["presetSampleLivingRoom", 30]];
+
 export default class MaterialDesignChartPie extends ChartWidget {
   static getWidgetInfo(): RxWidgetInfo {
     return {
-      ...createInfo("tplVis2-materialdesign-Chart-Pie", "Pie Chart", attrs, ["card", "pieValuesLayout", "legendLayout", "tooltipLayout"]),
+      ...withPresets(createInfo("tplVis2-materialdesign-Chart-Pie", "Pie Chart", attrs, ["card", "pieValuesLayout", "legendLayout", "tooltipLayout"]), piePresets, chartSample, "chartPie"),
       visPrev: squarePreview('F012B'),
       visDefaultStyle: { width: 400, height: 270 },
     };
   }
   getWidgetInfo(): RxWidgetInfo {
     return MaterialDesignChartPie.getWidgetInfo();
+  }
+  previewSpec(data: Data): ChartSpec {
+    if (rowsHaveValues(data, this.liveValue)) return this.chartSpec(data, this.liveValue);
+    const rows = JSON.stringify(sampleRooms.map(([label, value]) => ({ label: VisWidget.t(label), value })));
+    return this.chartSpec({ ...data, chartDataMethod: "jsonStringObject" }, () => rows);
   }
   chartSpec(data: Data, value: (oid: unknown) => ioBroker.StateValue | undefined): ChartSpec {
     const source = s(data.chartDataMethod) === "jsonStringObject" ? readJson(value(data.oid)) : null;

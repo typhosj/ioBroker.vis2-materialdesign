@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { snapToStep } from './MaterialDesignProgress';
-import { isWorking, labelFor, range, sliderValue, type SliderData } from './MaterialDesignSlider';
+import MaterialDesignSlider, { isWorking, labelFor, range, sliderValue, type SliderData } from './MaterialDesignSlider';
 
 const data = (overrides: Partial<SliderData>): SliderData => overrides;
 
@@ -78,5 +78,27 @@ describe('linear slider range/value/label', () => {
             expect(isWorking(true)).toBe(true);
             expect(isWorking(1)).toBe(true);
         });
+    });
+});
+
+// vis-2 gives every widget `.vis-widget { overflow: hidden }`; the thumb label sits above the knob, outside the box.
+describe('slider wrapper clipping', () => {
+    const mount = (box: HTMLElement | null): void => {
+        const slider = new MaterialDesignSlider({ context: { socket: { subscribeState: () => Promise.resolve(), unsubscribeState: () => undefined } } } as unknown as ConstructorParameters<typeof MaterialDesignSlider>[0]);
+        (slider as unknown as { refService: { current: HTMLElement | null } }).refService = { current: box };
+        slider.componentDidMount();
+        slider.componentWillUnmount();
+    };
+
+    it('lifts the clipping of the vis-2 wrapper, so the thumb label shows', () => {
+        const wrapper = document.createElement('div');
+        wrapper.style.overflow = 'hidden';
+        mount(wrapper);
+        expect(wrapper.style.getPropertyValue('overflow')).toBe('visible');
+        expect(wrapper.style.getPropertyPriority('overflow')).toBe('important');
+    });
+
+    it('mounts without a wrapper', () => {
+        expect(() => mount(null)).not.toThrow();
     });
 });

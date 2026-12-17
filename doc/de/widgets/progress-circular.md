@@ -45,6 +45,16 @@ aufgeklappt. Nicht aufgeführte Einstellungen sind selbsterklärend.
 - **Bedingung für Farbe 1 Fortschritt [>] / Farbe 1 Fortschritt** und dasselbe
   Paar für Farbe 2 – die Bedingung ist ein **Prozentwert**, nicht der State-Wert.
 
+**Vorlagen** (siehe [Vorlage verwenden](../README.md#vorlage-verwenden))
+
+- **Standard** – zurück zu den Vorgaben: Ring 4 px, Wert in der Mitte.
+- **Dünn** – Ring mit 2 px.
+- **Kräftig** – Ring mit 10 px.
+- **Von oben** – der Ring füllt sich im Uhrzeigersinn von oben.
+- **Nur Ring** – kein Wert in der Mitte.
+
+Die Vorschau zeigt 40 % des Bereichs, solange der Datenpunkt keinen Wert hat.
+
 ## Gestaltungsstil
 
 Die Stile **Klassisch** (links) und **Material 3** (rechts) nebeneinander, siehe

@@ -74,6 +74,16 @@ each other without building a JSON first, the [List](list.md) with bindings in
 its row texts is the shorter way, see
 [Show values inside texts](../README.md#show-values-inside-texts).
 
+**Presets** (see [Use a preset](../README.md#use-a-preset))
+
+- **Standard** – back to the defaults: table with a header row, without a card.
+- **Card** – the table on a raised card.
+- **Outlined** – the table in a thin frame.
+- **Compact** – lower rows, more of them fit.
+- **Without header** – only the rows, no column titles.
+
+While the table has no rows, the preview shows three sample rows.
+
 ## Design style
 
 The **Classic** (left) and **Material 3** (right) style side by side, see

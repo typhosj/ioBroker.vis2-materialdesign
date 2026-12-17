@@ -104,6 +104,16 @@ Termindarstellung und Datumsformate haben eigene Gruppen:
 
 Der State muss ein JSON-Array enthalten.
 
+**Vorlagen** (siehe [Vorlage verwenden](../README.md#vorlage-verwenden))
+
+- **Standard** – zurück zu den Vorgaben: Monatsansicht mit Kalenderwochen und den Knöpfen darüber.
+- **Woche** – öffnet in der Wochenansicht mit ihren Stunden.
+- **Kompakt** – kurze Wochentage, keine Kalenderwochen, für schmale Widgets.
+- **Umrandete Knöpfe** – die Knöpfe über dem Kalender in einem dünnen Rahmen.
+- **Ohne Knöpfe** – nur der Kalender, ohne die Knöpfe zum Blättern und Umschalten der Ansicht.
+
+Die Vorschau zeigt die Ansicht der Vorlage rund um heute. Solange der Datenpunkt keinen Termin enthält, zeigt sie drei Beispieltermine am heutigen Tag.
+
 ## ICAL-Adapter
 
 Der State `ical.0.data.table` kann direkt verwendet werden. Das Widget liest die

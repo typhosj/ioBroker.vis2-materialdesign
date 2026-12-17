@@ -4,6 +4,8 @@ import type { RxWidgetInfo, WidgetData } from '@iobroker/types-vis-2';
 
 import { renderIcon } from './MaterialDesignButtons';
 import { fill, withAutoFill } from './deviceFill';
+import type { PresetValues } from './previewRegistry';
+import { applyPreset, withPresets, withSampleRows, type PreviewSample, type WidgetPreset } from './widgetPresets';
 import { WidgetLock, lockOptionsOf, lockPinField, type LockData, type LockOptions } from './widgetLock';
 import { MAX_DYNAMIC_ITEMS, squarePreview, RenderProps, VisWidget, accessibleText, boundedCount, createInfo, designStyle, indexedFields, designStyleClasses, legacyInk, legacyOutline, legacySurface, iconField, itemCount, safeWidgetUrl, setStateValue, writeActionValue, stateValue, sanitizeHtml, stringValue, visibleBy, boolValue as b, numberValue as n, textValue as s } from './widgetUtils';
 
@@ -252,6 +254,16 @@ function icon(value: string, color: string, height: number, recolor: boolean): R
     return result ? <span className="materialdesign-icon-image iconlist-icon" style={{ alignItems: 'center', display: 'inline-flex' }}>{result}</span> : null;
 }
 
+export const iconListPresets: readonly WidgetPreset[] = [
+    { id: 'standard', label: 'presetIconListStandard', description: 'presetIconListStandardDesc', values: { listLayout: null, itemLayout: null, iconHeight: null } },
+    { id: 'card', label: 'presetIconListCard', description: 'presetIconListCardDesc', values: { listLayout: 'card' } },
+    { id: 'outlined', label: 'presetIconListOutlined', description: 'presetIconListOutlinedDesc', values: { listLayout: 'cardOutlined' } },
+    { id: 'horizontal', label: 'presetIconListHorizontal', description: 'presetIconListHorizontalDesc', values: { itemLayout: 'horizontal' } },
+    { id: 'largeIcons', label: 'presetIconListLargeIcons', description: 'presetIconListLargeIconsDesc', values: { iconHeight: 36 } },
+];
+
+export const iconListSample: PreviewSample = { data: { countListItems: 3, label0: 'presetSampleKitchen', label1: 'presetSampleBathroom', label2: 'presetSampleOffice', listImage0: 'silverware-fork-knife', listImage1: 'shower', listImage2: 'desk' }, translated: ['label0', 'label1', 'label2'] };
+
 export default class MaterialDesignIconList extends VisWidget {
     private readonly locks = new Map<string, WidgetLock>();
     private readonly drawnLocks = new Set<string>();
@@ -262,7 +274,7 @@ export default class MaterialDesignIconList extends VisWidget {
     private m3IconColor(data: Data, color: string): string { return color || (this.isM3(data) ? 'var(--md-sys-color-primary)' : '#44739e'); }
 
     static getWidgetInfo(): RxWidgetInfo {
-        return { ...createInfo('tplVis2-materialdesign-Icon-List', 'Icon List', withAutoFill(attrs, autoFillMap), ['listItemLayout', 'listItemCardBackground', 'iconListHeader', 'lock']), visPrev: squarePreview('F0572'), visDefaultStyle: { width: 400, height: 270 } };
+        return { ...withPresets(createInfo('tplVis2-materialdesign-Icon-List', 'Icon List', withAutoFill(attrs, autoFillMap), ['listItemLayout', 'listItemCardBackground', 'iconListHeader', 'lock']), iconListPresets, iconListSample, 'iconList'), visPrev: squarePreview('F0572'), visDefaultStyle: { width: 400, height: 270 } };
     }
 
     getWidgetInfo(): RxWidgetInfo { return MaterialDesignIconList.getWidgetInfo(); }
@@ -388,12 +400,13 @@ export default class MaterialDesignIconList extends VisWidget {
         return <div style={{ alignItems: 'center', display: 'flex', height: '100%', justifyContent: 'center', width: '100%' }}><div {...action} className="materialdesign-button materialdesign-iconList-button" style={{ ['--materialdesign-color-icon-button-hover' as string]: item.readOnly ? 'transparent' : s(data.buttonColorPress), background: buttonBackground, ...mark, cursor: item.readOnly ? 'default' : 'pointer', filter, height: buttonHeight, position: 'relative', width: '100%' }}><div className="materialdesign-button-body" style={{ alignItems: 'center', display: 'flex', height: '100%', justifyContent: 'center', width: '100%' }}>{icon(image, color, height, !!savedColor)}</div></div></div>;
     }
 
-    private renderItem(item: Item, index: number, data: Data): React.JSX.Element | null {
+    private renderItem(item: Item, index: number, data: Data, live: boolean): React.JSX.Element | null {
         const current = stateValue(this.state, item.objectId);
         if (item.listType !== 'text' && current === 'null') return null;
         if (!isVisible(item, stateValue(this.state, item.visibilityOid))) return null;
         const active = isActive(item, current);
-        const locked = this.lockOf(item).isLocked(this.lockOptions(item, data));
+        // The preview draws every row unlocked: asking the lock would register it in `drawnLocks`.
+        const locked = live && this.lockOf(item).isLocked(this.lockOptions(item, data));
         const full = s(data.buttonLayout, 'round') === 'full' && item.listType !== 'text';
         const card = s(data.listLayout).includes('card');
         const classes = s(data.listLayout, 'standard') === 'standard' ? 'materialdesign-icon-list-item-standard' : `${full ? 'materialdesign-icon-list-item-card-layout-full' : 'materialdesign-icon-list-item-card'}${s(data.listLayout) === 'cardOutlined' ? ' materialdesign-icon-list-item-card--outlined' : ''}`;
@@ -424,8 +437,16 @@ export default class MaterialDesignIconList extends VisWidget {
 
     renderWidgetBody(props: RenderProps): React.JSX.Element {
         super.renderWidgetBody(props);
-        this.drawnLocks.clear();
-        const data = this.state.rxData as unknown as Data;
+        return this.renderBody(this.state.rxData as unknown as Data, true);
+    }
+
+    renderPreview(values: PresetValues): React.JSX.Element {
+        return this.renderBody(withSampleRows(applyPreset(this.state.rxData as unknown as Data, values), iconListSample), false);
+    }
+
+    /** `live` is false in the preset preview: no locks, no `root`, no PIN pad. */
+    private renderBody(data: Data, live: boolean): React.JSX.Element {
+        if (live) this.drawnLocks.clear();
         const isM3 = this.isM3(data);
         const m3f = (v: unknown, token: string, fb: string): string => s(v) || (isM3 ? token : fb);
         // The classic card and its outline follow the theme; they used to stay white on a dark page.
@@ -445,10 +466,10 @@ export default class MaterialDesignIconList extends VisWidget {
         } as React.CSSProperties;
         const headerHeight = n(data.header_height, 60);
         const header = s(data.headers) ? <div className="materialdesign-widget materialdesign-html-card" style={{ flex: '0 0 auto', position: 'relative' }}><div className="materialdesign-list-header-row" style={{ alignItems: 'center', background: 'transparent', boxSizing: 'border-box', display: 'flex', flexDirection: 'row', justifyContent: s(data.alignment, 'flex-start'), margin: '8px 3px 3px', minHeight: headerHeight, padding: `${n(data.header_padding_top, 6)}px ${n(data.header_padding_right, 16)}px ${n(data.header_padding_bottom, 0)}px ${n(data.header_padding_left, 16)}px`, textAlign: s(data.alignment, 'flex-start').replace('flex-', '') as React.CSSProperties['textAlign'], width: 'calc(100% - 6px)' }}>{icon(s(data.headerImage), m3f(data.headerImageColor, 'var(--md-sys-color-on-surface-variant)', ''), n(data.headerImageHeight, 24), !!data.headerImageColor)}<div className="materialdesign-icon-list-header" dangerouslySetInnerHTML={{ __html: sanitizeHtml(s(data.headers)) }} /></div></div> : null;
-        const container = <div className="materialdesign-icon-list-container" style={{ flexWrap: b(data.wrapItems, true) ? 'wrap' : undefined, height: b(data.wrapItems, true) ? 'auto' : undefined }}>{items.map((value, index) => this.renderItem(value, index, data))}</div>;
-        const padLock = [...this.locks.values()].find(lock => lock.padOpen);
+        const container = <div className="materialdesign-icon-list-container" style={{ flexWrap: b(data.wrapItems, true) ? 'wrap' : undefined, height: b(data.wrapItems, true) ? 'auto' : undefined }}>{items.map((value, index) => this.renderItem(value, index, data, live))}</div>;
+        const padLock = live ? [...this.locks.values()].find(lock => lock.padOpen) : undefined;
         const pad = padLock?.pad(padLock.options(data), isM3, isDark) ?? null;
         const titleSize = n(data.titleLayout) ? `${n(data.titleLayout)}px` : undefined;
-        return <div ref={element => { this.root = element; }} className={`materialdesign-widget materialdesign-icon-list${isM3 ? ` ${designStyleClasses(data, this.isDarkTheme())}` : ''}`} style={{ ...variables, boxSizing: 'border-box', display: 'flex', flexDirection: 'column', height: '100%', overflow: 'hidden', width: '100%' }}><style>{isM3 ? css + m3Css : css}</style>{header}{b(data.cardUse) ? <div className="materialdesign-html-card mdc-card" style={{ flex: '1 1 auto', margin: '3px 0 3px 3px', minHeight: 0, width: 'calc(100% - 6px)' }}>{data.title !== undefined && data.title !== null ? <div className="materialdesign-html-card card-title-section"><div className={`materialdesign-html-card card-title ${s(data.titleLayout).match(/^(headline|subtitle|body|caption|button|overline)/) ? `mdc-typography--${s(data.titleLayout)}` : ''}`} dangerouslySetInnerHTML={{ __html: sanitizeHtml(s(data.title)) }} style={{ fontSize: titleSize }} /></div> : null}<div className="materialdesign-html-card card-text-section iconlist" style={{ flex: '1 1 auto', margin: n(data.borderDistance), minHeight: 0, overflowX: b(data.showScrollbar, true) ? 'hidden' : undefined, overflowY: b(data.showScrollbar, true) ? 'auto' : undefined }}><div className="materialdesign-html-card">{container}</div></div></div> : <div className="materialdesign-icon-list-scroll" style={{ boxSizing: 'border-box', flex: '0 1 auto', maxHeight: '100%', minHeight: 0, overflowX: 'hidden', overflowY: b(data.showScrollbar, true) ? 'auto' : 'hidden' }}>{container}</div>}{pad}</div>;
+        return <div ref={live ? element => { this.root = element; } : undefined} className={`materialdesign-widget materialdesign-icon-list${isM3 ? ` ${designStyleClasses(data, this.isDarkTheme())}` : ''}`} style={{ ...variables, boxSizing: 'border-box', display: 'flex', flexDirection: 'column', height: '100%', overflow: 'hidden', width: '100%' }}><style>{isM3 ? css + m3Css : css}</style>{header}{b(data.cardUse) ? <div className="materialdesign-html-card mdc-card" style={{ flex: '1 1 auto', margin: '3px 0 3px 3px', minHeight: 0, width: 'calc(100% - 6px)' }}>{data.title !== undefined && data.title !== null ? <div className="materialdesign-html-card card-title-section"><div className={`materialdesign-html-card card-title ${s(data.titleLayout).match(/^(headline|subtitle|body|caption|button|overline)/) ? `mdc-typography--${s(data.titleLayout)}` : ''}`} dangerouslySetInnerHTML={{ __html: sanitizeHtml(s(data.title)) }} style={{ fontSize: titleSize }} /></div> : null}<div className="materialdesign-html-card card-text-section iconlist" style={{ flex: '1 1 auto', margin: n(data.borderDistance), minHeight: 0, overflowX: b(data.showScrollbar, true) ? 'hidden' : undefined, overflowY: b(data.showScrollbar, true) ? 'auto' : undefined }}><div className="materialdesign-html-card">{container}</div></div></div> : <div className="materialdesign-icon-list-scroll" style={{ boxSizing: 'border-box', flex: '0 1 auto', maxHeight: '100%', minHeight: 0, overflowX: 'hidden', overflowY: b(data.showScrollbar, true) ? 'auto' : 'hidden' }}>{container}</div>}{pad}</div>;
     }
 }

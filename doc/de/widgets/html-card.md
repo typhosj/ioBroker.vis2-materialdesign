@@ -60,6 +60,15 @@ Die Gruppe **Kartenaktion** macht die Karte klickbar:
   `Datenpunkt` schreibt den **zu schreibenden Wert** in die **Objekt-ID für
   Aktion**.
 
+**Vorlagen** (siehe [Vorlage verwenden](../README.md#vorlage-verwenden))
+
+- **Standard** – zurück zu den Vorgaben: erhabene Karte, übliche Schriftgrößen.
+- **Umrandet** – flache Karte in einem dünnen Rahmen.
+- **Große Überschrift** – der Titel als Überschrift.
+- **Kompakt** – kleinerer Titel und Text, für kleine Karten.
+
+Die Vorschau füllt einen leeren Titel, Untertitel und Text mit Beispieltexten.
+
 ## Gestaltungsstil
 
 Die Stile **Klassisch** (links) und **Material 3** (rechts) nebeneinander, siehe

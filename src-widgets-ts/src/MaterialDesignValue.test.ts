@@ -2,8 +2,8 @@ import { describe, expect, it } from 'vitest';
 
 import { renderToStaticMarkup } from 'react-dom/server';
 
-import MaterialDesignValue, { attributeValue, formatBoolean, formatNumber, formattedValue, type ValueData } from './MaterialDesignValue';
-import { visLocale } from './widgetUtils';
+import MaterialDesignValue, { attributeValue, formatBoolean, formatNumber, formattedValue, valueSample, type ValueData } from './MaterialDesignValue';
+import { VisWidget, visLocale } from './widgetUtils';
 
 const data = (overrides: Partial<ValueData>): ValueData => overrides as unknown as ValueData;
 
@@ -39,8 +39,12 @@ describe('MaterialDesignValue formatting', () => {
     });
 
     describe('formatNumber', () => {
-        it('appends the unit with a separating space', () => {
-            expect(formatNumber(42, data({ valueLabelUnit: 'W' }))).toBe('42 W');
+        // a no-break space: in a narrow widget the unit used to wrap onto a line of its own
+        it('appends the unit with a no-break space', () => {
+            expect(formatNumber(42, data({ valueLabelUnit: 'W' }))).toBe('42\u00a0W');
+        });
+        it('adds no space without a unit', () => {
+            expect(formatNumber(42, data({}))).toBe('42');
         });
         it('passes non-numeric values through as text', () => {
             expect(formatNumber('n/a', data({}))).toBe('n/a');
@@ -165,5 +169,51 @@ describe('MaterialDesignValue state attribute', () => {
     it('offers the field as a select in the editor', () => {
         const field = MaterialDesignValue.getWidgetInfo().visAttrs.flatMap(group => group.fields as Array<{ name: string; options?: string[] }>).find(entry => entry.name === 'valueAttribute');
         expect(field?.options).toEqual(['val', 'lc', 'ts', 'ack', 'q', 'from']);
+    });
+});
+
+describe('preset preview', () => {
+    const fixture = <T>(value: unknown): T => value as T;
+    const preview = (rxData: Partial<ValueData>, values: Record<string, string | number | boolean | null> = {}, stateValue?: unknown): string => {
+        const instance = new MaterialDesignValue(fixture<ConstructorParameters<typeof MaterialDesignValue>[0]>({ context: {} }));
+        instance.state = fixture<typeof instance.state>({ rxData, values: stateValue === undefined ? {} : { 'test.0.v.val': stateValue } });
+        return renderToStaticMarkup(instance.renderPreview(values));
+    };
+
+    it('shows sample content in an empty widget', () => {
+        const html = preview({});
+        expect(html).toMatch(/21[.,]5/);
+        expect(html).toContain('°C');
+        expect(html).toContain(VisWidget.t(String(valueSample.data.prepandText)));
+        expect(html).toContain('thermometer');
+    });
+
+    it('keeps what the user set and the real value', () => {
+        const html = preview({ oid: 'test.0.v', prepandText: 'Küche', valueLabelUnit: 'kW' }, {}, 3.2);
+        expect(html).toContain('Küche');
+        expect(html).toContain('kW');
+        expect(html).toMatch(/3[.,]2/);
+        expect(html).not.toContain(VisWidget.t(String(valueSample.data.prepandText)));
+    });
+
+    it('draws the preset values over the widget data', () => {
+        expect(preview({ textAlign: 'start' }, { textAlign: 'end', valuesFontSize: 22 })).toMatch(/text-align:end[^"]*font-size:22px|font-size:22px[^"]*text-align:end/);
+    });
+
+    it('drops a key the preset sets to null', () => {
+        expect(preview({ valuesFontSize: 30 }, { valuesFontSize: null })).not.toContain('font-size:30px');
+    });
+
+    // Widgets from older versions store the classic icon blue even without an icon; on the sample
+    // icon it hid the Material 3 primary color.
+    it('colors the sample icon with the theme, not with a color stored for no icon', () => {
+        const html = preview({ designStyle: 'material3', image: '', imageColor: '#44739e' } as Partial<ValueData>);
+        expect(html).toContain('var(--md-sys-color-primary)');
+        expect(html).not.toContain('#44739e');
+    });
+
+    it('keeps the icon color the user set for their own icon', () => {
+        const html = preview({ designStyle: 'material3', image: 'lamp', imageColor: '#ff0000' } as Partial<ValueData>);
+        expect(html).toContain('#ff0000');
     });
 });
