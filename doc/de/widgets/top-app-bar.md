@@ -152,6 +152,15 @@ Die Menüeinträge stammen aus den Daten- und Eintragsgruppen:
   Web-Adressen, `mailto:` und `tel:`; eine relative Adresse wie
   `/vis-2/?main#car` bleibt auf diesem Server.
 
+**Vorlagen** (siehe [Vorlage verwenden](../README.md#vorlage-verwenden))
+
+- **Standard** – zurück zu den Vorgaben: Leiste 64 px mit Titel, Menü in der seitlichen Navigationsleiste.
+- **Kompakt** – Leiste 48 px hoch.
+- **Einträge in der Leiste** – die Menüeinträge nebeneinander in der Leiste; auf schmalen Bildschirmen die seitliche Navigationsleiste.
+- **Nur Menüknopf** – keine Leiste, nur der Knopf, der die seitliche Navigationsleiste öffnet.
+
+Die Vorschau zeigt die Leiste mit geschlossener Navigationsleiste. Solange kein Eintrag eine Beschriftung hat, zeigt sie zwei Beispieleinträge.
+
 ## Gestaltungsstil
 
 Die Stile **Klassisch** (links) und **Material 3** (rechts) nebeneinander, siehe
