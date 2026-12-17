@@ -1463,8 +1463,6 @@
     "presetSliderStandardDesc": "Back to the defaults: small knob, value next to the bar.",
     "presetSliderLargeKnob": "Large knob",
     "presetSliderLargeKnobDesc": "Bigger knob, easier to hit on a touch screen.",
-    "presetSliderThumbLabel": "Value on the knob",
-    "presetSliderThumbLabelDesc": "The value sits on the knob instead of next to the bar.",
     "presetSliderPercent": "Percent",
     "presetSliderPercentDesc": "Value as percent of the range.",
     "presetSliderBarOnly": "Bar only",

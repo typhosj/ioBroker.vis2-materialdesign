@@ -1463,8 +1463,6 @@
     "presetSliderStandardDesc": "Вернуть настройки по умолчанию: маленький ползунок, значение рядом с полосой.",
     "presetSliderLargeKnob": "Крупный ползунок",
     "presetSliderLargeKnobDesc": "Ползунок крупнее, на сенсорном экране в него легче попасть.",
-    "presetSliderThumbLabel": "Значение на ползунке",
-    "presetSliderThumbLabelDesc": "Значение показано на ползунке, а не рядом с полосой.",
     "presetSliderPercent": "Проценты",
     "presetSliderPercentDesc": "Значение в процентах от диапазона.",
     "presetSliderBarOnly": "Только полоса",

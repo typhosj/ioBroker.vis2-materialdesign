@@ -48,7 +48,6 @@ language, so the screenshots are German.
 
 - **Standard** – back to the defaults: small knob, value next to the bar.
 - **Large knob** – bigger knob, easier to hit on a touch screen.
-- **Value on the knob** – the value sits on the knob instead of next to the bar.
 - **Percent** – value as percent of the range.
 - **Bar only** – no value next to the bar; the bar gets the room.
 

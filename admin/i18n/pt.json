@@ -1463,8 +1463,6 @@
     "presetSliderStandardDesc": "Voltar aos padrões: botão pequeno, valor ao lado da barra.",
     "presetSliderLargeKnob": "Botão grande",
     "presetSliderLargeKnobDesc": "Botão maior, mais fácil de acertar numa tela sensível ao toque.",
-    "presetSliderThumbLabel": "Valor no botão",
-    "presetSliderThumbLabelDesc": "O valor fica no botão em vez de ao lado da barra.",
     "presetSliderPercent": "Percentagem",
     "presetSliderPercentDesc": "Valor como percentagem do intervalo.",
     "presetSliderBarOnly": "Só a barra",

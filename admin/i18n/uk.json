@@ -1463,8 +1463,6 @@
     "presetSliderStandardDesc": "Повернути типові налаштування: малий повзунок, значення поруч зі смугою.",
     "presetSliderLargeKnob": "Великий повзунок",
     "presetSliderLargeKnobDesc": "Більший повзунок, на сенсорному екрані в нього легше влучити.",
-    "presetSliderThumbLabel": "Значення на повзунку",
-    "presetSliderThumbLabelDesc": "Значення показано на повзунку, а не поруч зі смугою.",
     "presetSliderPercent": "Відсотки",
     "presetSliderPercentDesc": "Значення у відсотках від діапазону.",
     "presetSliderBarOnly": "Лише смуга",

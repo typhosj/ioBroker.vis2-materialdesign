@@ -1463,8 +1463,6 @@
     "presetSliderStandardDesc": "Retour aux valeurs par défaut : petit curseur, valeur à côté de la barre.",
     "presetSliderLargeKnob": "Grand curseur",
     "presetSliderLargeKnobDesc": "Curseur plus grand, plus facile à toucher sur un écran tactile.",
-    "presetSliderThumbLabel": "Valeur sur le curseur",
-    "presetSliderThumbLabelDesc": "La valeur s'affiche sur le curseur au lieu d'à côté de la barre.",
     "presetSliderPercent": "Pourcentage",
     "presetSliderPercentDesc": "Valeur en pourcentage de la plage.",
     "presetSliderBarOnly": "Barre seule",

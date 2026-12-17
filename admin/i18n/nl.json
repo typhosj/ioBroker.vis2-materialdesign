@@ -1463,8 +1463,6 @@
     "presetSliderStandardDesc": "Terug naar de standaard: kleine knop, waarde naast de balk.",
     "presetSliderLargeKnob": "Grote knop",
     "presetSliderLargeKnobDesc": "Grotere knop, makkelijker te raken op een touchscreen.",
-    "presetSliderThumbLabel": "Waarde op de knop",
-    "presetSliderThumbLabelDesc": "De waarde staat op de knop in plaats van naast de balk.",
     "presetSliderPercent": "Procent",
     "presetSliderPercentDesc": "Waarde als percentage van het bereik.",
     "presetSliderBarOnly": "Alleen balk",

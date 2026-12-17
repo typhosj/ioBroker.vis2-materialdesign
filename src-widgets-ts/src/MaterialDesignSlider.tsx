@@ -186,9 +186,8 @@ const attrs: RxWidgetInfo['visAttrs'] = [
 ];
 
 export const sliderPresets: readonly WidgetPreset[] = [
-    { id: 'standard', label: 'presetSliderStandard', description: 'presetSliderStandardDesc', values: { knobSize: null, showThumbLabel: null, showValueLabel: null, valueLabelStyle: null } },
+    { id: 'standard', label: 'presetSliderStandard', description: 'presetSliderStandardDesc', values: { knobSize: null, showValueLabel: null, valueLabelStyle: null } },
     { id: 'largeKnob', label: 'presetSliderLargeKnob', description: 'presetSliderLargeKnobDesc', values: { knobSize: 'knobBig' } },
-    { id: 'thumbLabel', label: 'presetSliderThumbLabel', description: 'presetSliderThumbLabelDesc', values: { showThumbLabel: 'always', showValueLabel: false } },
     { id: 'percent', label: 'presetSliderPercent', description: 'presetSliderPercentDesc', values: { valueLabelStyle: 'sliderPercent' } },
     { id: 'barOnly', label: 'presetSliderBarOnly', description: 'presetSliderBarOnlyDesc', values: { showValueLabel: false } },
 ];

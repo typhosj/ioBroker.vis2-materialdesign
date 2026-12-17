@@ -1463,8 +1463,6 @@
     "presetSliderStandardDesc": "Volver a los valores predeterminados: control pequeño, valor junto a la barra.",
     "presetSliderLargeKnob": "Control grande",
     "presetSliderLargeKnobDesc": "Control más grande, más fácil de tocar en una pantalla táctil.",
-    "presetSliderThumbLabel": "Valor en el control",
-    "presetSliderThumbLabelDesc": "El valor aparece en el control en lugar de junto a la barra.",
     "presetSliderPercent": "Porcentaje",
     "presetSliderPercentDesc": "Valor como porcentaje del rango.",
     "presetSliderBarOnly": "Solo barra",

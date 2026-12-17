@@ -1463,8 +1463,6 @@
     "presetSliderStandardDesc": "Powrót do ustawień domyślnych: mały suwak, wartość obok paska.",
     "presetSliderLargeKnob": "Duży suwak",
     "presetSliderLargeKnobDesc": "Większy suwak, łatwiej trafić na ekranie dotykowym.",
-    "presetSliderThumbLabel": "Wartość na suwaku",
-    "presetSliderThumbLabelDesc": "Wartość jest na suwaku zamiast obok paska.",
     "presetSliderPercent": "Procent",
     "presetSliderPercentDesc": "Wartość jako procent zakresu.",
     "presetSliderBarOnly": "Tylko pasek",

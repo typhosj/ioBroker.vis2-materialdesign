@@ -1463,8 +1463,6 @@
     "presetSliderStandardDesc": "Zurück zu den Vorgaben: kleiner Regler, Wert neben der Leiste.",
     "presetSliderLargeKnob": "Großer Regler",
     "presetSliderLargeKnobDesc": "Größerer Knopf, auf dem Touchscreen leichter zu treffen.",
-    "presetSliderThumbLabel": "Wert am Regler",
-    "presetSliderThumbLabelDesc": "Der Wert steht am Regler statt neben der Leiste.",
     "presetSliderPercent": "Prozent",
     "presetSliderPercentDesc": "Wert als Prozent des Bereichs.",
     "presetSliderBarOnly": "Nur Leiste",
