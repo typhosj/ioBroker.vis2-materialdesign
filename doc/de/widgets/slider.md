@@ -47,7 +47,7 @@ Nicht aufgeführte Einstellungen sind selbsterklärend.
 
 - **Standard** – zurück zu den Vorgaben: kleiner Regler, Wert neben der Leiste.
 - **Großer Regler** – größerer Knopf, auf dem Touchscreen leichter zu treffen.
-- **Prozent** – Wert als Prozent des Bereichs.
+- **Wert am Regler** – der Wert steht am Regler statt neben der Leiste; braucht etwas Platz über der Leiste.
 - **Nur Leiste** – kein Wert neben der Leiste; sie bekommt den Platz.
 
 Die Vorschau zeigt 40 % des Bereichs, solange der Datenpunkt keinen Wert hat.
