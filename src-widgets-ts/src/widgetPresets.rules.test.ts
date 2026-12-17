@@ -54,6 +54,7 @@ describe('widget presets keep the rules of WIDGET_PRESETS_SPEC.md', () => {
             './MaterialDesignInput.tsx', './MaterialDesignSelect.tsx', './MaterialDesignAutocomplete.tsx', './MaterialDesignKeyboard.tsx',
             './MaterialDesignSlider.tsx', './MaterialDesignRoundSlider.tsx', './MaterialDesignProgress.tsx', './MaterialDesignProgressCircular.tsx',
             './MaterialDesignList.tsx', './MaterialDesignIconList.tsx', './MaterialDesignTable.tsx', './MaterialDesignCard.tsx', './MaterialDesignAlerts.tsx',
+            './MaterialDesignChartBar.tsx', './MaterialDesignChartPie.tsx', './MaterialDesignChartJson.tsx', './MaterialDesignChartLineHistory.tsx',
         ]));
     });
 

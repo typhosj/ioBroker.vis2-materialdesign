@@ -1,7 +1,8 @@
-import { squarePreview, indexedFields, itemCount, createInfo, designStyle, formatMoment, inkOn, visLocale, stateValue, VISIBILITY_CONDITIONS, visibleBy, boolValue as b, numberValue as n, textValue as s } from "./widgetUtils";
+import { squarePreview, indexedFields, itemCount, createInfo, designStyle, formatMoment, inkOn, visLocale, stateValue, VISIBILITY_CONDITIONS, visibleBy, boolValue as b, numberValue as n, textValue as s, VisWidget } from "./widgetUtils";
 import type { RxWidgetInfo, VisRxWidgetState } from "@iobroker/types-vis-2";
 import { colorSchemes } from "./MaterialDesignColorScheme";
-import { ChartWidget, cardGroup, legendGroup, tooltipGroup, type ChartSpec } from "./MaterialDesignChartCanvas";
+import { ChartWidget, cardGroup, chartSample, legendGroup, tooltipGroup, type ChartSpec } from "./MaterialDesignChartCanvas";
+import { withPresets, type WidgetPreset } from "./widgetPresets";
 import { chartAxis, m3ChartColors } from "./chartAxis";
 
 type Data = Record<string, unknown>;
@@ -239,6 +240,24 @@ const attrs: RxWidgetInfo["visAttrs"] = [
   },
 ];
 
+const linePresets: WidgetPreset[] = [
+  { id: "standard", label: "presetChartLineStandard", description: "presetChartLineStandardDesc", values: { pointSize: null, showLegend: null, legendPosition: null } },
+  { id: "noPoints", label: "presetChartLineNoPoints", description: "presetChartLineNoPointsDesc", values: { pointSize: 0 } },
+  { id: "legendBottom", label: "presetChartLineLegendBottom", description: "presetChartLineLegendBottomDesc", values: { showLegend: true, legendPosition: "bottom" } },
+  { id: "noLegend", label: "presetChartLineNoLegend", description: "presetChartLineNoLegendDesc", values: { showLegend: false } },
+];
+const SIX_HOURS = 6 * 3600 * 1000;
+/** The last seven days, a point every six hours, as the series of data row 0. */
+function sampleSeries(): Series {
+  const end = Math.floor(Date.now() / SIX_HOURS) * SIX_HOURS;
+  return {
+    // The legend falls back to the oid while the row has no legend text.
+    oid: VisWidget.t("presetSampleTemperature"),
+    row: 0,
+    points: Array.from({ length: 29 }, (_, k) => ({ ts: end - (28 - k) * SIX_HOURS, val: Math.round((20 + 2 * Math.sin((k / 4) * 2 * Math.PI) + (k % 3) * 0.3) * 10) / 10 })),
+  };
+}
+
 export default class MaterialDesignChartLineHistory extends ChartWidget {
   private series: Series[] = [];
   private timer?: number;
@@ -247,11 +266,16 @@ export default class MaterialDesignChartLineHistory extends ChartWidget {
   private alive = false;
   static getWidgetInfo(): RxWidgetInfo {
     return {
-      ...createInfo(
-        "tplVis2-materialdesign-Chart-Line-History",
-        "Line History Chart",
-        attrs,
-        ["card", "legendLayout", "tooltipLayout", "xAxisLayout", "yAxisLayout"],
+      ...withPresets(
+        createInfo(
+          "tplVis2-materialdesign-Chart-Line-History",
+          "Line History Chart",
+          attrs,
+          ["card", "legendLayout", "tooltipLayout", "xAxisLayout", "yAxisLayout"],
+        ),
+        linePresets,
+        chartSample,
+        "chartLine",
       ),
       visPrev: squarePreview('F012A'),
       visDefaultStyle: { width: 400, height: 270 },
@@ -386,7 +410,10 @@ export default class MaterialDesignChartLineHistory extends ChartWidget {
     this.series = all.filter((v): v is Series => v !== null);
     this.forceUpdate();
   }
-  chartSpec(d: Data, _value?: unknown): ChartSpec {
+  previewSpec(d: Data): ChartSpec {
+    return this.series.some(entry => entry.points.length) ? this.chartSpec(d) : this.chartSpec(d, undefined, [sampleSeries()]);
+  }
+  chartSpec(d: Data, _value?: unknown, loaded: Series[] = this.series): ChartSpec {
     const isM3 = designStyle(d) === "material3";
     const m3 = m3ChartColors(this.isDarkTheme());
     // Axes come from the configured data rows, not the loaded series — an empty history range would
@@ -426,14 +453,14 @@ export default class MaterialDesignChartLineHistory extends ChartWidget {
       gridDisplay: b(d.xAxisShowGridLines, true),
       gridColor: s(d.xAxisGridLinesColor, isM3 ? m3.grid : ""),
       // Without the offset the first and the last bar are cut in half at the edges of the time axis.
-      offset: this.series.some(({ row }) => isBar(row) && shown(row)) || undefined,
+      offset: loaded.some(({ row }) => isBar(row) && shown(row)) || undefined,
       tickCallback: (value, _index, ticks) => fmtTime(value, timeFormatFor(timeFmt, Math.abs(Number(ticks?.[1]?.value) - Number(ticks?.[0]?.value)))),
     });
     const scales: Record<string, unknown> = { x: xAxis, ...Object.fromEntries(yEntries) };
     // chart.js v4 hard-crashes (vScale undefined) if a dataset references a y-axis id with no scale,
     // and yEntries leaves out the axis of a hidden row.
-    this.series.forEach(({ row }) => { const id = yAxisIdOf(row); if (!(id in scales)) scales[id] = { axis: "y", type: "linear", position: "left", display: shown(row) }; });
-    const series = this.series.map(entry => ({ ...entry, points: entry.points.filter(point => point.val !== null) }));
+    loaded.forEach(({ row }) => { const id = yAxisIdOf(row); if (!(id in scales)) scales[id] = { axis: "y", type: "linear", position: "left", display: shown(row) }; });
+    const series = loaded.map(entry => ({ ...entry, points: entry.points.filter(point => point.val !== null) }));
     return {
       type: "line",
       colorBy: "dataset",

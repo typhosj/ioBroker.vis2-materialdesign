@@ -1,7 +1,8 @@
 import { MAX_DYNAMIC_ITEMS, squarePreview, indexedFields, itemCount, createInfo, designStyle, visLocale, boolValue as b, numberValue as n, optionalNumber, textValue as s } from './widgetUtils';
 import type { RxWidgetInfo } from "@iobroker/types-vis-2";
 import { colorSchemes } from "./MaterialDesignColorScheme";
-import { ChartWidget, cardGroup, chartNumber, layoutConfig, legendGroup, tooltipGroup, valuesGroup, type ChartSpec } from "./MaterialDesignChartCanvas";
+import { ChartWidget, SAMPLE_WEEK, cardGroup, chartNumber, chartSample, layoutConfig, legendGroup, rowsHaveValues, sampleWeekdays, tooltipGroup, valuesGroup, type ChartSpec } from "./MaterialDesignChartCanvas";
+import { withPresets, type WidgetPreset } from "./widgetPresets";
 import { chartAxis, m3ChartColors } from "./chartAxis";
 
 type Data = Record<string, unknown> & {
@@ -333,16 +334,29 @@ const attrs: RxWidgetInfo["visAttrs"] = [
   legendGroup({}),
   tooltipGroup(),
 ];
+const barPresets: WidgetPreset[] = [
+  { id: "standard", label: "presetChartBarStandard", description: "presetChartBarStandardDesc", values: { chartType: null, barWidth: null, showValues: null, xAxisShowGridLines: null, yAxisShowGridLines: null } },
+  { id: "horizontal", label: "presetChartBarHorizontal", description: "presetChartBarHorizontalDesc", values: { chartType: "horizontal" } },
+  { id: "slim", label: "presetChartBarSlim", description: "presetChartBarSlimDesc", values: { barWidth: 40 } },
+  { id: "noGrid", label: "presetChartBarNoGrid", description: "presetChartBarNoGridDesc", values: { xAxisShowGridLines: false, yAxisShowGridLines: false } },
+  { id: "noValues", label: "presetChartBarNoValues", description: "presetChartBarNoValuesDesc", values: { showValues: "showValuesOff" } },
+];
+
 export default class MaterialDesignChartBar extends ChartWidget {
   static getWidgetInfo(): RxWidgetInfo {
     return {
-      ...createInfo("tplVis2-materialdesign-Chart-Bar", "Bar Chart", attrs, ["card", "barValuesLayout", "legendLayout", "tooltipLayout"]),
+      ...withPresets(createInfo("tplVis2-materialdesign-Chart-Bar", "Bar Chart", attrs, ["card", "barValuesLayout", "legendLayout", "tooltipLayout"]), barPresets, chartSample, "chartBar"),
       visPrev: squarePreview('F0128'),
       visDefaultStyle: { width: 400, height: 270 },
     };
   }
   getWidgetInfo(): RxWidgetInfo {
     return MaterialDesignChartBar.getWidgetInfo();
+  }
+  previewSpec(data: Data): ChartSpec {
+    if (rowsHaveValues(data, this.liveValue)) return this.chartSpec(data, this.liveValue);
+    const rows = JSON.stringify(sampleWeekdays().map((label, i) => ({ label, value: SAMPLE_WEEK[i] })));
+    return this.chartSpec({ ...data, chartDataMethod: "jsonStringObject" }, () => rows);
   }
   chartSpec(data: Data, value: (oid: unknown) => ioBroker.StateValue | undefined): ChartSpec {
     const isM3 = designStyle(data) === "material3";

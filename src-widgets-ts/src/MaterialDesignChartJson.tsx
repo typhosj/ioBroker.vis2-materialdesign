@@ -1,7 +1,8 @@
-import { squarePreview, createInfo, designStyle, boolValue as b, numberValue as n, textValue as s } from './widgetUtils';
+import { squarePreview, createInfo, designStyle, boolValue as b, numberValue as n, textValue as s, VisWidget } from './widgetUtils';
 import type { RxWidgetInfo } from "@iobroker/types-vis-2";
 import { colorSchemes } from "./MaterialDesignColorScheme";
-import { ChartWidget, canvasColor, cardGroup, legendGroup, tooltipGroup, valuesGroup, type ChartSpec } from "./MaterialDesignChartCanvas";
+import { ChartWidget, SAMPLE_WEEK, canvasColor, cardGroup, chartSample, legendGroup, sampleWeekdays, tooltipGroup, valuesGroup, type ChartSpec } from "./MaterialDesignChartCanvas";
+import { withPresets, type WidgetPreset } from "./widgetPresets";
 import { chartAxis, m3ChartColors } from "./chartAxis";
 
 type Graph = {
@@ -215,16 +216,28 @@ const attrs: RxWidgetInfo["visAttrs"] = [
     ],
   },
 ];
+const jsonPresets: WidgetPreset[] = [
+  { id: "standard", label: "presetChartJsonStandard", description: "presetChartJsonStandardDesc", values: { chartType: null, xAxisShowGridLines: null, yAxisShowGridLines: null, showLegend: null } },
+  { id: "line", label: "presetChartJsonLine", description: "presetChartJsonLineDesc", values: { chartType: "line" } },
+  { id: "noGrid", label: "presetChartJsonNoGrid", description: "presetChartJsonNoGridDesc", values: { xAxisShowGridLines: false, yAxisShowGridLines: false } },
+  { id: "noLegend", label: "presetChartJsonNoLegend", description: "presetChartJsonNoLegendDesc", values: { showLegend: false } },
+];
+
 export default class MaterialDesignChartJson extends ChartWidget {
   static getWidgetInfo(): RxWidgetInfo {
     return {
-      ...createInfo("tplVis2-materialdesign-Chart-JSON", "JSON Chart", attrs, ["card", "barValuesLayout", "legendLayout", "tooltipLayout", "xAxisLayout", "yAxisLayout"]),
+      ...withPresets(createInfo("tplVis2-materialdesign-Chart-JSON", "JSON Chart", attrs, ["card", "barValuesLayout", "legendLayout", "tooltipLayout", "xAxisLayout", "yAxisLayout"]), jsonPresets, chartSample, "chartJson"),
       visPrev: squarePreview('F154E'),
       visDefaultStyle: { width: 400, height: 270 },
     };
   }
   getWidgetInfo(): RxWidgetInfo {
     return MaterialDesignChartJson.getWidgetInfo();
+  }
+  previewSpec(data: Data): ChartSpec {
+    if (chartJsonInput(this.liveValue(data.oid))?.graphs?.length) return this.chartSpec(data, this.liveValue);
+    const sample = JSON.stringify({ axisLabels: sampleWeekdays(), graphs: [{ data: SAMPLE_WEEK, legendText: VisWidget.t("presetSampleConsumption") }] });
+    return this.chartSpec(data, () => sample);
   }
   chartSpec(data: Data, value: (oid: unknown) => ioBroker.StateValue | undefined): ChartSpec {
     const isM3 = designStyle(data) === "material3";

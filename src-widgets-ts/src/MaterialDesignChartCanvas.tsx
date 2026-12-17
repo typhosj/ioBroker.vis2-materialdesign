@@ -9,7 +9,9 @@ import {
 import ChartDataLabels from "chartjs-plugin-datalabels";
 import type { RxWidgetInfo } from "@iobroker/types-vis-2";
 
-import { boolValue, designStyle, designStyleClasses, inkOn, legacySurface, m3OnColor, numberValue, optionalNumber, sanitizeHtml, stateValue, textValue, visLocale, VisWidget, type RenderProps } from "./widgetUtils";
+import { boolValue, designStyle, designStyleClasses, inkOn, itemCount, legacySurface, m3OnColor, numberValue, optionalNumber, sanitizeHtml, stateValue, textValue, visLocale, VisWidget, type RenderProps } from "./widgetUtils";
+import type { PresetValues } from "./previewRegistry";
+import { applyPreset, isSetValue, type PreviewSample } from "./widgetPresets";
 import { CHART_TEXT_COLOR, m3ChartColors } from "./chartAxis";
 import { scheme } from "./MaterialDesignColorScheme";
 
@@ -576,15 +578,48 @@ export function ChartFrame({ data, isDark, config, legendShown, error }: {
   );
 }
 
+/** Monday to Sunday, short, in the vis language. */
+export function sampleWeekdays(): string[] {
+  // 1 January 2024 was a Monday.
+  return Array.from({ length: 7 }, (_, i) => new Date(2024, 0, 1 + i).toLocaleDateString(visLocale(), { weekday: "short" }));
+}
+export const SAMPLE_WEEK = [12, 9, 14, 11, 16, 21, 18];
+export const chartSample: PreviewSample = { data: {}, value: SAMPLE_WEEK };
+
+/** Bar and pie: some editor row has a datapoint with a value, or the JSON datapoint holds a row. */
+export function rowsHaveValues(data: Record<string, unknown>, value: (oid: unknown) => ioBroker.StateValue | undefined): boolean {
+  if (textValue(data.chartDataMethod) === "jsonStringObject") {
+    try {
+      const rows: unknown = JSON.parse(textValue(value(data.oid)));
+      return Array.isArray(rows) && rows.length > 0;
+    } catch {
+      return false;
+    }
+  }
+  return Array.from({ length: itemCount(data.dataCount) }, (_, i) => value(data[`oid${i}`])).some(isSetValue);
+}
+
 export abstract class ChartWidget extends VisWidget {
   abstract chartSpec(data: Record<string, unknown>, value: (oid: unknown) => ioBroker.StateValue | undefined): ChartSpec;
+  /** What the preset preview draws: the widget's own data, or the sample while it has none. */
+  abstract previewSpec(data: Record<string, unknown>): ChartSpec;
+
+  protected liveValue = (oid: unknown): ioBroker.StateValue | undefined => stateValue(this.state, textValue(oid));
 
   renderWidgetBody(props: RenderProps): React.JSX.Element {
     super.renderWidgetBody(props);
     // The canvas reads no CSS variables, so the theme tokens have to arrive resolved.
     const data = this.themedData();
+    return this.renderChart(data, this.chartSpec(data, this.liveValue));
+  }
+
+  renderPreview(values: PresetValues): React.JSX.Element {
+    const data = applyPreset(this.themedData(), values);
+    return this.renderChart(data, this.previewSpec(data));
+  }
+
+  private renderChart(data: Record<string, unknown>, spec: ChartSpec): React.JSX.Element {
     const isDark = this.isDarkTheme();
-    const spec = this.chartSpec(data, oid => stateValue(this.state, textValue(oid)));
     const config = chartConfig(spec, data, { isM3: designStyle(data) === "material3", isDark });
     return <ChartFrame data={data} isDark={isDark} config={config} legendShown={spec.legendShown ?? true} error={spec.error} />;
   }
