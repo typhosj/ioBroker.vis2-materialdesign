@@ -50,6 +50,8 @@ describe('widget presets keep the rules of WIDGET_PRESETS_SPEC.md', () => {
             './MaterialDesignValue.tsx', './MaterialDesignIcon.tsx',
             ...['State', 'Toggle', 'Link', 'Navigation', 'Adition', 'StateMulti'].flatMap(kind => [`./MaterialDesignButton${kind}.tsx`, `./MaterialDesignButton${kind}Vertical.tsx`, `./MaterialDesignIconButton${kind}.tsx`]),
             './MaterialDesignIconButtonSlider.tsx',
+            './MaterialDesignSwitch.tsx', './MaterialDesignCheckbox.tsx',
+            './MaterialDesignInput.tsx', './MaterialDesignSelect.tsx', './MaterialDesignAutocomplete.tsx', './MaterialDesignKeyboard.tsx',
         ]));
     });
 

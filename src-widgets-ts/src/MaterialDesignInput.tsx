@@ -19,6 +19,9 @@ import {
     todayParts,
 } from './pickerFormat';
 import { WidgetLock, lockGroup, lockIcon, type LockData } from './widgetLock';
+import { inputFieldPresets } from './inputFieldPresets';
+import type { PresetValues } from './previewRegistry';
+import { applyPreset, isSetValue, withPresets, withSamples, type PreviewSample } from './widgetPresets';
 import { nextWidgetUid, squarePreview, RenderProps, VisWidget, createInfo, designStyle, designStyleClasses, iconField, legacyInk, legacyInkMuted, legacyOutline, isReadOnly, sizeCss, stateValue } from './widgetUtils';
 
 interface InputData extends LockData {
@@ -295,6 +298,8 @@ const attrs: RxWidgetInfo['visAttrs'] = [
     lockGroup,
 ];
 
+export const inputSample: PreviewSample = { data: { inputLabelText: 'presetSampleSetpoint', inputSuffix: '°C' }, translated: ['inputLabelText'], value: 21.5 };
+
 function layoutClass(layoutValue: string | undefined): string {
     const layout = layoutValue || 'regular';
     const base = layout.includes('outlined')
@@ -481,7 +486,7 @@ export default class MaterialDesignInput extends VisWidget {
 
     static getWidgetInfo(): RxWidgetInfo {
         return {
-            ...createInfo('tplVis2-materialdesign-Input', 'Input', withAutoFill(attrs, autoFillMap), ['inputLayout', 'inputAppendix', 'inputSubText', 'counter', 'icons', 'lock']),
+            ...withPresets(createInfo('tplVis2-materialdesign-Input', 'Input', withAutoFill(attrs, autoFillMap), ['inputLayout', 'inputAppendix', 'inputSubText', 'counter', 'icons', 'lock']), inputFieldPresets, inputSample, 'inputField'),
             visPrev: squarePreview('F060E'),
             visDefaultStyle: { width: 150, height: 38 },
         };
@@ -532,18 +537,29 @@ export default class MaterialDesignInput extends VisWidget {
     renderWidgetBody(props: RenderProps): React.JSX.Element {
         super.renderWidgetBody(props);
         const data = this.state.rxData as InputData;
-        const readOnly = isReadOnly(data);
-        const opts = this.lock.options(data);
-        const locked = this.lock.isLocked(opts);
-        const blocked = readOnly || locked;
         const state = stateValue(this.state, data.oid || '');
         if (state !== this.seenStateValue) {
             this.seenStateValue = state;
             this.localValue = undefined;
         }
+        return this.renderBody(data, state, this.localValue);
+    }
+
+    // The value being typed stays out: the preview shows what the datapoint holds.
+    renderPreview(values: PresetValues): React.JSX.Element {
+        const data = applyPreset(this.state.rxData as InputData, values);
+        const state = stateValue(this.state, data.oid || '');
+        return this.renderBody(withSamples(data, inputSample), isSetValue(state) ? state : (inputSample.value as number), undefined);
+    }
+
+    private renderBody(data: InputData, state: ioBroker.StateValue | undefined, local: string | undefined): React.JSX.Element {
+        const readOnly = isReadOnly(data);
+        const opts = this.lock.options(data);
+        const locked = this.lock.isLocked(opts);
+        const blocked = readOnly || locked;
         const spec = pickerSpec(data);
         const mask = spec ? pickerMask(spec) : '';
-        const value = this.localValue ?? (spec ? pickerDisplay(spec, String(state ?? '')) : String(state ?? ''));
+        const value = local ?? (spec ? pickerDisplay(spec, String(state ?? '')) : String(state ?? ''));
         const active = this.focused || value !== '';
         // A blank label would leave the field with an empty name.
         const hasLabel = !!data.inputLabelText && String(data.inputLabelText).trim() !== '';

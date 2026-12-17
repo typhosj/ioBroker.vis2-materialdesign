@@ -6,6 +6,8 @@ import type { RxWidgetInfo } from '@iobroker/types-vis-2';
 import { renderIcon } from './MaterialDesignButtons';
 import { clampTo, keyLook, type KeyLook as Look } from './keyLook';
 import { applyKey, autoShift, chooseLayout, currentWord, decimalChar, forget, keyMapFor, learn, moveCaret, numberRows, panOffset, parseWords, replaceWord, suggestionBar, suggestionOrder, textRows, wordsIn, type EditResult, type KeyDef, type KeyMap, type Layout, type Special, type Words } from './keyboard';
+import type { PresetValues } from './previewRegistry';
+import { applyPreset, withPresets, type PreviewSample, type WidgetPreset } from './widgetPresets';
 import { createInfo, designStyle, designStyleClasses, ownCssVariables, passWrapperClicks, setStateValue, squarePreview, stateValue, visLocale, VisWidget, boolValue as b, numberValue as n, textValue as s, type RenderProps } from './widgetUtils';
 
 export type Field = HTMLInputElement | HTMLTextAreaElement;
@@ -171,12 +173,22 @@ const attrs: RxWidgetInfo['visAttrs'] = [
     },
 ];
 
+export const keyboardPresets: readonly WidgetPreset[] = [
+    { id: 'standard', label: 'presetKeyboardStandard', description: 'presetKeyboardStandardDesc', values: { keyboardFontSize: null, keyboardKeyGap: null, keyboardKeyRadius: null } },
+    { id: 'compact', label: 'presetKeyboardCompact', description: 'presetKeyboardCompactDesc', values: { keyboardFontSize: 14, keyboardKeyGap: 4 } },
+    { id: 'large', label: 'presetKeyboardLarge', description: 'presetKeyboardLargeDesc', values: { keyboardFontSize: 24, keyboardKeyGap: 8 } },
+    { id: 'square', label: 'presetKeyboardSquare', description: 'presetKeyboardSquareDesc', values: { keyboardKeyGap: 2, keyboardKeyRadius: 0 } },
+    { id: 'round', label: 'presetKeyboardRound', description: 'presetKeyboardRoundDesc', values: { keyboardKeyRadius: 20 } },
+];
+
+export const keyboardSample: PreviewSample = { data: {} };
+
 const running = new Set<MaterialDesignKeyboard>();
 
 export default class MaterialDesignKeyboard extends VisWidget {
     static getWidgetInfo(): RxWidgetInfo {
         return {
-            ...createInfo('tplVis2-materialdesign-Keyboard', 'On-screen Keyboard', attrs, ['keyboardLook']),
+            ...withPresets(createInfo('tplVis2-materialdesign-Keyboard', 'On-screen Keyboard', attrs, ['keyboardLook']), keyboardPresets, keyboardSample, 'keyboard'),
             visPrev: squarePreview('F030C'),
             visDefaultStyle: { width: 640, height: 280 },
         };
@@ -807,8 +819,7 @@ export default class MaterialDesignKeyboard extends VisWidget {
         );
     }
 
-    private renderPanel(editor: boolean): React.JSX.Element {
-        const data = this.data();
+    private renderPanel(editor: boolean, data = this.data()): React.JSX.Element {
         const isDark = this.isDarkTheme();
         const isM3 = designStyle(data) === 'material3';
         const look = keyLook(data, isM3, isDark);
@@ -855,6 +866,11 @@ export default class MaterialDesignKeyboard extends VisWidget {
         this.placeholder = element;
         if (!element && this.wrapper) this.wrapper.style.pointerEvents = '';
         this.wrapper = passWrapperClicks(element, this.props.editMode);
+    }
+
+    // Drawn as in the editor: the preview never attaches to a field.
+    renderPreview(values: PresetValues): React.JSX.Element {
+        return this.renderPanel(true, applyPreset(this.data(), values));
     }
 
     renderWidgetBody(props: RenderProps): React.JSX.Element {
