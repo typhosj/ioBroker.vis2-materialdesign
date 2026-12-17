@@ -6,6 +6,8 @@ import { cleanColor, num, snapToStep } from './MaterialDesignProgress';
 import { fill, withAutoFill } from './deviceFill';
 import { m3ColorExplicit } from './MaterialDesignButtons';
 import { WidgetLock, lockGroup, lockIcon, type LockData } from './widgetLock';
+import type { PresetValues } from './previewRegistry';
+import { applyPreset, rangeSample, rangeValue, withPresets, type WidgetPreset } from './widgetPresets';
 import { accessibleText, isReadOnly, nextWidgetUid, squarePreview, RenderProps, SliderWriter, VisWidget, boundedCount, createInfo, designStyle, designStyleClasses, inkOn, sizeCss, sliderKeyValue, stateValue, sanitizeHtml } from './widgetUtils';
 
 // The old widget got track/thumb geometry from ambient legacy Vuetify CSS, which is gone.
@@ -183,6 +185,14 @@ const attrs: RxWidgetInfo['visAttrs'] = [
     lockGroup,
 ];
 
+export const sliderPresets: readonly WidgetPreset[] = [
+    { id: 'standard', label: 'presetSliderStandard', description: 'presetSliderStandardDesc', values: { knobSize: null, showThumbLabel: null, showValueLabel: null, valueLabelStyle: null } },
+    { id: 'largeKnob', label: 'presetSliderLargeKnob', description: 'presetSliderLargeKnobDesc', values: { knobSize: 'knobBig' } },
+    { id: 'thumbLabel', label: 'presetSliderThumbLabel', description: 'presetSliderThumbLabelDesc', values: { showThumbLabel: 'always', showValueLabel: false } },
+    { id: 'percent', label: 'presetSliderPercent', description: 'presetSliderPercentDesc', values: { valueLabelStyle: 'sliderPercent' } },
+    { id: 'barOnly', label: 'presetSliderBarOnly', description: 'presetSliderBarOnlyDesc', values: { showValueLabel: false } },
+];
+
 export function range(data: SliderData): { min: number; max: number; step: number } {
     const min = num(data.min, 0);
     const max = num(data.max, 100);
@@ -247,7 +257,7 @@ export default class MaterialDesignSlider extends VisWidget {
 
     static getWidgetInfo(): RxWidgetInfo {
         return {
-            ...createInfo('tplVis2-materialdesign-Slider', 'Slider', withAutoFill(attrs, autoFillMap), ['tickLayout', 'color', 'thumbLabelLayout', 'lock']),
+            ...withPresets(createInfo('tplVis2-materialdesign-Slider', 'Slider', withAutoFill(attrs, autoFillMap), ['tickLayout', 'color', 'thumbLabelLayout', 'lock']), sliderPresets, rangeSample, 'slider'),
             visPrev: squarePreview('F1542'),
             visDefaultStyle: { width: 200, height: 100 },
         };
@@ -331,13 +341,23 @@ export default class MaterialDesignSlider extends VisWidget {
     renderWidgetBody(props: RenderProps): React.JSX.Element {
         super.renderWidgetBody(props);
         const data = this.state.rxData as SliderData;
-        const { min, max, step } = range(data);
         const rawState = stateValue(this.state, data.oid || '');
         if (rawState !== this.seenStateValue) {
             this.seenStateValue = rawState;
             this.optimisticValue = undefined;
         }
-        const current = sliderValue(this.optimisticValue ?? rawState, data);
+        return this.renderBody(data, this.optimisticValue ?? rawState);
+    }
+
+    renderPreview(values: PresetValues): React.JSX.Element {
+        const data = applyPreset(this.state.rxData as SliderData, values);
+        const { min, max } = range(data);
+        return this.renderBody(data, rangeValue(stateValue(this.state, data.oid || ''), min, max));
+    }
+
+    private renderBody(data: SliderData, value: ioBroker.StateValue | undefined): React.JSX.Element {
+        const { min, max, step } = range(data);
+        const current = sliderValue(value, data);
         const orientation = data.orientation || 'horizontal';
         const visualPercent = data.reverseSlider ? 100 - current.percent : current.percent;
         const isM3 = designStyle(data as Record<string, unknown>) === 'material3';

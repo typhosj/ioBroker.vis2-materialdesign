@@ -52,6 +52,7 @@ describe('widget presets keep the rules of WIDGET_PRESETS_SPEC.md', () => {
             './MaterialDesignIconButtonSlider.tsx',
             './MaterialDesignSwitch.tsx', './MaterialDesignCheckbox.tsx',
             './MaterialDesignInput.tsx', './MaterialDesignSelect.tsx', './MaterialDesignAutocomplete.tsx', './MaterialDesignKeyboard.tsx',
+            './MaterialDesignSlider.tsx', './MaterialDesignRoundSlider.tsx', './MaterialDesignProgress.tsx', './MaterialDesignProgressCircular.tsx',
         ]));
     });
 

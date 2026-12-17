@@ -27,6 +27,14 @@ export function isSetValue(value: unknown): boolean {
     return value !== undefined && value !== null && value !== '';
 }
 
+/** Sample of a widget with a min–max range: 40 % of the range. */
+export const rangeSample: PreviewSample = { data: {}, value: 0.4 };
+
+/** The state while it has a value, otherwise the range sample. */
+export function rangeValue(state: ioBroker.StateValue | undefined, min: number, max: number): ioBroker.StateValue {
+    return isSetValue(state) ? (state as ioBroker.StateValue) : min + (max - min) * Number(rangeSample.value);
+}
+
 export function applyPreset<T extends object>(data: T, values: PresetValues): T {
     const next: Record<string, unknown> = { ...(data as Record<string, unknown>) };
     Object.entries(values).forEach(([key, value]) => {

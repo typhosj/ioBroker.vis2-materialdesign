@@ -6,6 +6,8 @@ import { cleanColor, num, snapToStep } from './MaterialDesignProgress';
 import { fill, withAutoFill } from './deviceFill';
 import { m3ColorExplicit } from './MaterialDesignButtons';
 import { WidgetLock, lockGroup, lockIcon, type LockData } from './widgetLock';
+import type { PresetValues } from './previewRegistry';
+import { applyPreset, rangeSample, rangeValue, withPresets, type WidgetPreset } from './widgetPresets';
 import { accessibleText, isReadOnly, squarePreview, RenderProps, SliderWriter, VisWidget, createInfo, designStyle, designStyleClasses, sizeCss, sliderKeyValue, stateValue, sanitizeHtml } from './widgetUtils';
 
 export interface RoundSliderData extends LockData {
@@ -112,6 +114,13 @@ const attrs: RxWidgetInfo['visAttrs'] = [
     lockGroup,
 ];
 
+export const roundSliderPresets: readonly WidgetPreset[] = [
+    { id: 'standard', label: 'presetRoundSliderStandard', description: 'presetRoundSliderStandardDesc', values: { startAngle: null, arcLength: null, sliderWidth: null, handleSize: null } },
+    { id: 'half', label: 'presetRoundSliderHalf', description: 'presetRoundSliderHalfDesc', values: { startAngle: 180, arcLength: 180 } },
+    { id: 'full', label: 'presetRoundSliderFull', description: 'presetRoundSliderFullDesc', values: { startAngle: 270, arcLength: 360 } },
+    { id: 'bold', label: 'presetRoundSliderBold', description: 'presetRoundSliderBoldDesc', values: { sliderWidth: 8, handleSize: 8 } },
+];
+
 export function range(data: RoundSliderData): { min: number; max: number; step: number } {
     const min = num(data.min, 0);
     const max = num(data.max, 100);
@@ -202,7 +211,7 @@ export default class MaterialDesignRoundSlider extends VisWidget {
 
     static getWidgetInfo(): RxWidgetInfo {
         return {
-            ...createInfo('tplVis2-materialdesign-Slider-Round', 'Slider Round', withAutoFill(attrs, autoFillMap), ['color', 'lock']),
+            ...withPresets(createInfo('tplVis2-materialdesign-Slider-Round', 'Slider Round', withAutoFill(attrs, autoFillMap), ['color', 'lock']), roundSliderPresets, rangeSample, 'roundSlider'),
             visPrev: squarePreview('F04C5'),
             visDefaultStyle: { width: 100, height: 100 },
         };
@@ -234,13 +243,23 @@ export default class MaterialDesignRoundSlider extends VisWidget {
     renderWidgetBody(props: RenderProps): React.JSX.Element {
         super.renderWidgetBody(props);
         const data = this.state.rxData as RoundSliderData;
-        const { min, max } = range(data);
         const rawState = stateValue(this.state, data.oid || '');
         if (rawState !== this.seenStateValue) {
             this.seenStateValue = rawState;
             this.optimisticValue = undefined;
         }
-        const value = current(this.optimisticValue ?? rawState, data);
+        return this.renderBody(data, this.optimisticValue ?? rawState);
+    }
+
+    renderPreview(values: PresetValues): React.JSX.Element {
+        const data = applyPreset(this.state.rxData as RoundSliderData, values);
+        const { min, max } = range(data);
+        return this.renderBody(data, rangeValue(stateValue(this.state, data.oid || ''), min, max));
+    }
+
+    private renderBody(data: RoundSliderData, state: ioBroker.StateValue | undefined): React.JSX.Element {
+        const { min, max } = range(data);
+        const value = current(state, data);
         const opts = this.lock.options(data);
         const locked = this.lock.isLocked(opts);
         const disabled = isReadOnly(data) || working(stateValue(this.state, data['oid-working'] || ''));
