@@ -298,7 +298,8 @@ const attrs: RxWidgetInfo['visAttrs'] = [
     lockGroup,
 ];
 
-export const inputSample: PreviewSample = { data: { inputLabelText: 'presetSampleSetpoint', inputSuffix: '°C' }, translated: ['inputLabelText'], value: 21.5 };
+// No sample unit: an empty suffix is usual (a name field), and a sample unit would show a look the widget does not have.
+export const inputSample: PreviewSample = { data: { inputLabelText: 'presetSampleSetpoint' }, translated: ['inputLabelText'], value: 21.5 };
 
 function layoutClass(layoutValue: string | undefined): string {
     const layout = layoutValue || 'regular';

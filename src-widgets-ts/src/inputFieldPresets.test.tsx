@@ -24,11 +24,11 @@ const presetField = (Widget: { getWidgetInfo: () => RxWidgetInfo }) =>
     Widget.getWidgetInfo().visAttrs.find(group => group.name === 'common')?.fields[0] as { name?: string; presets?: unknown } | undefined;
 
 describe('input field presets', () => {
-    it('shows sample label, value and unit in an empty input', () => {
+    it('shows sample label and value in an empty input, but no sample unit', () => {
         const html = preview(MaterialDesignInput, {});
         expect(html).toContain(VisWidget.t('presetSampleSetpoint'));
         expect(html).toContain('21.5');
-        expect(html).toContain('°C');
+        expect(html).not.toContain('°C');
     });
 
     // The preview shows what the datapoint holds, not a half-typed value.
