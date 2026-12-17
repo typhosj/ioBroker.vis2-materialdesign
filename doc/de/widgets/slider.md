@@ -43,6 +43,16 @@ Nicht aufgeführte Einstellungen sind selbsterklärend.
 - **benutze Regeln der Beschriftung** – das Regler-Label übernimmt dieselben Ersatztexte wie die Wertbeschriftung; ohne den Schalter zeigt es immer die nackte Zahl.
 - Größe, Hintergrund, Schriftfarbe, Schriftart und Schriftgröße des Labels folgen. Ohne Schriftfarbe nimmt der Text die Farbe, die sich auf dem Hintergrund am besten liest.
 
+**Vorlagen** (siehe [Vorlage verwenden](../README.md#vorlage-verwenden))
+
+- **Standard** – zurück zu den Vorgaben: kleiner Regler, Wert neben der Leiste.
+- **Großer Regler** – größerer Knopf, auf dem Touchscreen leichter zu treffen.
+- **Wert am Regler** – der Wert steht am Regler statt neben der Leiste.
+- **Prozent** – Wert als Prozent des Bereichs.
+- **Nur Leiste** – kein Wert neben der Leiste; sie bekommt den Platz.
+
+Die Vorschau zeigt 40 % des Bereichs, solange der Datenpunkt keinen Wert hat.
+
 ## Nur lesen, Verriegeln und PIN
 
 **Nur lesen** lässt sich an einen State binden: Das Kontrollkästchen daneben und das Bindungssymbol von VIS 2 schalten das Feld auf eine Bindung um. `{0_userdata.0.automatik}` sperrt das Widget, solange der State an ist; `{a:0_userdata.0.automatik;!a}` kehrt das um und sperrt es, solange der State aus ist. Ein gebundener Text `true` oder `1` zählt als an. Neu ist die Bindung; der Slider zeigt bei Nur lesen kein Schloss. Nur lesen gewinnt immer über die Verriegelung: Ein schreibgeschütztes Widget reagiert auf nichts und öffnet keine PIN-Tafel. Die Auto-Füllung setzt den Haken nur bei einem nicht beschreibbaren Objekt und überschreibt nie eine Bindung.

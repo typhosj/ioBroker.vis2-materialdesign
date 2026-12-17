@@ -52,6 +52,15 @@ Die Gruppe **Farben** (**Hintergrund**, **Farbe vor dem Regler**, **Farbe des
 Reglers**, **Farbe nach Regler**, **Textfarbe des Wertes**) erscheint erst, wenn
 in **Allgemein** der Schalter **Erweiterte Optionen anzeigen** gesetzt ist.
 
+**Vorlagen** (siehe [Vorlage verwenden](../README.md#vorlage-verwenden))
+
+- **Standard** – zurück zu den Vorgaben: Dreiviertelring, unten offen.
+- **Halbkreis** – Bogen oben, wie ein Zeigerinstrument; die untere Hälfte bleibt frei.
+- **Vollkreis** – geschlossener Ring, beginnt oben.
+- **Kräftig** – breiterer Ring und größerer Griff.
+
+Die Vorschau zeigt 40 % des Bereichs, solange der Datenpunkt keinen Wert hat.
+
 ## Nur lesen, Verriegeln und PIN
 
 **Nur lesen** lässt sich an einen State binden: Das Kontrollkästchen daneben und das Bindungssymbol von VIS 2 schalten das Feld auf eine Bindung um. `{0_userdata.0.automatik}` sperrt das Widget, solange der State an ist; `{a:0_userdata.0.automatik;!a}` kehrt das um und sperrt es, solange der State aus ist. Ein gebundener Text `true` oder `1` zählt als an. Neu ist die Bindung; der runde Slider zeigt bei Nur lesen kein Schloss. Nur lesen gewinnt immer über die Verriegelung: Ein schreibgeschütztes Widget reagiert auf nichts und öffnet keine PIN-Tafel. Die Auto-Füllung setzt den Haken nur bei einem nicht beschreibbaren Objekt und überschreibt nie eine Bindung.
