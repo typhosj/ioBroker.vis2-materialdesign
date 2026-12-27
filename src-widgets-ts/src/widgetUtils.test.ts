@@ -500,6 +500,49 @@ describe('widget utilities', () => {
         expect(sanitizeHtml(42)).toBe('42');
     });
 
+    // Every widget sanitizes its texts on each render, i.e. on every state change and view switch. On a
+    // wall tablet the parsing alone took a tenth of a view switch.
+    it('parses the same markup only once and plain text never', () => {
+        const create = vi.spyOn(document, 'createElement');
+        try {
+            expect(sanitizeHtml('21.5 °C')).toBe('21.5 °C');
+            expect(sanitizeHtml('"quoted" text')).toBe('"quoted" text');
+            expect(create).not.toHaveBeenCalled();
+            const markup = '<b onclick="steal()">parsed once</b>';
+            expect(sanitizeHtml(markup)).toBe('<b>parsed once</b>');
+            expect(create).toHaveBeenCalledTimes(1);
+            expect(sanitizeHtml(markup)).toBe('<b>parsed once</b>');
+            expect(create).toHaveBeenCalledTimes(1);
+        } finally {
+            create.mockRestore();
+        }
+    });
+
+    it('keeps escaping what only looks like plain text', () => {
+        expect(sanitizeHtml('a & b')).toBe('a &amp; b');
+        expect(sanitizeHtml('1 > 0')).toBe('1 &gt; 0');
+        expect(sanitizeHtml('&lt;img src=x onerror=alert(1)&gt;')).toBe('&lt;img src=x onerror=alert(1)&gt;');
+        expect(sanitizeHtml('<')).toBe('&lt;');
+    });
+
+    // A counter or a clock in the markup makes a new text on every change: the memory must not follow it.
+    it('forgets old markup and never remembers a huge one', () => {
+        const first = '<i>first of many</i>';
+        const huge = `<i>${'x'.repeat(20_000)}</i>`;
+        sanitizeHtml(first);
+        for (let i = 0; i < 600; i++) sanitizeHtml(`<i>${i}</i>`);
+        sanitizeHtml(huge);
+        const create = vi.spyOn(document, 'createElement');
+        try {
+            expect(sanitizeHtml(first)).toBe(first);
+            expect(create).toHaveBeenCalledTimes(1);
+            expect(sanitizeHtml(huge)).toBe(huge);
+            expect(create).toHaveBeenCalledTimes(2);
+        } finally {
+            create.mockRestore();
+        }
+    });
+
     it('allows supported widget links and rejects active or ambiguous URLs', () => {
         expect(safeWidgetUrl('https://example.com/path')).toBe('https://example.com/path');
         expect(safeWidgetUrl('mailto:user@example.com')).toBe('mailto:user@example.com');

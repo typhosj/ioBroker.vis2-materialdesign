@@ -3,7 +3,7 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { Chart } from 'chart.js';
 import { describe, expect, it } from 'vitest';
 
-import { ChartLegend, datalabelsConfig, labelColorFor, layoutConfig, tooltipConfig } from './MaterialDesignChartCanvas';
+import { ChartLegend, chartConfig, datalabelsConfig, labelColorFor, layoutConfig, tooltipConfig } from './MaterialDesignChartCanvas';
 
 // Handing the plugin to a chart through `config.plugins` alone never merges its defaults, so the
 // color default below spread over undefined and wiped the plugin's whole default set.
@@ -136,5 +136,24 @@ describe('ChartLegend', () => {
     it('reads the label color from the M3 token when nothing is set', () => {
         expect(html({ designStyle: 'material3' })).toContain('var(--md-sys-color-on-surface)');
         expect(html({ designStyle: 'material3', legendFontColor: '#123456' })).toContain('#123456');
+    });
+});
+
+// chart.js resolves the animation options of every element on each update, even for a duration of 0;
+// only `false` skips that work.
+describe('chartConfig animation', () => {
+    const animation = (animationDuration?: unknown): unknown =>
+        (chartConfig({ type: 'bar', colorBy: 'dataset', datasets: [] } as never, { animationDuration }, { isM3: false, isDark: false }).options as { animation: unknown }).animation;
+
+    it('switches the animation off for a duration of 0 or less', () => {
+        expect(animation(0)).toBe(false);
+        expect(animation('0')).toBe(false);
+        expect(animation(-5)).toBe(false);
+    });
+
+    it('keeps a set duration, and the default for an empty or invalid one', () => {
+        expect(animation(1)).toEqual({ duration: 1 });
+        expect(animation('250')).toEqual({ duration: 250 });
+        for (const value of [undefined, null, '', 'abc', NaN]) expect(animation(value)).toEqual({ duration: 1000 });
     });
 });

@@ -213,7 +213,7 @@ describe('chartConfig options', () => {
     it('carries scales, extra options and the chart area colour', () => {
         const config = chartConfig(itemSpec([undefined], { scales: { x: { type: 'linear' } }, options: { cutout: '50%' } }), { chartAreaBackgroundColor: '#101010', animationDuration: 0 }, { isM3: false, isDark: false });
         expect(config.type).toBe('pie');
-        expect(config.options).toMatchObject({ responsive: true, maintainAspectRatio: false, cutout: '50%', scales: { x: { type: 'linear' } }, animation: { duration: 0 } });
+        expect(config.options).toMatchObject({ responsive: true, maintainAspectRatio: false, cutout: '50%', scales: { x: { type: 'linear' } }, animation: false });
         expect(config.options.plugins).toMatchObject({ legend: { display: false }, mdwChartArea: { color: '#101010' } });
     });
 

@@ -352,6 +352,7 @@ export function chartConfig(spec: ChartSpec, data: Record<string, unknown>, cont
   };
   const title = spec.tooltip?.title;
   if (title) callbacks.title = (items: TooltipItem[]) => (items[0] ? title(point(numberValue(items[0].datasetIndex), numberValue(items[0].dataIndex))) : "");
+  const animationDuration = numberValue(data.animationDuration, 1000);
   return {
     type: spec.type,
     data: {
@@ -378,7 +379,8 @@ export function chartConfig(spec: ChartSpec, data: Record<string, unknown>, cont
       maintainAspectRatio: false,
       layout: layoutConfig(data),
       hover: boolValue(data.disableHoverEffects) ? { mode: null } : undefined,
-      animation: { duration: numberValue(data.animationDuration, 1000) },
+      // chart.js resolves the animation options of every element even for a duration of 0
+      animation: animationDuration > 0 ? { duration: animationDuration } : false,
       ...(spec.scales ? { scales: spec.scales } : {}),
       ...spec.options,
       plugins: {

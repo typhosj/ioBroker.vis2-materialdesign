@@ -318,6 +318,11 @@ export function humanizeDuration(totalSeconds: number, locale?: string): string 
 const UNSAFE_ELEMENTS = 'script,style,iframe,object,embed,base,meta,link,form,noscript,animate,set,animateTransform,animateMotion';
 const HTML_ENTITIES: Record<string, string> = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
 const URL_ATTRS = new Set(['href', 'src', 'xlink:href', 'action', 'formaction', 'background', 'poster', 'data']);
+// Texts repeat on every render, so the result is remembered. Bounded in count and length: markup with a
+// counter or a clock in it is a new text on every change.
+const SANITIZED_MAX_ENTRIES = 500;
+const SANITIZED_MAX_LENGTH = 10_000;
+const sanitized = new Map<string, string>();
 export function sanitizeHtml(input: unknown): string {
     if (input === null || input === undefined) return '';
     const html = stringValue(input);
@@ -326,6 +331,10 @@ export function sanitizeHtml(input: unknown): string {
     // through untouched. vis-2 runs widgets in the browser only, so nothing reaches this today — it
     // is here so the one sink that matters fails closed rather than open if that ever changes.
     if (typeof document === 'undefined') return html.replace(/[&<>"']/g, character => HTML_ENTITIES[character]);
+    // Without these characters the parser hands the text back as it is.
+    if (!/[<>&\u00a0]/.test(html)) return html;
+    const known = sanitized.get(html);
+    if (known !== undefined) return known;
     const template = document.createElement('template');
     template.innerHTML = html;
     template.content.querySelectorAll(UNSAFE_ELEMENTS).forEach(element => element.remove());
@@ -343,7 +352,12 @@ export function sanitizeHtml(input: unknown): string {
             }
         }
     });
-    return template.innerHTML;
+    const result = template.innerHTML;
+    if (html.length <= SANITIZED_MAX_LENGTH) {
+        if (sanitized.size >= SANITIZED_MAX_ENTRIES) sanitized.clear();
+        sanitized.set(html, result);
+    }
+    return result;
 }
 
 export function html(input: unknown): { dangerouslySetInnerHTML: { __html: string } } {
